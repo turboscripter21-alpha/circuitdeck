@@ -12,7 +12,7 @@ Interactive 3D electronics projects in the browser: wire parts to a 3D board, ru
 - **Gallery** (`/gallery/`): every lesson, project and template, filterable by track and difficulty.
 - A light/dark theme (light by default, remembered per browser), plus a track switcher on every page.
 
-Live: https://circuitdeck.vercel.app
+Live: https://circuitsim-app.vercel.app
 
 ## Credit
 Circuit Sim is based on **Learn ESP32** by **Dilum Sanjaya** ([x.com/DilumSanjaya](https://x.com/DilumSanjaya)) and is republished with permission.

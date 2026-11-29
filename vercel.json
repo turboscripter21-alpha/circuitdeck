@@ -1,1 +1,28 @@
-{ "$schema": "https://openapi.vercel.sh/vercel.json", "cleanUrls": false }
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": false,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "circuitdeck.vercel.app"
+        }
+      ],
+      "destination": "https://circuitsim-app.vercel.app/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "circuitdeck.vercel.app"
+        }
+      ],
+      "destination": "https://circuitsim-app.vercel.app/:path*",
+      "permanent": true
+    }
+  ]
+}
