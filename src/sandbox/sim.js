@@ -33,7 +33,7 @@ export function runSim({ c, conn, insts, inputs, print, beep, mark, codeLines })
   const st = { tick: 0, was: false, entered: '', unlock: 0, wrong: 0, phase: '', walk: false, backing: 0, ringMode: 0, wasPressed: false, stepPos: 0, ledOn: {}, labels: [], keysSeen: 0, relay: false };
   const pressed = (p) => !!inputs[p.id];
   const S = (t) => (t === '°C' ? 'C' : t === '%' ? '%' : ` ${t}`);
-  const textLines = () => (R.readings.length ? R.readings.slice(0, 3).map((r) => `${r.label} ${fmtNum(val(r))}${S(r.unit)}`) : ['CircuitDeck', `up ${Math.floor(st.tick / 10)} s`]);
+  const textLines = () => (R.readings.length ? R.readings.slice(0, 3).map((r) => `${r.label} ${fmtNum(val(r))}${S(r.unit)}`) : ['Circuit Sim', `up ${Math.floor(st.tick / 10)} s`]);
   let buzzing = false;
 
   function tick() {

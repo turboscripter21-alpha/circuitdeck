@@ -112,7 +112,7 @@ const ID = /^[A-Za-z][A-Za-z0-9_]{0,23}$/;
 const FILE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,39}$/;
 const num = (v, lim = 80) => (Number.isFinite(+v) && Math.abs(+v) <= lim ? +(+v).toFixed(2) : undefined);
 export function validate(raw) {
-  if (!raw || typeof raw !== 'object' || raw.kind !== 'canvas') throw new Error('Not a CircuitDeck canvas file.');
+  if (!raw || typeof raw !== 'object' || raw.kind !== 'canvas') throw new Error('Not a Circuit Sim canvas file.');
   const boards = Array.isArray(raw.boards) ? raw.boards : [];
   const parts = Array.isArray(raw.parts) ? raw.parts : [];
   const wires = Array.isArray(raw.wires) ? raw.wires : [];

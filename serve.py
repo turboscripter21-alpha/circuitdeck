@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local static server for CircuitDeck.
+"""Local static server for Circuit Sim.
 The live site is static files on Vercel plus one serverless function, api/ai.js.
 This reproduces Vercel's static-hosting behaviour: serve files from this folder,
 '/' -> index.html, unknown paths -> the site's own 404.html with HTTP 404.
@@ -36,5 +36,5 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_error(404)
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
-    print(f'CircuitDeck local server: http://localhost:{port}/')
+    print(f'Circuit Sim local server: http://localhost:{port}/')
     http.server.ThreadingHTTPServer(('0.0.0.0', port), H).serve_forever()

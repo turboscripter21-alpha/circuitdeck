@@ -108,7 +108,7 @@
   }
 
   // ------------------------------------------------------------------ tutor panel
-  const NOT_CONFIGURED = 'AI not configured yet — the site owner hasn’t connected the AI service. Everything else on CircuitDeck still works; try the lesson’s Example and Pinout tabs in the meantime.';
+  const NOT_CONFIGURED = 'AI not configured yet — the site owner hasn’t connected the AI service. Everything else on Circuit Sim still works; try the lesson’s Example and Pinout tabs in the meantime.';
   const history = [];
   let panel, log, input, ctxLine, banner, busy = false;
   function build() {

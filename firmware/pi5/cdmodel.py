@@ -20,7 +20,7 @@ class Model:
         with open(path) as f:
             m = json.load(f)
         if m.get("format") != "circuitdeck-model":
-            raise ValueError("not a CircuitDeck model.json")
+            raise ValueError("not a Circuit Sim model.json")
         self.sensor = m["sensor"]
         self.classes = m["classes"]
         self.actions = m.get("actions") or ["none"] * len(self.classes)

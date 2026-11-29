@@ -9,7 +9,7 @@ const PI_FILES = ['cd_infer.py', 'cdmodel.py', 'requirements.txt', 'README.md'];
 const get = async (p) => { const r = await fetch(p); if (!r.ok) throw new Error(`Could not load ${p}`); return r.text(); };
 
 function summary(sensor, classes, actions, extra = '') {
-  return `CircuitDeck Train panel export: ${new Date().toISOString()}
+  return `Circuit Sim Train panel export: ${new Date().toISOString()}
 Sensor:  ${SENSORS[sensor].label} (${SENSORS[sensor].unit})
 Classes: ${classes.map((c, i) => `${i}=${c} → ${actions[i] || 'none'}`).join(', ')}
 ${extra}`;

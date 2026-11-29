@@ -244,7 +244,7 @@ function changed({ rebuild = true, keepCam = true, undo = null } = {}) {
   store.saveCurrent(circ);
   if (location.hash.length > 1) history.replaceState(null, '', location.pathname);
   shareUrl = '';
-  document.title = `${circ.name} · Sandbox · CircuitDeck`;
+  document.title = `${circ.name} · Sandbox · Circuit Sim`;
   if (was) cc.print('Circuit changed — press Run again.', 'cd-dim');
 }
 // M1: before a template, share link, import or save replaces the circuit, keep
@@ -504,7 +504,7 @@ infoContent.addEventListener('click', async (e) => {
   else if (act === 'copybom') { try { await navigator.clipboard.writeText(bomText); b.textContent = 'Copied'; } catch { b.textContent = 'Copy blocked'; } }
 });
 infoContent.addEventListener('change', (e) => {
-  if (e.target.dataset.act === 'name') { circ.name = e.target.value.replace(/[<>]/g, '').slice(0, 60).trim() || 'My circuit'; store.saveCurrent(circ); document.title = `${circ.name} · Sandbox · CircuitDeck`; }
+  if (e.target.dataset.act === 'name') { circ.name = e.target.value.replace(/[<>]/g, '').slice(0, 60).trim() || 'My circuit'; store.saveCurrent(circ); document.title = `${circ.name} · Sandbox · Circuit Sim`; }
 });
 infoContent.addEventListener('focusin', (e) => { if (e.target.dataset.act === 'sharebox') e.target.select(); });
 fileIn.addEventListener('change', async () => {
@@ -787,7 +787,7 @@ addEventListener('keydown', (e) => {
 // m4: readable reasons instead of raw browser errors
 function shareError(err) {
   const m = String(err?.message || '');
-  const why = /^(Not a CircuitDeck|Unsupported circuit|Board must|Circuit needs|Too many|Bad part|Duplicate part|Unknown part|Bad wire)/.test(m) ? m.replace(/\.$/, '')
+  const why = /^(Not a Circuit Sim|Unsupported circuit|Board must|Circuit needs|Too many|Bad part|Duplicate part|Unknown part|Bad wire)/.test(m) ? m.replace(/\.$/, '')
     : 'the link looks incomplete or damaged — ask for it to be copied again';
   return `That share link could not be opened: ${why}. Your own circuit was not changed.`;
 }

@@ -8,7 +8,7 @@ const MAX_PARTS = 60, MAX_WIRES = 300;
 
 // Strict validation: anything unexpected is rejected with a readable reason.
 export function validate(raw) {
-  if (!raw || typeof raw !== 'object') throw new Error('Not a CircuitDeck circuit (expected a JSON object).');
+  if (!raw || typeof raw !== 'object') throw new Error('Not a Circuit Sim circuit (expected a JSON object).');
   if (raw.v !== 1) throw new Error('Unsupported circuit version.');
   if (raw.board !== 'esp32' && raw.board !== 'pi5') throw new Error('Board must be "esp32" or "pi5".');
   if (!Array.isArray(raw.parts) || !Array.isArray(raw.wires)) throw new Error('Circuit needs "parts" and "wires" arrays.');

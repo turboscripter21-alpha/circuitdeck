@@ -1,6 +1,6 @@
 # CircuitDeck ML firmware (ESP32 / ESP32-S3)
 
-This is the runtime for models you train in the CircuitDeck sandbox's **Train** panel.
+This is the runtime for models you train in the Circuit Sim sandbox's **Train** panel.
 
 * `circuitdeck_ml.ino` reads a sensor window, runs the model and drives LED 26 / relay 27 / buzzer 25.
 * `cd_model.h` is a small interpreter for the CDM1 model format (int8 weights, float maths): Dense, Conv1D, Conv2D, MaxPool and Flatten layers.

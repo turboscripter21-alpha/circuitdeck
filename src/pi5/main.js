@@ -542,7 +542,7 @@ function show(id) {
   strip.setActive(p.id);
   // an open Components / Projects flyout follows the new project
   if (fly.kind === 'parts' || fly.kind === 'lessons') { const k = fly.kind; fly.close(); openFly(k, $(`[data-nav=${k}]`)); }
-  document.title = `${p.title} · ${CFG.track} · CircuitDeck`;
+  document.title = `${p.title} · ${CFG.track} · Circuit Sim`;
 }
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 addEventListener('keydown', (e) => {

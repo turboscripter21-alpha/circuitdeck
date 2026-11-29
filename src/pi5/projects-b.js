@@ -73,7 +73,7 @@ cpu = CPUTemperature()
 
 while True:
     with canvas(device) as draw:
-        draw.text((0, 0), "CircuitDeck Pi 5", fill="white")
+        draw.text((0, 0), "Circuit Sim Pi 5", fill="white")
         draw.text((0, 20), datetime.now().strftime("%H:%M:%S"), fill="white")
         draw.text((0, 40), f"CPU {cpu.temperature:.1f} C", fill="white")
     sleep(1)`,
@@ -85,7 +85,7 @@ while True:
         ctx.screen('oled', (c, w, h) => {
           c.fillStyle = '#05070a'; c.fillRect(0, 0, w, h);
           c.fillStyle = '#bfe9ff'; c.textBaseline = 'top';
-          c.font = `600 ${h * 0.14}px monospace`; c.fillText('CircuitDeck Pi 5', w * 0.03, h * 0.04);
+          c.font = `600 ${h * 0.14}px monospace`; c.fillText('Circuit Sim Pi 5', w * 0.03, h * 0.04);
           c.font = `700 ${h * 0.26}px monospace`; c.fillText(new Date().toTimeString().slice(0, 8), w * 0.03, h * 0.3);
           c.font = `600 ${h * 0.14}px monospace`; c.fillText(`CPU ${fmt(temp)} C`, w * 0.03, h * 0.7);
         });

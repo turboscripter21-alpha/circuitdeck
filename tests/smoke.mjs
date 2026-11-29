@@ -17,7 +17,7 @@ if(PART==='all'||PART==='esp'){ const c=await ctx(); const p=await c.newPage(); 
       await p.locator('.btn-run').click(); await p.waitForTimeout(3000);
       const r=await p.evaluate(()=>({title:document.title,active:document.querySelector('.lesson.is-active')?.getAttribute('aria-label'),serial:document.querySelector('.console-lines')?.innerText.trim().length||0}));
       r.progressBefore=before; r.progressAfter=(await p.locator('#progress-count').innerText()).trim(); await p.screenshot({path:O+`smoke-esp32-${id}.png`});
-      r.pass=r.title.includes('CircuitDeck')&&!!r.active&&r.serial>0; out.lessons[id]=r;}
+      r.pass=r.title.includes('Circuit Sim')&&!!r.active&&r.serial>0; out.lessons[id]=r;}
     out.progressStored=await p.evaluate(()=>localStorage.getItem('learn-esp32:done'));
     await p.reload(); await ready(p); out.progressAfterReload=(await p.locator('#progress-count').innerText()).trim();
     // language switch

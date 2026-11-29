@@ -458,7 +458,7 @@ function changed({ rebuild = true, keepRun = false } = {}) {
   M.saveCurrent(model);
   if (location.hash.length > 1) history.replaceState(null, '', location.pathname);
   shareUrl = '';
-  document.title = `${model.name} · Canvas · CircuitDeck`;
+  document.title = `${model.name} · Canvas · Circuit Sim`;
   if (was && !run) ed.print('Canvas changed — press Run again.', 'cd-dim');
 }
 function status() {
@@ -1120,7 +1120,7 @@ infoContent.addEventListener('click', async (e) => {
   } else if (act === 'addwire') addWire($('[data-w=a]', infoContent).value, $('[data-w=b]', infoContent).value);
 });
 infoContent.addEventListener('change', (e) => {
-  if (e.target.dataset.act === 'name') { model.name = e.target.value.replace(/[<>]/g, '').slice(0, 60).trim() || 'My canvas'; M.saveCurrent(model); document.title = `${model.name} · Canvas · CircuitDeck`; }
+  if (e.target.dataset.act === 'name') { model.name = e.target.value.replace(/[<>]/g, '').slice(0, 60).trim() || 'My canvas'; M.saveCurrent(model); document.title = `${model.name} · Canvas · Circuit Sim`; }
 });
 infoContent.addEventListener('focusin', (e) => { if (e.target.dataset.act === 'sharebox') e.target.select(); });
 

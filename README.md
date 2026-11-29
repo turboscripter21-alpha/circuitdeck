@@ -1,4 +1,4 @@
-# CircuitDeck
+# Circuit Sim
 
 Interactive 3D electronics projects in the browser: wire parts to a 3D board, run the code, and watch it work.
 
@@ -15,7 +15,7 @@ Interactive 3D electronics projects in the browser: wire parts to a 3D board, ru
 Live: https://circuitdeck.vercel.app
 
 ## Credit
-CircuitDeck is based on **Learn ESP32** by **Dilum Sanjaya** ([x.com/DilumSanjaya](https://x.com/DilumSanjaya)) and is republished with permission.
+Circuit Sim is based on **Learn ESP32** by **Dilum Sanjaya** ([x.com/DilumSanjaya](https://x.com/DilumSanjaya)) and is republished with permission.
 The ESP32 track, the 3D style and the page layout are his work. The Pi 5 track, the sandbox and the gallery are new.
 
 ## Run locally
