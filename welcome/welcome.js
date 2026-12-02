@@ -1,0 +1,218 @@
+// Circuit Sim welcome page: live 3D boards (rendered on demand), the pin-header
+// signature, and a signed-in hint. No Firebase SDK is loaded on this page.
+import { mount } from '/src/three/scene-manager.js';
+import { viewDir, PRESET } from '/src/three/scene-setup.js';
+import {
+  preloadDetailedBoards, buildEsp32ForApp, buildEsp32S3ForApp, buildPi5ForApp,
+} from '/src/three/detailed-boards.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+// ---------------------------------------------------------------- 3D boards
+function webglOK() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch { return false; }
+}
+
+const BUILDERS = {
+  esp32: async () => { await preloadDetailedBoards(); return buildEsp32ForApp(); },
+  s3: async () => buildEsp32S3ForApp({ cam: true }),
+  pi5: async () => buildPi5ForApp(),
+};
+const FILL = { esp32: 0.78, s3: 0.74, pi5: 0.7 };
+const viewers = {};
+
+function makeViewer(fig, id, built) {
+  const stage = fig.querySelector('.board__stage');
+  const viewer = mount(stage, {
+    object: built.group || built, theme: 'light', paused: true, controls: false,
+    fill: FILL[id], label: fig.querySelector('img')?.alt || '3D board',
+  });
+  viewer.canvas.style.touchAction = 'pan-y';   // never trap page scroll on phones
+  viewer.canvas.setAttribute('role', 'img');
+  const st = { viewer, id, az: 0, el: 0, tAz: 0, tEl: 0, raf: 0, dirty: true, target: null };
+
+  function home() {
+    viewer.frame();
+    st.target = viewer.getView().target.clone();
+  }
+  function apply() {
+    const cam = viewer.camera;
+    const dir = viewDir(PRESET.view.azimuth + st.az, PRESET.view.elevation + st.el);
+    cam.position.copy(st.target).addScaledVector(dir, PRESET.camera.distance);
+    cam.lookAt(st.target);
+    cam.updateMatrixWorld();
+  }
+  function tick() {
+    st.raf = 0;
+    const k = reduce ? 1 : 0.16;
+    st.az += (st.tAz - st.az) * k;
+    st.el += (st.tEl - st.el) * k;
+    const moving = Math.abs(st.tAz - st.az) > 1e-4 || Math.abs(st.tEl - st.el) > 1e-4;
+    if (!moving) { st.az = st.tAz; st.el = st.tEl; }
+    apply();
+    viewer.render();
+    if (moving) st.raf = requestAnimationFrame(tick);
+    else st.settle(350);
+  }
+  st.request = () => { if (!st.raf) st.raf = requestAnimationFrame(tick); };
+  st.setTarget = (az, el = 0) => { st.tAz = az; st.tEl = el; st.request(); };
+
+  // The app renders every frame; this page renders on demand. After a (re)frame
+  // it runs a short settle burst so the VSM soft shadow converges exactly as it
+  // does in the app, then stops drawing until something moves.
+  let settleUntil = 0, settleRaf = 0;
+  st.settle = (ms = 900) => {
+    settleUntil = Math.max(settleUntil, performance.now() + ms);
+    if (settleRaf) return;
+    const loop = () => {
+      settleRaf = 0;
+      viewer.renderer.shadowMap.needsUpdate = true;
+      apply(); viewer.render();
+      if (performance.now() < settleUntil) settleRaf = requestAnimationFrame(loop);
+    };
+    settleRaf = requestAnimationFrame(loop);
+  };
+  home(); apply(); viewer.render(); st.settle();
+  let w0 = stage.clientWidth, h0 = stage.clientHeight;
+  new ResizeObserver(() => {
+    if (stage.clientWidth === w0 && stage.clientHeight === h0) return;
+    w0 = stage.clientWidth; h0 = stage.clientHeight;
+    home(); apply(); viewer.render(); st.settle(500);
+  }).observe(stage);
+  fig.classList.add('is-live');
+  return st;
+}
+
+async function bootBoard(fig) {
+  const id = fig.dataset.board;
+  if (viewers[id] || fig.dataset.state) return;
+  fig.dataset.state = 'loading';
+  try {
+    const built = await BUILDERS[id]();
+    viewers[id] = makeViewer(fig, id, built);
+    fig.dataset.state = 'live';
+    onScroll();
+  } catch (err) {
+    fig.dataset.state = 'poster';          // the poster image stays up
+    console.warn('[welcome] 3D board kept as a still image:', id, err);
+  }
+}
+
+if (webglOK()) {
+  const figs = [...document.querySelectorAll('[data-board]')];
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); bootBoard(e.target); }
+  }, { rootMargin: '60% 0px 60% 0px' });
+  figs.forEach((f) => io.observe(f));
+}
+
+// Hero: the board leans toward the pointer (desktop only, never on touch).
+const hero = document.querySelector('.hero');
+if (finePointer && !reduce && hero) {
+  hero.addEventListener('pointermove', (e) => {
+    const v = viewers.esp32; if (!v) return;
+    const r = hero.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    v.setTarget(x * 0.32, -y * 0.12);
+  });
+  hero.addEventListener('pointerleave', () => viewers.esp32?.setTarget(0, 0));
+}
+
+// ------------------------------------------------- scroll: Pi orbit + header
+const piAct = document.getElementById('pi5');
+const pins = [...document.querySelectorAll('.header a[data-pin]')];
+const headerEl = document.querySelector('.header');
+const sections = pins.map((a) => document.getElementById(a.dataset.pin));
+let anchors = [];
+
+function measure() {
+  const vh = innerHeight;
+  const max = Math.max(1, document.documentElement.scrollHeight - vh);
+  anchors = sections.map((s, i) => {
+    if (i === 0) return 0;
+    if (i === sections.length - 1) return max;
+    return Math.min(max, Math.max(0, s.getBoundingClientRect().top + scrollY - vh * 0.45));
+  });
+}
+
+function piProgress() {
+  const r = piAct.getBoundingClientRect();
+  const travel = Math.max(1, piAct.offsetHeight - innerHeight);
+  return clamp01(-r.top / travel);
+}
+
+let scheduled = false;
+function onScroll() {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => {
+    scheduled = false;
+    const y = scrollY;
+    // the wire: piecewise between exhibit anchors, so each pin is reached exactly
+    let wire = 0;
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i], b = anchors[i + 1];
+      if (y >= b) { wire = (i + 1) / (anchors.length - 1); continue; }
+      if (y > a) wire = (i + clamp01((y - a) / Math.max(1, b - a))) / (anchors.length - 1);
+      break;
+    }
+    headerEl.style.setProperty('--wire', wire.toFixed(4));
+    let current = 0;
+    pins.forEach((a, i) => {
+      const high = y >= anchors[i] - 2;
+      a.classList.toggle('is-high', high);
+      if (high) current = i;
+    });
+    pins.forEach((a, i) => a.setAttribute('aria-current', String(i === current)));
+    document.body.classList.toggle('is-closed', wire >= 0.999);
+
+    // the peak: scroll turns the Pi 5 (camera only; the model is untouched)
+    const pi = viewers.pi5;
+    if (pi && !reduce) {
+      const r = piAct.getBoundingClientRect();
+      if (r.bottom > -50 && r.top < innerHeight + 50) {
+        const p = piProgress();
+        pi.setTarget(-0.75 + p * 2.3, -0.16 * Math.sin(p * Math.PI));
+      }
+    }
+  });
+}
+
+measure();
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', () => { measure(); onScroll(); });
+addEventListener('load', () => { measure(); onScroll(); });
+document.fonts?.ready.then(() => { measure(); onScroll(); });
+onScroll();
+
+// rail items settle in sequence (CSS reads --i against the act's --sc-p)
+document.querySelectorAll('.tracks .item').forEach((el, i) => el.style.setProperty('--i', String(i)));
+
+// ------------------------------------------- signed-in hint (read only, no SDK)
+// If Firebase already has a signed-in user in this browser, the sign-in buttons
+// say "Open Circuit Sim" instead. We only look; we never create the database.
+(async () => {
+  try {
+    if (!indexedDB.databases) return;
+    const dbs = await indexedDB.databases();
+    if (!dbs.some((d) => d.name === 'firebaseLocalStorageDb')) return;
+    const req = indexedDB.open('firebaseLocalStorageDb');
+    req.onupgradeneeded = () => { req.transaction.abort(); };
+    req.onsuccess = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('firebaseLocalStorage')) { db.close(); return; }
+      const all = db.transaction('firebaseLocalStorage', 'readonly').objectStore('firebaseLocalStorage').getAllKeys();
+      all.onsuccess = () => {
+        const signedIn = (all.result || []).some((k) => String(k).startsWith('firebase:authUser:'));
+        db.close();
+        if (signedIn) document.querySelectorAll('[data-signin]').forEach((a) => { a.textContent = 'Open Circuit Sim'; });
+      };
+    };
+  } catch { /* the default label is fine */ }
+})();
