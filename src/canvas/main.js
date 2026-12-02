@@ -7,6 +7,7 @@ import { createStage } from '../core/stage.js';
 import { PI } from '../core/pi5model.js';
 import { sfx, isSoundOn, setSound } from '../core/sound.js';
 import { buildPi5, buildEsp32, buildBreadboard } from '../core/boards.js';
+import { preloadDetailedBoards, buildEsp32ForApp, buildPi5ForApp, useDetailedBoards } from '../three/detailed-boards.js';
 import { makePart, PARTS, drawScreen } from '../core/parts.js';
 import { ICONS, tabs, flyout, inspector, lessonStrip, progress } from '../core/ui.js';
 import { pinsOf, boardPin, partPinDef, analyse } from '../sandbox/circuit.js';
@@ -152,7 +153,7 @@ const firstPi = () => model.boards.find((b) => b.type === 'pi5');
 const curBoard = () => boardById(cur.board);
 const curFile = () => { const fl = model.files[cur.board]; return fl?.find((f) => f.name === cur.file) || fl?.[0] || null; };
 let saveT = 0;
-function autosave() { clearTimeout(saveT); saveT = setTimeout(() => M.saveCurrent(model), 250); if (location.hash.length > 1) history.replaceState(null, '', location.pathname); shareUrl = ''; }
+function autosave() { clearTimeout(saveT); saveT = setTimeout(() => M.saveCurrent(model), 250); if (location.hash.length > 1) history.replaceState(null, '', location.pathname + location.search); shareUrl = ''; }
 
 // ------------------------------------------------------------------ placement
 const sizeCache = {};
@@ -239,7 +240,7 @@ function boardInfo(b) {
 }
 const langLabel = (b) => (b.lang === 'cpp' ? 'Arduino C++' : b.type === 'pi5' ? 'Python 3' : 'MicroPython');
 function buildBoard(b) {
-  const o = b.type === 'pi5' ? buildPi5() : buildEsp32({ s3: b.type === 'esp32s3' });
+  const o = b.type === 'pi5' ? buildPi5ForApp() : buildEsp32ForApp({ s3: b.type === 'esp32s3' });
   o.group.position.set(b.x, 0, b.z);
   o.group.rotation.y = -deg(b.rot || 0);
   o.group.traverse((x) => { if (x.userData.info && !x.userData.pick) x.userData.pick = { board: b.id }; });
@@ -456,7 +457,7 @@ function changed({ rebuild = true, keepRun = false } = {}) {
   refreshTab();
   status();
   M.saveCurrent(model);
-  if (location.hash.length > 1) history.replaceState(null, '', location.pathname);
+  if (location.hash.length > 1) history.replaceState(null, '', location.pathname + location.search);
   shareUrl = '';
   document.title = `${model.name} · Canvas · Circuit Sim`;
   if (was && !run) ed.print('Canvas changed — press Run again.', 'cd-dim');
@@ -1278,6 +1279,7 @@ addEventListener('keydown', (e) => {
 
 // ------------------------------------------------------------------ boot
 async function boot() {
+  try { await preloadDetailedBoards(); } catch (err) { console.error('detailed boards preload failed', err); }
   const h = location.hash.slice(1);
   if (/^[cj]=/.test(h)) {
     try {
@@ -1285,7 +1287,7 @@ async function boot() {
       notice = `Opened a shared canvas: “${model.name}”. Changes autosave in this browser only.`;
       info.show('overview');
       return;
-    } catch (err) { notice = shareError(err); history.replaceState(null, '', location.pathname); }
+    } catch (err) { notice = shareError(err); history.replaceState(null, '', location.pathname + location.search); }
   }
   const saved = M.loadCurrent();
   const keep = notice;
@@ -1295,7 +1297,7 @@ async function boot() {
   notice = keep || 'A blank workbench with an ESP32 and a blinking LED. Add or remove anything, write your own code, press Run.';
   info.show('overview');
 }
-await boot();
+try { await boot(); } catch (err) { console.error('canvas boot failed', err); window.__bootError = String(err && (err.stack || err)); }
 requestAnimationFrame(() => requestAnimationFrame(() => {
   document.documentElement.classList.remove('is-loading');
   app.inert = false;
@@ -1315,6 +1317,7 @@ window.__cdAIContext = () => {
 };
 // for tests and the thumbnail script
 window.__cv = {
+  useDetailedBoards,
   stage, M, load, loadStarter, start, stop: () => stop(true), setInput, undo, redo, addPart, addWire, addBoard, removePart, removeBoard, removeWire, share, importJSON, saveNamed, select, copySel, paste, duplicateSel, rotateSel, genCode, setLang, openFly, inspectPart,
   setCode: (code) => { const f = curFile(); if (f) { f.code = code; ed.set(code, curBoard().lang); autosave(); } },
   showBoard: (id) => { cur = { board: id, file: null }; showFile(); },

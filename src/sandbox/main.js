@@ -6,6 +6,7 @@ import { createStage } from '../core/stage.js';
 import { PI } from '../core/pi5model.js';
 import { sfx, isSoundOn, setSound } from '../core/sound.js';
 import { buildPi5, buildEsp32, buildBreadboard } from '../core/boards.js';
+import { preloadDetailedBoards, buildEsp32ForApp, buildPi5ForApp, useDetailedBoards } from '../three/detailed-boards.js';
 import { makePart, PARTS } from '../core/parts.js';
 import { ICONS, codeCard, tabs, flyout, inspector, lessonStrip, progress } from '../core/ui.js';
 import { BOARDS, pinsOf, boardPin, isBoardRef, splitRef, partPinDef, refLabel, partName, analyse } from './circuit.js';
@@ -159,7 +160,7 @@ function buildScene() {
   stage.clear();
   sfx.stopAll();
   insts = {}; dots = {};
-  board = circ.board === 'pi5' ? buildPi5() : buildEsp32();
+  board = circ.board === 'pi5' ? buildPi5ForApp() : buildEsp32ForApp();
   board.group.position.copy(BOARD_POS[circ.board]);
   stage.content.add(board.group);
   const B = BOARDS[circ.board];
@@ -242,7 +243,7 @@ function changed({ rebuild = true, keepCam = true, undo = null } = {}) {
   $('.status .progress-label').textContent = errs ? `${errs} problem${errs > 1 ? 's' : ''}` : 'Ready to run';
   $('#progress-count').textContent = `${circ.parts.length} parts · ${circ.wires.length} wires`;
   store.saveCurrent(circ);
-  if (location.hash.length > 1) history.replaceState(null, '', location.pathname);
+  if (location.hash.length > 1) history.replaceState(null, '', location.pathname + location.search);
   shareUrl = '';
   document.title = `${circ.name} · Sandbox · Circuit Sim`;
   if (was) cc.print('Circuit changed — press Run again.', 'cd-dim');
@@ -794,6 +795,7 @@ function shareError(err) {
 
 // ------------------------------------------------------------------ boot
 async function boot() {
+  try { await preloadDetailedBoards(); } catch (err) { console.error('detailed boards preload failed', err); }
   const h = location.hash;
   if (/^#[cj]=/.test(h)) {
     try { load(await store.decodeShare(h)); notice = `Opened a shared circuit: “${circ.name}”. Save it to keep your own copy.${keptNote()}`; info.show('overview'); history.replaceState(null, '', h); return; } catch (err) { notice = shareError(err); }
@@ -813,7 +815,7 @@ addEventListener('hashchange', async () => {
   else trainFromHash();
 });
 const bootHash = location.hash; // load() clears the hash, so read #train first
-await boot();
+try { await boot(); } catch (err) { console.error('sandbox boot failed', err); window.__bootError = String(err && (err.stack || err)); }
 trainFromHash(bootHash);
 requestAnimationFrame(() => requestAnimationFrame(() => {
   document.documentElement.classList.remove('is-loading');
@@ -830,6 +832,7 @@ window.__cdAIContext = () => ({
   issues: result.issues.map((i) => `${SEV[i.sev][0]}: ${i.msg}`).join('\n'),
 });
 window.__sb = {
+  useDetailedBoards, compare: null,
   stage, TEMPLATES, loadTemplate, openTrain, trainHost, load, addPart, addWire, removePart, removeWire, setBoard, inspectPart, start, stop: () => stop(true), share, importJSON,
   exportJSON: () => store.serialize(circ), decode: store.decodeShare, setInput,
   get circuit() { return circ; }, get issues() { return result.issues; }, get code() { return genOut; }, get running() { return !!run; }, get insts() { return insts; }, get inputs() { return inputs; }, get dots() { return dots; },

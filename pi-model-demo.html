@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+  <link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2) format("woff2")}
+    @font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2) format("woff2")}
+    :root{--paper:#f8f1e6;--ink:#3A2A22;--muted:#7a6558}
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Nunito, "Barlow Semi Condensed", sans-serif}
+    header{padding:20px 24px 8px;max-width:1280px}
+    header h1{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:28px;margin:0 0 6px}
+    header p{margin:0 0 8px;color:var(--muted);max-width:720px}
+    a{color:#C23A14}
+    /* Never transform or filter the stage / canvas. */
+    .stage, canvas{transform:none!important;filter:none!important}
+    .stage{background:var(--paper);overflow:hidden}
+  </style>
+
+  <title>Circuit Sim · Raspberry Pi 5 model (standalone)</title>
+</head>
+<body>
+  <header>
+    <h1>Raspberry Pi 5 · standalone 3D module</h1>
+    <p>Extracted from the live CircuitDeck / Circuit Sim site. Same geometry, materials, lighting and outlines as <code>src/core/stage.js</code>. Prototype only — not deployed.</p>
+    <p><a href="/three-gallery.html">All models</a> · <a href="/three-verify.html">Verification</a> · <a href="/pi5/">Original Pi 5 page</a></p>
+  </header>
+  <div id="stage" style="width:min(1280px,100%);height:min(72vh,800px);margin:0 24px 24px;border-radius:16px;overflow:hidden"></div>
+  <script type="module">
+    import { mount } from '/src/three/scene-manager.js';
+    import { build } from '/src/three/components/pi5.js';
+    const viewer = mount(document.getElementById('stage'), {
+      build,
+      clearColor: '#f8f1e6',
+      theme: 'light',
+      label: 'Raspberry Pi 5',
+    });
+    window.__viewer = viewer;
+    window.__ready = true;
+  </script>
+</body>
+</html>

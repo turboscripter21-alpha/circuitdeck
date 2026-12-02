@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+  <link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2) format("woff2")}
+    @font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2) format("woff2")}
+    :root{--paper:#f8f1e6;--ink:#3A2A22;--muted:#7a6558}
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Nunito, "Barlow Semi Condensed", sans-serif}
+    header{padding:20px 24px 8px;max-width:1280px}
+    header h1{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:28px;margin:0 0 6px}
+    header p{margin:0 0 8px;color:var(--muted);max-width:720px}
+    a{color:#C23A14}
+    /* Never transform or filter the stage / canvas. */
+    .stage, canvas{transform:none!important;filter:none!important}
+    .stage{background:var(--paper);overflow:hidden}
+  </style>
+
+  <title>Circuit Sim · 3D extraction verification</title>
+  <style>
+    .row{padding:12px 24px 24px;border-top:1px solid #e6d8c8}
+    .row h3{font-family:"Barlow Semi Condensed",sans-serif;margin:0 0 10px;font-size:18px}
+    .panes{display:flex;flex-wrap:wrap;gap:12px}
+    .pane-label{font-size:11px;color:var(--muted);padding:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+    .meta{margin:8px 0 0;font-size:13px}
+    .meta.bad{color:#C23A14;font-weight:600}
+    #status{padding:0 24px 8px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Original vs extracted</h1>
+    <p>Each pair uses the same camera, 512×320 canvas, pixel ratio 1, cream clear colour, and shared lighting preset. Left is the live-site builder; right is the new module.</p>
+    <p><a href="/three-gallery.html">Gallery</a> · <a href="/pi-model-demo.html">Pi 5 demo</a></p>
+  </header>
+  <p id="status">Starting…</p>
+  <div id="host"></div>
+  <script type="module">
+    import { verifyAll, verifyStageVsManager } from '/src/three/pages-verify.js';
+    const status = document.getElementById('status');
+    const host = document.getElementById('host');
+    const stageCmp = await verifyStageVsManager({ host });
+    status.textContent = `Stage compare: ${stageCmp.mismatchPct}% mismatch`;
+    const results = await verifyAll({
+      host,
+      log(rec) {
+        status.textContent = rec.ok
+          ? `${rec.id}: ${rec.identical ? 'identical' : rec.mismatchPct + '% mismatch'}`
+          : `${rec.id}: ERROR`;
+      },
+    });
+    const ok = results.filter((r) => r.ok);
+    const fail = results.filter((r) => !r.ok);
+    const ident = ok.filter((r) => r.identical).length;
+    const worst = ok.slice().sort((a, b) => b.mismatchPct - a.mismatchPct)[0];
+    status.textContent = `Done: ${ident}/${ok.length} identical, ${fail.length} errors` + (worst && !worst.identical ? `, worst ${worst.id} ${worst.mismatchPct}%` : '');
+    // Strip bulky data-URLs from the summary; the script will ask for them per id.
+    window.__VERIFY = {
+      stage: { id: stageCmp.id, name: stageCmp.name, mismatch: stageCmp.mismatch, mismatchPct: stageCmp.mismatchPct, mae: stageCmp.mae, max: stageCmp.max },
+      results: results.map(({ originalDataUrl, extractedDataUrl, diffDataUrl, ...rest }) => rest),
+    };
+    window.__VERIFY_SHOTS = { stage: stageCmp, items: results };
+    window.__READY = true;
+  </script>
+</body>
+</html>
