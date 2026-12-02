@@ -1,0 +1,27 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Circuit Sim",
+        "supportEmail": "turboscripter21@gmail.com",
+        "authorizedRedirectUris": [
+          "https://circuitsim-app.vercel.app",
+          "https://circuitdeck.vercel.app",
+          "http://localhost"
+        ]
+      }
+    },
+    "authorizedDomains": [
+      "localhost",
+      "circuitsim-app.firebaseapp.com",
+      "circuitsim-app.web.app",
+      "circuitsim-app.vercel.app",
+      "circuitdeck.vercel.app"
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json",
+    "location": "asia-south1"
+  }
+}

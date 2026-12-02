@@ -307,3 +307,16 @@ html.compact .cd-user-fallback {
   right: 16px;
   z-index: 20;
 }
+
+/* Sync status line inside the account menu */
+.cd-user-sync {
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted, #5b6b7d);
+  max-width: 230px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line, #e5d8c5);
+}
+.cd-user-sync[data-state="error"] { color: #b45309; }
+html[data-theme=dark] .cd-user-sync[data-state="error"] { color: #fbbf24; }

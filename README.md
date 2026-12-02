@@ -21,19 +21,41 @@ The ESP32 track, the 3D style and the page layout are his work. The Pi 5 track, 
 ## Run locally
     python3 serve.py 8080      # then open http://localhost:8080/
 
-The site is fully static and has no backend; progress and settings live in `localStorage`. It must be served over HTTP from the web root, because the modules use root-absolute paths.
+The site itself is static (no build step). Progress and settings live in `localStorage` / IndexedDB, and when someone signs in they are also kept in the cloud (see Sign-in and Cloud sync below).
 `serve.py` (Python 3 standard library) behaves like the static host: it serves `index.html` for directories and `404.html` with an HTTP 404 status.
 
 ## Sign-in
-The site uses [Firebase Authentication](https://console.firebase.google.com) with the Google provider. Email + OTP can be added later; the sign-in screen already has a slot for it.
+The site uses [Firebase Authentication](https://console.firebase.google.com/project/circuitsim-app) with the Google provider. Email + OTP can be added later; the sign-in screen already has a slot for it.
 
-1. Create a Firebase project (or open one).
-2. Project settings (gear) → Your apps → Add app → Web. Copy the `firebaseConfig` values into `shared/firebase-config.js`, replacing every `REPLACE_ME`.
-3. Build → Authentication → Get started → Sign-in method → Google → Enable, and set a support email.
-4. Authentication → Settings → Authorized domains: add `circuitdeck.vercel.app` and keep `localhost`.
+- Firebase project: **`circuitsim-app`** (display name "Circuit Sim"), web app "Circuit Sim Web". The web config in `shared/firebase-config.js` is a public client identifier, not a secret.
+- Authorized domains: `circuitsim-app.vercel.app`, `circuitdeck.vercel.app`, `localhost` (plus the two Firebase default domains). Provider and domains live in `firebase.json` (`auth` block) and are applied with `npx -y firebase-tools@latest deploy --only auth`.
+- If a value in `shared/firebase-config.js` is ever reset to `REPLACE_ME`, the sign-in screen shows a developer notice and, on localhost only, a bypass button.
+- Automated browsers (Playwright) on localhost are bypassed automatically so the offline test suite still works; `?auth=force` shows the real gate.
+- This is a client-side gate on a static site: it hides the UI, but the page files are still publicly fetchable. It identifies people and keys their cloud data; it does not protect the code.
 
-Until the config is filled in, the sign-in screen shows a developer notice. On localhost only, you can continue without signing in (this session). This is a client-side gate on a static site: it hides the UI, but the page files are still publicly fetchable.
+## Cloud sync (Firestore)
+Signed-in users get their learning progress and saved circuits stored in Firestore, in the default database (Standard edition, `asia-south1`):
 
+    users/{uid}                  progress: { esp32 | pi5 | tinyml | sandbox | canvas: { raw, at } }, migratedAt, updatedAt
+    users/{uid}/circuits/{cid}   cid = sandbox-current | canvas-current | <kind>-<20 hex of the name hash>
+
+- `firestore.rules`: each user can read and write only their own `users/{uid}/**`; every field is type-checked and size-limited; everything else is denied. No email, name or photo is stored in Firestore. Treat the rules as a reviewed prototype; harden them before a big public launch.
+- `shared/sync.js` (no Firebase imports) is a three-way reconcile between local storage, the cloud and the last-synced state. `shared/sync-firestore.js` is the Firestore adapter. `shared/auth.js` starts sync after sign-in. The app's own modules and the 3D scenes are not touched: sync reads and writes the same storage keys the app already uses.
+- First sign-in on a device **migrates** what is already there: progress is unioned, saves are merged (newest wins per name) and a different working circuit from the cloud is kept as a save named "<name> (cloud copy)". Local data is never deleted by signing in or out. Deleting a save in the app deletes it in the cloud too.
+- Changes are sent within a few seconds. Remote changes are applied when a page loads (the page reloads once if that changed what the app read at startup), never under a running editor.
+- Not synced: Train-panel samples and trained models (large IndexedDB / tfjs data), theme, sound and per-track settings.
+- Limits: a circuit larger than 900 000 characters is skipped with a console warning; Firestore documents are capped at 1 MiB.
+- Deploy only the backend config: `npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes`.
+
+### Tests
+    node tests/sync-unit.mjs                      # reconcile logic, no browser
+    export PATH=<a Java 11+ bin dir>:$PATH
+    npx -y firebase-tools@latest emulators:exec --only firestore --project circuitsim-app "node tests/firestore-rules.mjs"
+    python3 serve.py 8099 &
+    BASE=http://127.0.0.1:8099 npx -y firebase-tools@latest emulators:exec --only auth,firestore --project circuitsim-app "node tests/sync.mjs"
+    BASE=http://127.0.0.1:8099 node tests/auth-gate.mjs
+
+The rules and end-to-end tests need `npm i --no-save @firebase/rules-unit-testing firebase`, Playwright, and Java for the emulators. They never talk to the production project.
 
 ## Layout
 - `index.html`, `assets/`: the ESP32 track (a prebuilt Vite + three.js r186 bundle, with only branding strings changed)
@@ -42,7 +64,8 @@ Until the config is filled in, the sign-in screen shows a developer notice. On l
 - `src/pi5/`: Pi 5 projects
 - `src/sandbox/`: circuit model, checks, codegen, simulation, templates and storage
 - `gallery/`: the gallery page, `data.json` and the ESP32 thumbnails
-- `shared/`: the track switcher and theme toggle (`chrome.js`, `cd.css`), sign-in (`auth.js`, `firebase-config.js`), plus page and gallery CSS
+- `shared/`: the track switcher and theme toggle (`chrome.js`, `cd.css`), sign-in (`auth.js`, `firebase-config.js`), cloud sync (`sync.js`, `sync-firestore.js`), plus page and gallery CSS
+- `firebase.json`, `.firebaserc`, `firestore.rules`, `firestore.indexes.json`: Firebase backend config (auth provider + domains, Firestore rules)
 - `vendor/three/`: three.js module and OrbitControls (used by the new pages through an importmap)
 - `_raw/`, `_compare/`, `_tools/`: local capture, test and build material (not deployed, git-ignored)
 

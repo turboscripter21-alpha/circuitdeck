@@ -1,0 +1,139 @@
+rules_version = '2';
+
+// ===============================================================
+// Circuit Sim: Firestore security rules (PROTOTYPE, needs review)
+// ===============================================================
+//
+// Assumed Data Model
+//
+// Every document lives under the signed-in user's own path. Nothing is
+// public. There is no email / name / photo (no PII) stored in Firestore;
+// identity comes from Firebase Auth only.
+//
+// Document: users/{uid}                         (progress + sync metadata)
+//   - v:         int, must be 1                                  (required)
+//   - progress:  map, optional keys esp32|pi5|tinyml|sandbox|canvas
+//                each value is a map { raw: string <= 4000 chars,
+//                                      at:  int ms since epoch }
+//                `raw` is the JSON of the lesson-id array kept in localStorage
+//   - migratedAt: timestamp, optional (set once, first-sign-in import)
+//   - updatedAt: timestamp == request.time                       (required)
+//
+// Document: users/{uid}/circuits/{cid}          (sandbox / canvas circuits)
+//   {cid} = '<kind>-current'   the autosaved working circuit, or
+//           '<kind>-<20 hex>'  a named save (hex = hash of the name)
+//   - v:         int, must be 1
+//   - kind:      'sandbox' | 'canvas'   (must match the {cid} prefix)
+//   - slot:      'current' | 'save'     (must match the {cid} suffix)
+//   - name:      string, 1..60 chars
+//   - at:        int ms since epoch (client edit time; used for last-write-wins)
+//   - data:      string <= 900000 chars (circuit JSON; kept as a string because
+//                Firestore does not allow nested arrays and the app validates
+//                the circuit itself when loading)
+//   - updatedAt: timestamp == request.time
+//   `kind`, `slot` and the document id never change after creation.
+//
+// Everything else is denied.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // The signed-in user owns the path segment {uid}.
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function isMs(v) {
+      return v is int && v >= 0 && v < 100000000000000;
+    }
+
+    // ===============================================================
+    // Domain validators (used in BOTH create and update)
+    // ===============================================================
+
+    // One progress track: { raw, at }
+    function isValidTrack(t) {
+      return t is map &&
+        t.keys().hasOnly(['raw', 'at']) &&
+        t.keys().hasAll(['raw', 'at']) &&
+        t.raw is string && t.raw.size() <= 4000 &&
+        isMs(t.at);
+    }
+
+    function isValidProgress(p) {
+      return p is map &&
+        p.keys().hasOnly(['esp32', 'pi5', 'tinyml', 'sandbox', 'canvas']) &&
+        (!('esp32' in p) || isValidTrack(p.esp32)) &&
+        (!('pi5' in p) || isValidTrack(p.pi5)) &&
+        (!('tinyml' in p) || isValidTrack(p.tinyml)) &&
+        (!('sandbox' in p) || isValidTrack(p.sandbox)) &&
+        (!('canvas' in p) || isValidTrack(p.canvas));
+    }
+
+    function isValidUserDoc(data) {
+      return hasOnlyAllowedFields(data, ['v', 'progress', 'migratedAt', 'updatedAt']) &&
+        data.keys().hasAll(['v', 'updatedAt']) &&
+        data.v == 1 &&
+        (!('progress' in data) || isValidProgress(data.progress)) &&
+        (!('migratedAt' in data) || data.migratedAt is timestamp) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidCircuitId(cid) {
+      return cid.matches('^(sandbox|canvas)-(current|[0-9a-f]{20})$');
+    }
+
+    function isValidCircuit(data, cid) {
+      return isValidCircuitId(cid) &&
+        hasOnlyAllowedFields(data, ['v', 'kind', 'slot', 'name', 'at', 'data', 'updatedAt']) &&
+        data.keys().hasAll(['v', 'kind', 'slot', 'name', 'at', 'data', 'updatedAt']) &&
+        data.v == 1 &&
+        data.kind in ['sandbox', 'canvas'] &&
+        cid.matches('^' + data.kind + '-.*') &&
+        data.slot in ['current', 'save'] &&
+        (data.slot == 'current') == cid.matches('^.*-current$') &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        isMs(data.at) &&
+        data.data is string && data.data.size() >= 2 && data.data.size() <= 900000 &&
+        data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUserDoc(request.resource.data);
+      allow update: if isOwner(uid) && isValidUserDoc(request.resource.data);
+      allow delete: if false;
+
+      match /circuits/{cid} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidCircuit(request.resource.data, cid);
+        allow update: if isOwner(uid) && isValidCircuit(request.resource.data, cid) &&
+          request.resource.data.kind == resource.data.kind &&
+          request.resource.data.slot == resource.data.slot;
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Default deny: every other path (including any other user's data).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

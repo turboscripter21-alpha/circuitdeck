@@ -1,30 +1,29 @@
 // Firebase web-app config for Circuit Sim.
 //
-// Setup (once, in the Firebase console: https://console.firebase.google.com):
-//   1. Create a project (or open an existing one).
-//   2. Project settings (gear) → Your apps → Add app → Web. Register the app
-//      and copy the firebaseConfig object into this file, replacing every
-//      REPLACE_ME value below.
-//   3. Build → Authentication → Get started → Sign-in method → Google → Enable.
-//      Set the project support email when the console asks for one.
-//   4. Authentication → Settings → Authorized domains: add
-//      circuitdeck.vercel.app. Keep localhost (it is usually already listed).
+// Firebase project: circuitsim-app (display name "Circuit Sim"). Console:
+// https://console.firebase.google.com/project/circuitsim-app
+//
+// The Google provider and the authorized domains (circuitsim-app.vercel.app,
+// circuitdeck.vercel.app, localhost) are set in firebase.json and applied with
+//   npx -y firebase-tools@latest deploy --only auth
+// To reuse this site with another Firebase project: create a web app, replace the
+// values below with `firebase apps:sdkconfig WEB <appId>`, update .firebaserc, and deploy.
 //
 // This file is loaded in the browser on purpose. The Firebase API key is a
 // public client identifier, not a secret; authorized domains and the Google
 // provider settings are what restrict who can sign in. Do not put a service
 // account private key here.
 //
-// Until these values are replaced, the sign-in screen shows a developer notice.
-// On localhost only, a bypass button lets you use the site without signing in.
+// If a value is ever reset to REPLACE_ME, the sign-in screen shows a developer notice
+// and, on localhost only, a bypass button lets you use the site without signing in.
 
 export const firebaseConfig = {
-  apiKey: 'REPLACE_ME',
-  authDomain: 'REPLACE_ME',
-  projectId: 'REPLACE_ME',
-  storageBucket: 'REPLACE_ME',
-  messagingSenderId: 'REPLACE_ME',
-  appId: 'REPLACE_ME',
+  apiKey: 'AIzaSyBXGluthcYQHz40t8PnKYGU8b-iKE_dLgA',
+  authDomain: 'circuitsim-app.firebaseapp.com',
+  projectId: 'circuitsim-app',
+  storageBucket: 'circuitsim-app.firebasestorage.app',
+  messagingSenderId: '235579298716',
+  appId: '1:235579298716:web:04bf36d0c4a31df2fe6e59',
 };
 
 const REQUIRED = ['apiKey', 'authDomain', 'projectId', 'appId'];

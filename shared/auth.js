@@ -1,6 +1,8 @@
 // Circuit Sim authentication. Google sign-in first, with a slot on the
 // sign-in screen for a later email + OTP / email-link provider.
 // Firebase JS SDK v11, modular, loaded from the official CDN (no bundler).
+// Once someone is signed in, shared/sync.js keeps their learning progress and
+// saved circuits in Firestore (users/{uid}); see firestore.rules.
 
 import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
 
@@ -18,7 +20,18 @@ async function loadFirebase() {
     getRedirectResult: authMod.getRedirectResult,
     onAuthStateChanged: authMod.onAuthStateChanged,
     signOut: authMod.signOut,
+    signInWithCredential: authMod.signInWithCredential,
+    connectAuthEmulator: authMod.connectAuthEmulator,
   };
+}
+
+// Test hook, honoured on localhost only: point the SDKs at the local Firebase
+// emulators. localStorage['circuitdeck:firebase-emulator'] =
+//   '{"auth":"http://127.0.0.1:9099","firestore":{"host":"127.0.0.1","port":8080}}'
+const EMU_KEY = 'circuitdeck:firebase-emulator';
+function emulatorConfig() {
+  if (!isLocal()) return null;
+  try { const c = JSON.parse(localStorage.getItem(EMU_KEY) || 'null'); return c && c.auth && c.firestore ? c : null; } catch { return null; }
 }
 
 const BYPASS_KEY = 'circuitdeck:local-bypass';
@@ -44,14 +57,17 @@ const isLocal = () => {
   return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
 };
 
-const isForced = () => {
+// Read once, at load: a page script (the gallery filters) may rewrite the query string later,
+// and the signed-out check below only runs after the Firebase SDK has loaded.
+const FORCED = (() => {
   try {
     return /(?:^|[?&])auth=force(?:&|$)/.test(location.search)
       || localStorage.getItem(FORCE_KEY) === 'force';
   } catch {
     return false;
   }
-};
+})();
+const isForced = () => FORCED;
 
 const hasLocalBypass = () => {
   try { return sessionStorage.getItem(BYPASS_KEY) === '1'; } catch { return false; }
@@ -68,6 +84,10 @@ const isMobile = () => {
 const configured = isFirebaseConfigured();
 let fb = null;
 let auth = null;
+let app = null;
+let emu = null;
+let syncMod = null;
+let syncUid = null;
 let currentUser = null;
 let bypassed = false;
 
@@ -215,6 +235,7 @@ function renderUser(user) {
       <span class="cd-user-name">${escapeHtml(name)}</span>
     </button>
     <div class="cd-user-menu" hidden role="menu">
+      <div class="cd-user-sync" role="status" aria-live="polite" data-sync></div>
       <button type="button" data-auth="signout" role="menuitem">Sign out</button>
     </div>`;
   const btn = chip.querySelector('.cd-user-btn');
@@ -237,6 +258,44 @@ function renderUser(user) {
   if (prev) document.removeEventListener('click', prev);
   renderUser._onDoc = onDoc;
   placeChip(chip);
+  paintSync(syncMod ? syncMod.syncStatus() : { state: 'off' });
+}
+
+const SYNC_TEXT = {
+  syncing: 'Syncing your progress…',
+  synced: 'Progress and circuits synced',
+  offline: 'Offline: will sync when you are back',
+  error: 'Sync problem: your data is still safe on this device',
+};
+function paintSync(s) {
+  document.querySelectorAll('[data-sync]').forEach((el) => {
+    el.textContent = SYNC_TEXT[s.state] || '';
+    el.hidden = !SYNC_TEXT[s.state];
+    el.setAttribute('data-state', s.state || 'off');
+    if (s.message) el.title = s.message; else el.removeAttribute('title');
+  });
+  document.querySelectorAll('.cd-user').forEach((el) => el.setAttribute('data-sync-state', s.state || 'off'));
+}
+window.addEventListener('circuitsim:sync', (e) => paintSync(e.detail || { state: 'off' }));
+
+async function beginSync(user) {
+  if (syncUid === user.uid) return;
+  syncUid = user.uid;
+  try {
+    const [sync, { createFirestoreBackend }] = await Promise.all([import('./sync.js'), import('./sync-firestore.js')]);
+    syncMod = sync;
+    window.CircuitSimSync = { status: sync.syncStatus, syncNow: sync.syncNow, flush: sync.flushSync };
+    if (syncUid !== user.uid) return;
+    await sync.startSync({ uid: user.uid, makeBackend: () => createFirestoreBackend(app, emu && emu.firestore) });
+  } catch (err) {
+    console.warn('[Circuit Sim] cloud sync could not start:', err);
+    paintSync({ state: 'error', message: String(err && err.message || err) });
+  }
+}
+
+function endSync() {
+  syncUid = null;
+  if (syncMod) syncMod.stopSync();
 }
 
 function placeChip(chip) {
@@ -262,6 +321,10 @@ function escapeHtml(s) {
 async function doSignOut() {
   try { sessionStorage.removeItem(BYPASS_KEY); } catch {}
   bypassed = false;
+  if (syncMod && currentUser) {
+    // Send any last local changes before the session ends (never blocks sign-out for long).
+    try { await Promise.race([syncMod.flushSync(), new Promise((r) => setTimeout(r, 4000))]); } catch {}
+  }
   currentUser = null;
   if (auth && fb) {
     try { await fb.signOut(auth); } catch {}
@@ -278,8 +341,10 @@ function onUser(user) {
     bypassed = false;
     hideGate();
     renderUser(user);
+    beginSync(user);
     return;
   }
+  endSync();
   // No Firebase user. A localhost bypass (human or Playwright) may still be in effect.
   if (isLocal() && hasLocalBypass()) {
     bypassed = true;
@@ -309,9 +374,27 @@ async function start() {
     return;
   }
 
-  fb = await loadFirebase();
-  const app = fb.initializeApp(firebaseConfig);
+  // Automated browsers on localhost (the offline test suite) are bypassed anyway, so do not
+  // fetch the SDK for them. ?auth=force and the emulator hook still load it.
+  if (isLocal() && navigator.webdriver && !isForced() && !emulatorConfig()) {
+    bypassed = true;
+    hideGate();
+    return;
+  }
+  try {
+    fb = await loadFirebase();
+  } catch (err) {
+    console.warn('[Circuit Sim] could not load the sign-in service:', err);
+    if (isLocal() && (hasLocalBypass() || (navigator.webdriver && !isForced()))) { bypassed = true; hideGate(); return; }
+    showGate();
+    document.querySelectorAll('#cd-auth-gate [data-auth="google"]').forEach((b) => { b.disabled = true; });
+    setError('Could not load the sign-in service. Check your connection and reload the page.');
+    return;
+  }
+  app = fb.initializeApp(firebaseConfig);
   auth = fb.getAuth(app);
+  emu = emulatorConfig();
+  if (emu) fb.connectAuthEmulator(auth, emu.auth, { disableWarnings: true });
 
   try { await fb.getRedirectResult(auth); } catch (err) {
     showGate();
@@ -327,6 +410,12 @@ window.CircuitSimAuth = {
   user: () => currentUser,
   bypassed: () => bypassed,
   signOut: doSignOut,
+  // Only with the localhost emulator hook above: sign in as a fake Google user.
+  async signInForTest(claims) {
+    if (!emu || !fb) throw new Error('emulator hook not enabled');
+    const cred = fb.GoogleAuthProvider.credential(JSON.stringify({ sub: claims.sub, email: claims.email, email_verified: true, name: claims.name || claims.email }));
+    return fb.signInWithCredential(auth, cred);
+  },
 };
 
 start();
