@@ -3,6 +3,7 @@ export const COMPONENTS = [
   { id: 'pi5', name: 'Raspberry Pi 5', source: 'src/core/pi5model.js#buildPi5Model / boards.js#buildPi5', module: './components/pi5.js', family: 'board', units: 'cm', defaultScale: 1 },
   { id: 'esp32', name: 'ESP32 DevKit (sandbox / canvas)', source: 'src/core/boards.js#buildEsp32', module: './components/esp32.js', family: 'board', units: 'cm', defaultScale: 1 },
   { id: 'esp32s3', name: 'ESP32-S3 CAM board', source: 'src/core/boards.js#buildEsp32({s3:true})', module: './components/esp32s3.js', family: 'board', units: 'cm', defaultScale: 1 },
+  { id: 'esp32s3-devkitc1', name: 'ESP32-S3-DevKitC-1 (detailed)', source: 'src/three/esp32s3-devkitc1.js#buildEsp32S3DevKitC1', module: './components/esp32s3-devkitc1.js', family: 'board', units: 'cm', defaultScale: 1 },
   { id: 'breadboard', name: 'Breadboard', source: 'src/core/boards.js#buildBreadboard', module: './components/breadboard.js', family: 'board', units: 'cm', defaultScale: 1 },
   { id: 'wire', name: 'Jumper wire', source: 'src/core/kit.js#wire', module: './components/wire.js', family: 'wire', units: 'cm', defaultScale: 1 },
   { id: 'ribbon', name: 'Ribbon / FPC cable', source: 'src/core/kit.js#ribbon', module: './components/ribbon.js', family: 'wire', units: 'cm', defaultScale: 1 },

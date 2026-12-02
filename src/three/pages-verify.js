@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { COMPONENTS, loadComponent } from './catalog.js';
+import { buildEsp32S3DevKitC1 } from './esp32s3-devkitc1.js';
 import { mount } from './scene-manager.js';
 import { createStage } from '../core/stage.js';
 import { buildPi5, buildEsp32, buildBreadboard } from '../core/boards.js';
@@ -13,6 +14,7 @@ const CORE_ORIG = {
   pi5: () => buildPi5(),
   esp32: () => buildEsp32(),
   esp32s3: () => buildEsp32({ s3: true }),
+  'esp32s3-devkitc1': () => buildEsp32S3DevKitC1(),
   breadboard: () => buildBreadboard(),
   wire: () => ({ group: wire(new THREE.Vector3(-1.5, 0.05, 0), new THREE.Vector3(1.5, 0.05, 0.8), 0xc45c26) }),
   ribbon: () => ({ group: ribbon(new THREE.Vector3(-1.2, 0.2, 0), new THREE.Vector3(1.2, 0.2, 0.6), 1.1, 0xe8e0d0) }),

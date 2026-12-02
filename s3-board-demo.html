@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+  <title>Detailed ESP32-S3-DevKitC-1 (standalone)</title>
+  <style>
+    html,body{margin:0;background:#f8f1e6;color:#3A2A22;font:15px/1.4 sans-serif}
+    header{padding:16px 24px 8px}
+    #stage{width:min(1280px,100%);height:min(72vh,800px);margin:0 24px 24px}
+    canvas{display:block;width:100%;height:100%}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Detailed ESP32-S3-DevKitC-1</h1>
+    <p>Procedural model in centimetres, same orientation as the canvas board. <code>?cam=1</code> adds the TinyML camera connector, <code>?detailedboards=0</code> shows the simple board. <a href="/three-gallery.html">Gallery</a></p>
+  </header>
+  <div id="stage"></div>
+  <script type="module">
+    import { mount } from '/src/three/scene-manager.js';
+    import { buildEsp32S3ForApp, useDetailedBoards } from '/src/three/detailed-boards.js';
+    import { compareS3Pins } from '/src/three/esp32s3-devkitc1.js';
+    try {
+      const cam = new URLSearchParams(location.search).get('cam') === '1';
+      const built = buildEsp32S3ForApp({ cam });
+      if (!built?.group) throw new Error('buildEsp32S3ForApp returned no group');
+      const viewer = mount(document.getElementById('stage'), { object: built.group, clearColor: '#f8f1e6', theme: 'light', label: 'ESP32-S3-DevKitC-1' });
+      window.__viewer = viewer;
+      window.__built = built;
+      window.__compare = compareS3Pins();
+      window.__flag = useDetailedBoards();
+    } catch (err) {
+      console.error(err);
+      window.__error = String(err && (err.stack || err));
+      document.getElementById('stage').innerHTML = '<p style="color:#C23A14;padding:16px">'+String(err)+'</p>';
+    }
+    window.__ready = true;
+  </script>
+</body>
+</html>

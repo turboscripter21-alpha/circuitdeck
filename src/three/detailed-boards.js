@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { buildPi5, buildEsp32 as buildEsp32Simple } from '../core/boards.js';
 import { loadKit, wrap, MM_TO_CM } from './esp32-track/kit.js';
+import { buildEsp32S3DevKitC1 } from './esp32s3-devkitc1.js';
 
 export const FLAG_QUERY = 'detailedboards';
 export const FLAG_STORAGE = 'circuitsim:detailedboards';
@@ -189,8 +190,21 @@ function aliases(name) {
 }
 
 export function buildEsp32ForApp(opts = {}) {
-  if (opts.s3 || !useDetailedBoards() || !_kitRootFactory) return buildEsp32Simple(opts);
+  if (opts.s3) return buildEsp32S3ForApp(opts);
+  if (!useDetailedBoards() || !_kitRootFactory) return buildEsp32Simple(opts);
   return _kitRootFactory();
+}
+
+// Detailed ESP32-S3-DevKitC-1 (procedural, no fetch). opts.cam adds the TinyML camera connector.
+// Falls back to the simple S3 board if the opt-out is set or the build throws.
+export function buildEsp32S3ForApp(opts = {}) {
+  if (!useDetailedBoards()) return buildEsp32Simple({ ...opts, s3: true });
+  try {
+    return buildEsp32S3DevKitC1(opts);
+  } catch (err) {
+    console.error('detailed ESP32-S3 build failed, using the simple board', err);
+    return buildEsp32Simple({ ...opts, s3: true });
+  }
 }
 
 export function buildPi5ForApp() {

@@ -9,6 +9,7 @@ import { createStage } from '../core/stage.js';
 import { PI, PI5_LAYOUT } from '../core/pi5model.js';
 import { sfx, isSoundOn, setSound } from '../core/sound.js';
 import { buildPi5, buildEsp32, buildBreadboard, PI_PIN_NUMBER, PI_ALT } from '../core/boards.js';
+import { buildEsp32S3ForApp } from '../three/detailed-boards.js';
 import { makePart, drawScreen, PARTS } from '../core/parts.js';
 import { ICONS, codeCard, tabs, flyout, inspector, lessonStrip, progress } from '../core/ui.js';
 
@@ -17,7 +18,7 @@ const { PROJECTS, byId, buyList, BB } = await import(TINY ? '../tinyml/projects.
 // everything that differs between the two tracks that use this page
 const CFG = TINY ? {
   key: 'tinyml', board: 'ESP32-S3 CAM', short: 'TinyML', track: 'TinyML', tagColor: '#2b6cb0', top: 0.16,
-  build: () => buildEsp32({ s3: true }),
+  build: () => buildEsp32S3ForApp({ cam: true }),
   boardInfo: { title: 'ESP32-S3 CAM board', desc: 'An ESP32-S3 (two Xtensa LX7 cores at 240 MHz with vector instructions for neural networks), 8 MB PSRAM and a camera connector — a popular, cheap board for TinyML.', rows: [['CPU', '2 × LX7 @ 240 MHz'], ['Memory', '512 KB SRAM + 8 MB PSRAM'], ['Logic', '3.3 V']] },
   pinLabel: (n) => (n === 'CAM' ? 'Camera connector (24-pin DVP)' : n),
   prompt: (p) => (p.lang === 'py' ? `you@laptop:~ $ python3 ${p.id}.py` : `Compiling ${p.id}.ino for ESP32-S3… uploaded. Serial monitor @ 115200 baud`),
