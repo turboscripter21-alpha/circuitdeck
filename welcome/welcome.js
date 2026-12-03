@@ -23,18 +23,18 @@ const BUILDERS = {
   s3: async () => buildEsp32S3ForApp({ cam: true }),
   pi5: async () => buildPi5ForApp(),
 };
-const FILL = { esp32: 0.78, s3: 0.74, pi5: 0.7 };
+const FILL = { esp32: 0.78, s3: 0.74, pi5: 0.78 };
 const viewers = {};
 
 function makeViewer(fig, id, built) {
   const stage = fig.querySelector('.board__stage');
   const viewer = mount(stage, {
-    object: built.group || built, theme: 'light', paused: true, controls: false,
+    object: built.group || built, theme: 'light', paused: true, controls: false, preserveDrawingBuffer: false,
     fill: FILL[id], label: fig.querySelector('img')?.alt || '3D board',
   });
   viewer.canvas.style.touchAction = 'pan-y';   // never trap page scroll on phones
   viewer.canvas.setAttribute('role', 'img');
-  const st = { viewer, id, az: 0, el: 0, tAz: 0, tEl: 0, raf: 0, dirty: true, target: null };
+  const st = { viewer, id, az: 0, el: 0, tAz: 0, tEl: 0, raf: 0, dirty: true, target: null, k: 0.16 };
 
   function home() {
     viewer.frame();
@@ -49,7 +49,7 @@ function makeViewer(fig, id, built) {
   }
   function tick() {
     st.raf = 0;
-    const k = reduce ? 1 : 0.16;
+    const k = reduce ? 1 : st.k;
     st.az += (st.tAz - st.az) * k;
     st.el += (st.tEl - st.el) * k;
     const moving = Math.abs(st.tAz - st.az) > 1e-4 || Math.abs(st.tEl - st.el) > 1e-4;
@@ -95,6 +95,7 @@ async function bootBoard(fig) {
   try {
     const built = await BUILDERS[id]();
     viewers[id] = makeViewer(fig, id, built);
+    if (id === 'pi5') wirePiDrag(fig, viewers[id]);
     fig.dataset.state = 'live';
     onScroll();
   } catch (err) {
@@ -109,6 +110,14 @@ if (webglOK()) {
     for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); bootBoard(e.target); }
   }, { rootMargin: '60% 0px 60% 0px' });
   figs.forEach((f) => io.observe(f));
+  // Build the later boards while the reader is still on the hero, one per idle
+  // slot, so the model build and shader compile never land mid-scroll.
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
+  const warm = (list) => {
+    const f = list.shift(); if (!f) return;
+    idle(() => { io.unobserve(f); bootBoard(f).then(() => setTimeout(() => warm(list), 400)); }, { timeout: 4000 });
+  };
+  addEventListener('load', () => setTimeout(() => warm(figs.filter((f) => f.dataset.board !== 'esp32')), 1200), { once: true });
 }
 
 // Hero: the board leans toward the pointer (desktop only, never on touch).
@@ -122,6 +131,64 @@ if (finePointer && !reduce && hero) {
     v.setTarget(x * 0.32, -y * 0.12);
   });
   hero.addEventListener('pointerleave', () => viewers.esp32?.setTarget(0, 0));
+}
+
+// ------------------------------------------- the Pi 5 turns under your hand
+// Scroll turns it (the peak); a sideways drag adds the reader's own turn on top,
+// so the two never fight. Touch: the canvas keeps touch-action: pan-y, so a
+// vertical swipe still scrolls the page and only a sideways drag turns the board.
+const piScroll = { az: 0, el: 0 };
+const piUser = { az: 0, v: 0 };
+let piFig = null, flingRaf = 0;
+function piAim() { viewers.pi5?.setTarget(piScroll.az + piUser.az, piScroll.el); }
+
+function wirePiDrag(fig, st) {
+  piFig = fig;
+  const stage = fig.querySelector('.board__stage');
+  let id = null, x0 = 0, az0 = 0, lastX = 0, lastT = 0;
+  const RAD_PER_PX = 1 / 170;
+  stage.addEventListener('pointerdown', (e) => {
+    if (id !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;   // one pointer only
+    id = e.pointerId; x0 = lastX = e.clientX; lastT = e.timeStamp; az0 = piUser.az; piUser.v = 0;
+    cancelAnimationFrame(flingRaf); flingRaf = 0;
+    st.k = 0.5;                                    // follow the finger closely
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - x0;
+    if (Math.abs(dx) > 4 && !stage.hasPointerCapture(e.pointerId)) {
+      try { stage.setPointerCapture(e.pointerId); } catch {}
+      fig.classList.add('was-dragged');
+    }
+    const dt = Math.max(1, e.timeStamp - lastT);
+    piUser.v = 0.8 * piUser.v + 0.2 * ((e.clientX - lastX) * RAD_PER_PX / dt);   // rad per ms
+    lastX = e.clientX; lastT = e.timeStamp;
+    piUser.az = az0 + dx * RAD_PER_PX;
+    piAim();
+  });
+  const end = (e) => {
+    if (e.pointerId !== id) return;
+    id = null; st.k = 0.16;
+    if (reduce || Math.abs(piUser.v) < 0.0004 || e.type === 'pointercancel') return;
+    // a flick carries on and slows down (friction, not a hard stop)
+    let v = Math.max(-0.006, Math.min(0.006, piUser.v)), t = performance.now();
+    const fling = (now) => {
+      const dt = Math.min(32, now - t); t = now;
+      piUser.az += v * dt; v *= Math.pow(0.994, dt);
+      piAim();
+      flingRaf = Math.abs(v) > 0.00005 ? requestAnimationFrame(fling) : 0;
+    };
+    flingRaf = requestAnimationFrame(fling);
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    piUser.az += d * 0.26; fig.classList.add('was-dragged'); piAim();
+  });
+  piAim();
 }
 
 // ------------------------------------------------- scroll: Pi orbit + header
@@ -174,11 +241,15 @@ function onScroll() {
 
     // the peak: scroll turns the Pi 5 (camera only; the model is untouched)
     const pi = viewers.pi5;
+    if (pi && reduce) piFig?.classList.add('show-hint');
     if (pi && !reduce) {
       const r = piAct.getBoundingClientRect();
       if (r.bottom > -50 && r.top < innerHeight + 50) {
         const p = piProgress();
-        pi.setTarget(-0.75 + p * 2.3, -0.16 * Math.sin(p * Math.PI));
+        piScroll.az = -0.75 + p * 2.3;
+        piScroll.el = -0.16 * Math.sin(p * Math.PI);
+        piFig?.classList.toggle('show-hint', p > 0.35);
+        piAim();
       }
     }
   });
