@@ -15,20 +15,21 @@ export function webglOK() {
   catch { return false; }
 }
 
-const cache = {};
+const cache = {}, built_ = {};
+// One Object3D can live in one scene only, so a board already on screen is built again.
 export async function buildBoard(id) {
-  if (cache[id]) return cache[id];
+  if (cache[id] && !cache[id].parent) return cache[id];
   let built;
   if (id === 'esp32') { await preloadDetailedBoards(); built = buildEsp32ForApp(); }
   else if (id === 's3') built = buildEsp32S3ForApp({ cam: true });
   else if (id === 'pi5') built = buildPi5ForApp();
   else throw new Error('unknown board ' + id);
-  cache[id] = built.group || built;
-  built_[id] = built;
-  return cache[id];
+  const g = built.group || built;
+  if (!cache[id]) { cache[id] = g; }
+  built_[id] = built; g.userData.built = built;
+  return g;
 }
-const built_ = {};
-/** the full builder result (pinPoint, physPoint, size) for a board built earlier */
+/** the full builder result (pinPoint, physPoint, size) for the last board of this kind */
 export const builtOf = (id) => built_[id];
 
 /**
@@ -43,7 +44,7 @@ export async function liveBoard(stage, opts = {}) {
   });
   viewer.canvas.style.touchAction = 'pan-y';
   viewer.canvas.setAttribute('role', 'img');
-  const st = { viewer, az: 0, el: 0, tAz: 0, tEl: 0, raf: 0, target: null, id: opts.id };
+  const st = { viewer, az: 0, el: 0, tAz: 0, tEl: 0, raf: 0, target: null, id: opts.id, group, built: group.userData.built };
 
   const home = () => { viewer.frame(); st.target = viewer.getView().target.clone(); };
   const apply = () => {
@@ -77,7 +78,7 @@ export async function liveBoard(stage, opts = {}) {
   st.swap = async (id) => {
     if (id === st.id) return;
     const g = await buildBoard(id);
-    viewer.content.clear(); viewer.content.add(g); st.id = id;
+    viewer.content.clear(); viewer.content.add(g); st.id = id; st.group = g; st.built = g.userData.built;
     home(); apply(); viewer.render(); st.settle();
   };
 

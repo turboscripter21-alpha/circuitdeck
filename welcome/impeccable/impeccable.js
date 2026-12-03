@@ -1,4 +1,4 @@
-import { autoBoards, builtOf } from '../lib/board.js';
+import { autoBoards } from '../lib/board.js';
 import * as THREE from 'three';
 
 let hero = null;
@@ -10,10 +10,10 @@ let pin = 0;
 
 function place() {
   if (!hero || !pin) return;
-  const b = builtOf('esp32');
+  const b = hero.built;
   const p = b?.physPoint?.(pin);
   if (!p) { mark.classList.remove('on'); return; }
-  const g = b.group || hero.viewer.content;
+  const g = hero.group;
   g.updateMatrixWorld(true);
   v.copy(p); g.localToWorld(v); v.project(hero.viewer.camera);
   const st = fig.querySelector('.fig__stage');
