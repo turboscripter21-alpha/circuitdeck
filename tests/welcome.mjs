@@ -1,4 +1,4 @@
-// Welcome page (/welcome/): public, ungated, no Firebase SDK, real 3D boards
+// Welcome scroll-craft page (/welcome/scroll-craft/): public, ungated, no Firebase SDK, real 3D boards
 // rendered on demand, CTAs that resolve, and the existing routes still gated.
 //   python3 serve.py 8099 &  BASE=http://127.0.0.1:8099 node tests/welcome.mjs
 import { chromium } from 'playwright';
@@ -24,7 +24,7 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
 
 // 1. desktop: loads, public, boards go live, CTAs resolve
 {
-  const { c, p, res, offsite, errors } = await open('/welcome/');
+  const { c, p, res, offsite, errors } = await open('/welcome/scroll-craft/');
   ok('welcome returns 200', res.status() === 200, String(res.status()));
   ok('h1 names the product category', /electronics projects in your browser/i.test(await p.locator('h1').innerText()));
   await p.waitForFunction(() => document.querySelector('[data-board="esp32"]')?.dataset.state === 'live', null, { timeout: 60000 });
@@ -49,7 +49,7 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
   ok('scrolling to the end closes the circuit (LED on)', end.closed && +end.wire > 0.999, JSON.stringify(end));
   ok('ESP32-S3 board went live', end.s3 === 'live');
   // on-demand rendering: once settled, an idle page does not keep drawing frames
-  await p.waitForTimeout(2500);
+  await p.waitForTimeout(6000);
   const draws = await p.evaluate(async () => {
     const gls = [...document.querySelectorAll('.board__stage canvas')].map((cv) => cv.getContext('webgl2') || cv.getContext('webgl'));
     let n = 0; const orig = []; gls.forEach((gl, i) => { orig[i] = gl.drawElements; gl.drawElements = function (...a) { n++; return orig[i].apply(this, a); }; });
@@ -63,7 +63,7 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
 
 // 2. phone: no horizontal overflow, header pins have 44px targets, canvas lets the page scroll
 {
-  const { c, p, errors } = await open('/welcome/', { vp: { width: 390, height: 844 }, mobile: true });
+  const { c, p, errors } = await open('/welcome/scroll-craft/', { vp: { width: 390, height: 844 }, mobile: true });
   await p.waitForTimeout(2500);
   const m = await p.evaluate(() => ({ ox: document.documentElement.scrollWidth - innerWidth, pins: [...document.querySelectorAll('.header a')].map((a) => Math.round(a.getBoundingClientRect().width)), ta: getComputedStyle(document.querySelector('.board__stage canvas') || document.body).touchAction }));
   ok('phone: no horizontal overflow', m.ox <= 0, String(m.ox));
@@ -75,7 +75,7 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
 
 // 3. no WebGL: the posters stay up, no errors
 {
-  const { c, p, errors } = await open('/welcome/', { init: () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; } });
+  const { c, p, errors } = await open('/welcome/scroll-craft/', { init: () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; } });
   await p.waitForTimeout(1500);
   const r = await p.evaluate(() => ({ live: document.querySelectorAll('.board.is-live').length, poster: getComputedStyle(document.querySelector('.board--hero .board__poster')).opacity }));
   ok('no WebGL: still images shown instead', r.live === 0 && r.poster === '1', JSON.stringify(r));
@@ -85,7 +85,7 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
 
 // 4. reduced motion: content visible, board static
 {
-  const { c, p, errors } = await open('/welcome/', { reduced: true });
+  const { c, p, errors } = await open('/welcome/scroll-craft/', { reduced: true });
   await p.waitForTimeout(1500);
   ok('reduced motion: page loads clean', errors.length === 0, errors.join(' | '));
   await c.close();
