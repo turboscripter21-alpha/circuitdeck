@@ -96,6 +96,7 @@ async function bootBoard(fig) {
     const built = await BUILDERS[id]();
     viewers[id] = makeViewer(fig, id, built);
     if (id === 'pi5') wirePiDrag(fig, viewers[id]);
+    if (id === 'esp32') wireDrag(fig, viewers[id], heroUser, heroAim);
     fig.dataset.state = 'live';
     onScroll();
   } catch (err) {
@@ -128,9 +129,9 @@ if (finePointer && !reduce && hero) {
     const r = hero.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    v.setTarget(x * 0.32, -y * 0.12);
+    heroLean.az = x * 0.32; heroLean.el = -y * 0.12; heroAim();
   });
-  hero.addEventListener('pointerleave', () => viewers.esp32?.setTarget(0, 0));
+  hero.addEventListener('pointerleave', () => { heroLean.az = 0; heroLean.el = 0; heroAim(); });
 }
 
 // ------------------------------------------- the Pi 5 turns under your hand
@@ -138,19 +139,30 @@ if (finePointer && !reduce && hero) {
 // so the two never fight. Touch: the canvas keeps touch-action: pan-y, so a
 // vertical swipe still scrolls the page and only a sideways drag turns the board.
 const piScroll = { az: 0, el: 0 };
-const piUser = { az: 0, v: 0 };
-let piFig = null, flingRaf = 0;
+const piUser = { az: 0, v: 0, fling: 0 };
+let piFig = null;
 function piAim() { viewers.pi5?.setTarget(piScroll.az + piUser.az, piScroll.el); }
 
-function wirePiDrag(fig, st) {
-  piFig = fig;
+// Hero: the ESP32 leans toward a mouse pointer and turns under a drag, the same way.
+const heroLean = { az: 0, el: 0 };
+const heroUser = { az: 0, v: 0, fling: 0 };
+function heroAim() { viewers.esp32?.setTarget(heroLean.az + heroUser.az, heroLean.el); }
+// read-only hook for the test suite: the scroll turn and the reader's own turn
+window.__welcome = {
+  piView: () => ({ scroll: +piScroll.az.toFixed(3), user: +piUser.az.toFixed(3) }),
+  heroView: () => ({ user: +heroUser.az.toFixed(3) }),
+};
+
+function wirePiDrag(fig, st) { piFig = fig; wireDrag(fig, st, piUser, piAim); }
+
+function wireDrag(fig, st, user, aim) {
   const stage = fig.querySelector('.board__stage');
   let id = null, x0 = 0, az0 = 0, lastX = 0, lastT = 0;
   const RAD_PER_PX = 1 / 170;
   stage.addEventListener('pointerdown', (e) => {
     if (id !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;   // one pointer only
-    id = e.pointerId; x0 = lastX = e.clientX; lastT = e.timeStamp; az0 = piUser.az; piUser.v = 0;
-    cancelAnimationFrame(flingRaf); flingRaf = 0;
+    id = e.pointerId; x0 = lastX = e.clientX; lastT = e.timeStamp; az0 = user.az; user.v = 0;
+    cancelAnimationFrame(user.fling); user.fling = 0;
     st.k = 0.5;                                    // follow the finger closely
   });
   stage.addEventListener('pointermove', (e) => {
@@ -161,24 +173,24 @@ function wirePiDrag(fig, st) {
       fig.classList.add('was-dragged');
     }
     const dt = Math.max(1, e.timeStamp - lastT);
-    piUser.v = 0.8 * piUser.v + 0.2 * ((e.clientX - lastX) * RAD_PER_PX / dt);   // rad per ms
+    user.v = 0.8 * user.v + 0.2 * ((e.clientX - lastX) * RAD_PER_PX / dt);   // rad per ms
     lastX = e.clientX; lastT = e.timeStamp;
-    piUser.az = az0 + dx * RAD_PER_PX;
-    piAim();
+    user.az = az0 + dx * RAD_PER_PX;
+    aim();
   });
   const end = (e) => {
     if (e.pointerId !== id) return;
     id = null; st.k = 0.16;
-    if (reduce || Math.abs(piUser.v) < 0.0004 || e.type === 'pointercancel') return;
+    if (reduce || Math.abs(user.v) < 0.0004 || e.type === 'pointercancel') return;
     // a flick carries on and slows down (friction, not a hard stop)
-    let v = Math.max(-0.006, Math.min(0.006, piUser.v)), t = performance.now();
+    let v = Math.max(-0.006, Math.min(0.006, user.v)), t = performance.now();
     const fling = (now) => {
       const dt = Math.min(32, now - t); t = now;
-      piUser.az += v * dt; v *= Math.pow(0.994, dt);
-      piAim();
-      flingRaf = Math.abs(v) > 0.00005 ? requestAnimationFrame(fling) : 0;
+      user.az += v * dt; v *= Math.pow(0.994, dt);
+      aim();
+      user.fling = Math.abs(v) > 0.00005 ? requestAnimationFrame(fling) : 0;
     };
-    flingRaf = requestAnimationFrame(fling);
+    user.fling = requestAnimationFrame(fling);
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
@@ -186,9 +198,9 @@ function wirePiDrag(fig, st) {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    piUser.az += d * 0.26; fig.classList.add('was-dragged'); piAim();
+    user.az += d * 0.26; fig.classList.add('was-dragged'); aim();
   });
-  piAim();
+  aim();
 }
 
 // ------------------------------------------------- scroll: Pi orbit + header
@@ -261,6 +273,23 @@ addEventListener('resize', () => { measure(); onScroll(); });
 addEventListener('load', () => { measure(); onScroll(); });
 document.fonts?.ready.then(() => { measure(); onScroll(); });
 onScroll();
+
+// Keyboard on the rail: the rail is translated by scroll, so a focused card can
+// sit off to the side. Scroll the page to the point where that card is in view.
+const tracksAct = document.getElementById('tracks');
+const rail = tracksAct?.querySelector('.rail');
+if (rail && !reduce) {
+  rail.addEventListener('focusin', (e) => {
+    const card = e.target.closest('.item, .rail__lead, .rail__note'); if (!card) return;
+    const over = rail.scrollWidth - innerWidth; if (over <= 0) return;
+    const extra = 1 + (parseFloat(rail.dataset.scPan) || 0);
+    const want = Math.max(0, Math.min(over * extra, card.offsetLeft - (innerWidth - card.offsetWidth) / 2));
+    rail.parentElement.scrollLeft = 0;          // the browser may have scrolled the clipped stage sideways
+    const top = tracksAct.getBoundingClientRect().top + scrollY;
+    const travel = tracksAct.offsetHeight - innerHeight;
+    scrollTo({ top: top + travel * (want / (over * extra)), behavior: 'instant' });
+  });
+}
 
 // rail items settle in sequence (CSS reads --i against the act's --sc-p)
 document.querySelectorAll('.tracks .item').forEach((el, i) => el.style.setProperty('--i', String(i)));
