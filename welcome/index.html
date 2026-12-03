@@ -21,7 +21,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/barlow-latin-400-normal-qiz4-Cze.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="boards/esp32.webp" as="image" />
+  <link rel="preload" as="image" href="boards/esp32-720.webp" imagesrcset="boards/esp32-720.webp 720w, boards/esp32.webp 1200w" imagesizes="(max-width: 860px) 92vw, 52vw" fetchpriority="high" />
   <link rel="stylesheet" href="scrollcraft/scrollcraft.css" />
   <link rel="stylesheet" href="welcome.css" />
   <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
@@ -57,16 +57,17 @@
   <section id="esp32" class="hero" data-sc-act="flow" aria-labelledby="hero-h">
     <div class="hero__paper" data-sc-parallax="-0.9" aria-hidden="true"></div>
     <div class="hero__copy">
-      <h1 id="hero-h" class="display">Build real electronics projects in your browser.</h1>
-      <p class="lede">Wire an ESP32 or a Raspberry Pi 5 in 3D, run the code, and watch it work.</p>
+      <h1 id="hero-h" class="display"><span class="nw">Build real</span> <span class="nw">electronics projects</span> <span class="nw">in your browser.</span></h1>
+      <p class="lede">Wire an ESP32 or a Raspberry Pi 5 in 3D, run the code, and watch it work. Nothing to install.</p>
       <div class="actions">
         <a class="btn btn--go" href="/" data-signin>Sign in with Google</a>
         <a class="btn btn--line" href="/">Start the ESP32 track</a>
       </div>
+      <p class="facts"><span>Free</span><span>20 ESP32 lessons</span><span>29 Pi 5 projects</span></p>
     </div>
     <figure class="board board--hero" data-board="esp32">
       <div class="board__stage">
-        <img class="board__poster" src="boards/esp32.webp" width="1200" height="900" alt="The detailed ESP32 DevKit V1 board in 3D, as it appears in Circuit Sim" fetchpriority="high" />
+        <img class="board__poster" src="boards/esp32-720.webp" srcset="boards/esp32-720.webp 720w, boards/esp32.webp 1200w" sizes="(max-width: 860px) 92vw, 52vw" width="1200" height="900" alt="The detailed ESP32 DevKit V1 board in 3D, as it appears in Circuit Sim" fetchpriority="high" />
       </div>
       <figcaption class="label" data-sc-parallax="0.7">
         <b>ESP32 DevKit V1</b>
@@ -121,7 +122,7 @@
   <section id="s3" class="s3" data-sc-act="flow" aria-labelledby="s3-h">
     <figure class="board board--s3" data-board="s3">
       <div class="board__stage">
-        <img class="board__poster" src="boards/s3.webp" width="1200" height="900" alt="The detailed ESP32-S3-DevKitC-1 with its camera connector, in 3D" loading="lazy" decoding="async" />
+        <img class="board__poster" src="boards/s3-720.webp" srcset="boards/s3-720.webp 720w, boards/s3.webp 1200w" sizes="(max-width: 860px) 92vw, 50vw" width="1200" height="900" alt="The detailed ESP32-S3-DevKitC-1 with its camera connector, in 3D" loading="lazy" decoding="async" />
       </div>
     </figure>
     <div class="s3__copy" data-sc-in data-sc-stagger="70">
@@ -136,23 +137,24 @@
   <section id="pi5" class="pi" data-sc-act="pin" data-sc-span="4.2" aria-labelledby="pi-h">
     <div data-sc-stage class="pi__stage">
       <figure class="board board--pi" data-board="pi5">
-        <div class="board__stage">
-          <img class="board__poster" src="boards/pi5.webp" width="1200" height="900" alt="The detailed Raspberry Pi 5 board in 3D" loading="lazy" decoding="async" />
+        <div class="board__stage" tabindex="0" role="group" aria-roledescription="3D viewer" aria-label="Raspberry Pi 5 in 3D. Drag sideways, or use the left and right arrow keys, to turn it." aria-describedby="pi-hint">
+          <img class="board__poster" src="boards/pi5-720.webp" srcset="boards/pi5-720.webp 720w, boards/pi5.webp 1200w" sizes="(max-width: 860px) 92vw, 55vw" width="1200" height="900" alt="The detailed Raspberry Pi 5 board in 3D" loading="lazy" decoding="async" />
         </div>
+        <p class="drag-hint" id="pi-hint" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 4 12l4 5M16 7l4 5-4 5M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Drag to turn it yourself</span></p>
       </figure>
       <div class="pi__copy">
-        <h2 id="pi-h" class="display display--md" data-sc-cue="0 1 0 0.05">Turn the Pi 5 over in your hands.</h2>
-        <p class="pi__lede" data-sc-cue="0 1 0 0.05">29 Python projects. Each one has this board, a simulated run and a list of what to buy.</p>
+        <h2 id="pi-h" class="display display--md" data-sc-cue="0 1 0 0">Turn the Pi 5 over in your hands.</h2>
+        <p class="pi__lede" data-sc-cue="0 1 0 0">29 Python projects. Each one has this board, a simulated run and a list of what to buy.</p>
         <ol class="pi__parts" aria-label="Parts of the Raspberry Pi 5">
-          <li data-sc-cue="0.06 1 0.05 0.04"><b>BCM2712</b><span> four Cortex-A76 cores at 2.4 GHz</span></li>
-          <li data-sc-cue="0.16 1 0.05 0.04"><b>40-pin GPIO</b><span> 3.3 V logic, the header every project wires to</span></li>
-          <li data-sc-cue="0.26 1 0.05 0.04"><b>RP1</b><span> the I/O chip behind USB, Ethernet and the cameras</span></li>
-          <li data-sc-cue="0.36 1 0.05 0.04"><b>Two USB 3.0</b><span> and two USB 2.0 ports</span></li>
-          <li data-sc-cue="0.46 1 0.05 0.04"><b>Gigabit Ethernet</b></li>
-          <li data-sc-cue="0.56 1 0.05 0.04"><b>Two micro-HDMI</b><span> outputs</span></li>
-          <li data-sc-cue="0.66 1 0.05 0.04"><b>Camera and display</b><span> connectors, two of them</span></li>
+          <li data-sc-cue="0.06 1 0.05 0"><b>BCM2712</b><span> four Cortex-A76 cores at 2.4 GHz</span></li>
+          <li data-sc-cue="0.16 1 0.05 0"><b>40-pin GPIO</b><span> 3.3 V logic, the header every project wires to</span></li>
+          <li data-sc-cue="0.26 1 0.05 0"><b>RP1</b><span> the I/O chip behind USB, Ethernet and the cameras</span></li>
+          <li data-sc-cue="0.36 1 0.05 0"><b>Two USB 3.0</b><span> and two USB 2.0 ports</span></li>
+          <li data-sc-cue="0.46 1 0.05 0"><b>Gigabit Ethernet</b></li>
+          <li data-sc-cue="0.56 1 0.05 0"><b>Two micro-HDMI</b><span> outputs</span></li>
+          <li data-sc-cue="0.66 1 0.05 0"><b>Camera and display</b><span> connectors, two of them</span></li>
         </ol>
-        <a class="link pi__link" href="/pi5/" data-sc-cue="0 1 0 0.05">Open the Pi 5 track</a>
+        <a class="link pi__link" href="/pi5/" data-sc-cue="0 1 0 0">Open the Pi 5 track</a>
       </div>
     </div>
   </section>
