@@ -42,9 +42,11 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
   // nav pin jumps, and every board goes live when scrolled to
   await p.locator('.header a[data-pin="pi5"]').click();
   await p.waitForFunction(() => document.querySelector('[data-board="pi5"]')?.dataset.state === 'live', null, { timeout: 60000 });
-  const atPi = await p.evaluate(() => Math.abs(document.getElementById('pi5').getBoundingClientRect().top) < 4);
+  // the idle warm-up can make the Pi live before the jump lands, so wait for the position itself
+  const atPi = await p.waitForFunction(() => Math.abs(document.getElementById('pi5').getBoundingClientRect().top) < 4, null, { timeout: 30000 }).then(() => true, () => false);
   ok('pin header jumps to the Pi 5 exhibit', atPi);
-  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(800);
+  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await p.waitForFunction(() => document.body.classList.contains('is-closed'), null, { timeout: 15000 }).catch(() => {});
   const end = await p.evaluate(() => ({ closed: document.body.classList.contains('is-closed'), wire: getComputedStyle(document.querySelector('.header')).getPropertyValue('--wire'), s3: document.querySelector('[data-board="s3"]').dataset.state }));
   ok('scrolling to the end closes the circuit (LED on)', end.closed && +end.wire > 0.999, JSON.stringify(end));
   ok('ESP32-S3 board went live', end.s3 === 'live');
@@ -119,9 +121,11 @@ for (const mode of ['mouse', 'touch', 'reduced']) {
     const dy = (await p.evaluate(() => scrollY)) - y0;
     ok('Pi 5: a vertical swipe on the board still scrolls the page', dy > 100, String(dy));
   } else {
+    // let any fling from the drag settle first, so only the key press is measured
+    let a = await view(); for (let i = 0; i < 20; i++) { await p.waitForTimeout(300); const b2 = await view(); if (Math.abs(b2.user - a.user) < 1e-4) break; a = b2; }
     await p.focus('.board--pi .board__stage'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(400);
     const v2 = await view();
-    ok(`Pi 5: arrow key turns it (${mode})`, Math.abs(v2.user - v1.user - -0.26) < 0.01, JSON.stringify(v2));
+    ok(`Pi 5: arrow key turns it (${mode})`, Math.abs(v2.user - a.user - -0.26) < 0.01, JSON.stringify({ before: a, after: v2 }));
   }
   ok(`Pi 5 drag: no console errors (${mode})`, errors.length === 0, errors.join(' | '));
   await c.close();
