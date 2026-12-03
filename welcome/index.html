@@ -21,6 +21,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/barlow-latin-400-normal-qiz4-Cze.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" as="image" href="boards/esp32-720.webp" imagesrcset="boards/esp32-720.webp 720w, boards/esp32.webp 1200w" imagesizes="(max-width: 860px) 92vw, 52vw" fetchpriority="high" />
   <link rel="stylesheet" href="scrollcraft/scrollcraft.css" />
   <link rel="stylesheet" href="welcome.css" />
@@ -34,6 +35,9 @@
     <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M25 17h14a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7V24a7 7 0 0 1 7-7zM7 26h5M7 38h5M52 26h5M52 38h5"/></g><circle cx="32" cy="32" r="4.6" fill="currentColor"/></svg>
     <span>Circuit <b>Sim</b></span>
   </a>
+  <nav class="bar__links" aria-label="Tracks">
+    <a href="/">ESP32 track</a><a href="/pi5/">Pi 5 track</a><a href="/tinyml/">TinyML</a><a href="/gallery/">Gallery</a>
+  </nav>
   <a class="btn btn--go bar__cta" href="/" data-signin>Sign in with Google</a>
 </header>
 
@@ -56,8 +60,10 @@
   <!-- 1 · Object one, already on the bench. flow + parallax planes + pointer -->
   <section id="esp32" class="hero" data-sc-act="flow" aria-labelledby="hero-h">
     <div class="hero__paper" data-sc-parallax="-0.9" aria-hidden="true"></div>
+    <div class="hero__sky" aria-hidden="true"></div>
     <div class="hero__copy">
-      <h1 id="hero-h" class="display"><span class="nw">Build real</span> <span class="nw">electronics projects</span> <span class="nw">in your browser.</span></h1>
+      <p class="tag"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5M1.5 6H4M1.5 10H4M12 6h2.5M12 10h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>ESP32, ESP32-S3 and Raspberry Pi 5, in 3D</p>
+      <h1 id="hero-h" class="display"><span class="nw">Build real</span> <span class="nw">electronics projects</span> <em class="accent nw">in your browser.</em></h1>
       <p class="lede">Wire an ESP32 or a Raspberry Pi 5 in 3D, run the code, and watch it work. Nothing to install.</p>
       <div class="actions">
         <a class="btn btn--go" href="/" data-signin>Sign in with Google</a>
@@ -65,8 +71,9 @@
       </div>
       <p class="facts"><span>Free</span><span>20 ESP32 lessons</span><span>29 Pi 5 projects</span></p>
     </div>
+    <p class="hero__hint" id="hero-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 4 12l4 5M16 7l4 5-4 5M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Drag or hover the board to turn it. It is the real-time 3D model from the app.</span></p>
     <figure class="board board--hero" data-board="esp32">
-      <div class="board__stage">
+      <div class="board__stage" tabindex="0" role="group" aria-roledescription="3D viewer" aria-label="ESP32 DevKit V1 in 3D. Drag sideways, or use the left and right arrow keys, to turn it." aria-describedby="hero-hint">
         <img class="board__poster" src="boards/esp32-720.webp" srcset="boards/esp32-720.webp 720w, boards/esp32.webp 1200w" sizes="(max-width: 860px) 92vw, 52vw" width="1200" height="900" alt="The detailed ESP32 DevKit V1 board in 3D, as it appears in Circuit Sim" fetchpriority="high" />
       </div>
       <figcaption class="label" data-sc-parallax="0.7">

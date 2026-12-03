@@ -6,6 +6,7 @@
 @font-face { font-family: "Barlow Semi Condensed"; font-weight: 500; font-display: swap; src: url(/assets/barlow-semi-condensed-latin-500-normal-G0uxJNrM.woff2) format("woff2"); }
 @font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: swap; src: url(/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2) format("woff2"); }
 @font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: swap; src: url(/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2"); }
 @font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(/assets/barlow-latin-400-normal-qiz4-Cze.woff2) format("woff2"); }
 @font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url(/assets/barlow-latin-500-normal-BPAOfeC8.woff2) format("woff2"); }
 @font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url(/assets/barlow-latin-600-normal-DILqtrty.woff2) format("woff2"); }
@@ -19,7 +20,9 @@
   --line: #e5d8c5; --line-strong: #d6c4aa; --grid: #eadcc7;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --gutter: clamp(1.1rem, 4vw, 3.5rem);
-  --bar-h: 64px;
+  --bar-h: 80px;   /* the floating pill plus its margin */
+  --accent-deep: #b9440b;   /* orange for type on cream: 4.6:1 */
+  --pill: 999px;
   --rail-w: 76px;   /* room for the pin header on wide screens */
 }
 
@@ -52,7 +55,7 @@ p { text-wrap: pretty; }
 /* ---------- controls ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px;
-  border-radius: 12px; text-decoration: none; font-family: var(--sc-font-display); font-weight: 700;
+  border-radius: var(--pill); text-decoration: none; font-family: var(--sc-font-display); font-weight: 700;
   font-size: 1.2rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
   transition: transform 160ms var(--ease-out), background-color 200ms ease, box-shadow 200ms ease;
 }
@@ -73,18 +76,24 @@ p { text-wrap: pretty; }
 }
 .actions { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
 
-/* ---------- bar ---------- */
+/* ---------- bar: a floating pill ---------- */
 .bar {
-  position: fixed; inset: 0 0 auto 0; z-index: 40; height: var(--bar-h);
-  display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter);
-  background: color-mix(in oklab, var(--sc-canvas) 92%, transparent);
-  border-bottom: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+  position: fixed; z-index: 40; top: 12px; left: 50%; transform: translateX(-50%); width: min(1120px, calc(100% - 24px)); height: 58px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 8px 0 18px; border-radius: var(--pill);
+  background: color-mix(in oklab, var(--sc-surface) 78%, transparent); border: 1px solid color-mix(in oklab, var(--line-strong) 70%, transparent);
+  box-shadow: 0 12px 32px -18px #3a2a2266, inset 0 1px 0 #ffffffb0;
+  -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
 }
-.mark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--sc-accent); min-height: 44px; }
-.mark svg { width: 34px; height: 34px; }
-.mark span { font-family: var(--sc-font-display); font-weight: 700; font-size: 1.45rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sc-ink); }
+.mark { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--sc-accent); min-height: 44px; }
+.mark svg { width: 30px; height: 30px; }
+.mark span { font-family: var(--sc-font-display); font-weight: 700; font-size: 1.3rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sc-ink); }
 .mark b { color: var(--sc-accent); }
-.bar__cta { min-height: 44px; font-size: 1.05rem; padding: 0 16px; }
+.bar__links { display: flex; gap: 4px; margin-right: auto; margin-left: 1rem; }
+.bar__links a { font-family: var(--sc-font-text); font-weight: 500; font-size: 0.98rem; color: var(--sc-ink-soft); text-decoration: none; padding: 0 12px; min-height: 40px;
+  display: inline-flex; align-items: center; border-radius: var(--pill); transition: background-color 180ms ease, color 180ms ease; }
+@media (hover: hover) and (pointer: fine) { .bar__links a:hover { color: var(--sc-ink); background: #0f22390d; } }
+/* 19.2px bold: large text, so white on the brand orange clears 3:1 */
+.bar__cta { min-height: 44px; font-size: 1.2rem; padding: 0 18px; }
 
 /* ---------- signature: the pin header ---------- */
 .header { position: fixed; z-index: 35; right: 18px; top: 50%; transform: translateY(-50%); width: 40px; height: min(56vh, 420px); }
@@ -115,6 +124,7 @@ p { text-wrap: pretty; }
 .board__stage canvas { position: absolute; inset: 0; }
 .board__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 260ms ease; }
 .board.is-live .board__poster { opacity: 0; }
+.board--hero .board__stage::after { display: none; }
 .board__stage::after { content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 1;
   background: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 62%, var(--sc-canvas) 99%); }
 
@@ -130,6 +140,26 @@ p { text-wrap: pretty; }
   mask-image: radial-gradient(ellipse 70% 62% at 62% 52%, #000 30%, transparent 78%); opacity: 0.6;
 }
 .hero .display { font-size: clamp(2.5rem, 1.5rem + 3.3vw, 5rem); }
+.hero .display .accent { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em;
+  color: var(--accent-deep); font-size: 1.08em; line-height: 0.9; white-space: nowrap; }
+.hero__sky { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 60% at 74% 52%, #ffd9bf 0%, #ffe9d8 38%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 8% 0%, #e7ecf5 0%, transparent 60%),
+    linear-gradient(180deg, #fbe7d6 0%, #fbefe3 45%, var(--sc-canvas) 100%); }
+.tag { display: inline-flex; align-items: center; gap: 8px; justify-self: start; margin: 0; padding: 6px 14px 6px 10px; border-radius: var(--pill);
+  background: color-mix(in oklab, var(--sc-surface) 80%, transparent); border: 1px solid var(--line-strong);
+  font-family: var(--sc-font-display); font-weight: 600; font-size: 0.92rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sc-ink); }
+.tag svg { width: 16px; height: 16px; color: var(--accent-deep); }
+.hero__hint { position: absolute; z-index: 2; left: var(--gutter); bottom: clamp(1rem, 3vh, 1.8rem); margin: 0; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.9rem; color: var(--sc-ink-soft); }
+.hero__hint svg { width: 18px; height: 18px; color: var(--accent-deep); flex: none; }
+.board--hero .board__stage { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.board--hero .board__stage:active { cursor: grabbing; }
+.board--hero .board__poster { -webkit-user-drag: none; }
+.board--hero .board__stage:focus-visible { outline-offset: -6px; }
+/* the floor grid fades into the sky instead of stopping at the canvas edge (the canvas itself is untouched) */
+.board--hero .board__stage { -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%); }
 .hero .lede { max-width: 40ch; }
 @media (min-width: 861px) { .hero .nw { white-space: nowrap; } }
 .hero__copy { position: relative; z-index: 2; display: grid; gap: clamp(1rem, 2.4vh, 1.6rem); align-content: center; }
@@ -210,9 +240,15 @@ p { text-wrap: pretty; }
 
 /* ---------- phones and small tablets ---------- */
 @media (max-width: 860px) {
-  :root { --rail-w: 0px; --bar-h: 58px; }
-  .bar__cta { font-size: 0.95rem; padding: 0 12px; }
-  .mark span { font-size: 1.2rem; }
+  :root { --rail-w: 0px; --bar-h: 68px; }
+  .bar { top: 8px; height: 54px; width: calc(100% - 16px); padding: 0 6px 0 12px; }
+  .bar__links { display: none; }
+  .bar__cta { font-size: 1.17rem; padding: 0 14px; letter-spacing: 0.02em; min-height: 42px; }
+  .mark span { font-size: 1.15rem; }
+  .mark svg { width: 26px; height: 26px; }
+  .tag { font-size: 0.8rem; }
+  .hero__sky { background: radial-gradient(ellipse 90% 40% at 50% 82%, #ffd9bf 0%, #ffe9d8 40%, transparent 75%), radial-gradient(ellipse 80% 30% at 0% 0%, #e7ecf5 0%, transparent 70%), linear-gradient(180deg, #fbe7d6 0%, #fbefe3 45%, var(--sc-canvas) 100%); }
+  .hero__hint { position: static; order: 3; font-size: 0.85rem; padding-top: 0.2rem; }
   .header { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); right: 50%; transform: translateX(50%); width: min(300px, 80vw); height: 44px;
     background: color-mix(in oklab, var(--sc-surface) 94%, transparent); border: 1px solid var(--line); border-radius: 22px; padding: 0 10px; box-sizing: border-box; }
   .header__wire { left: 32px; right: 32px; top: 50%; bottom: auto; width: auto; height: 4px; margin: -2px 0 0; }
@@ -251,7 +287,7 @@ p { text-wrap: pretty; }
   .close__stage { padding-bottom: 3.5rem; }
   .foot { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 }
-@media (max-width: 380px) { .bar__cta { font-size: 0.85rem; } .display { font-size: 2.3rem; } }
+@media (max-width: 380px) { .bar__cta { padding: 0 10px; } .mark span { font-size: 1rem; } .display { font-size: 2.3rem; } }
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .link, .item__shot img, .header i, .header a span, .header__wire-run, .board__poster, .plate__led { transition: none; }

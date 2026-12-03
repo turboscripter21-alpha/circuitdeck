@@ -1,0 +1,2 @@
+Instrument Serif (italic, latin subset) by Rodrigo Fuenzalida and Jordan Egstad.
+SIL Open Font License 1.1. Taken from @fontsource/instrument-serif 5.3.0.
