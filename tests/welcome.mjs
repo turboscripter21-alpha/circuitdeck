@@ -1,4 +1,4 @@
-// Welcome scroll-craft page (/welcome/scroll-craft/): public, ungated, no Firebase SDK, real 3D boards
+// Welcome page (/welcome/): public, ungated, no Firebase SDK, real 3D boards
 // rendered on demand, CTAs that resolve, and the existing routes still gated.
 //   python3 serve.py 8099 &  BASE=http://127.0.0.1:8099 node tests/welcome.mjs
 import { chromium } from 'playwright';
@@ -24,7 +24,7 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
 
 // 1. desktop: loads, public, boards go live, CTAs resolve
 {
-  const { c, p, res, offsite, errors } = await open('/welcome/scroll-craft/');
+  const { c, p, res, offsite, errors } = await open('/welcome/');
   ok('welcome returns 200', res.status() === 200, String(res.status()));
   ok('h1 names the product category', /electronics projects in your browser/i.test(await p.locator('h1').innerText()));
   await p.waitForFunction(() => document.querySelector('[data-board="esp32"]')?.dataset.state === 'live', null, { timeout: 60000 });
@@ -63,7 +63,7 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
 
 // 2. phone: no horizontal overflow, header pins have 44px targets, canvas lets the page scroll
 {
-  const { c, p, errors } = await open('/welcome/scroll-craft/', { vp: { width: 390, height: 844 }, mobile: true });
+  const { c, p, errors } = await open('/welcome/', { vp: { width: 390, height: 844 }, mobile: true });
   await p.waitForTimeout(2500);
   const m = await p.evaluate(() => ({ ox: document.documentElement.scrollWidth - innerWidth, pins: [...document.querySelectorAll('.header a')].map((a) => Math.round(a.getBoundingClientRect().width)), ta: getComputedStyle(document.querySelector('.board__stage canvas') || document.body).touchAction }));
   ok('phone: no horizontal overflow', m.ox <= 0, String(m.ox));
@@ -75,7 +75,7 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
 
 // 3. no WebGL: the posters stay up, no errors
 {
-  const { c, p, errors } = await open('/welcome/scroll-craft/', { init: () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; } });
+  const { c, p, errors } = await open('/welcome/', { init: () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; } });
   await p.waitForTimeout(1500);
   const r = await p.evaluate(() => ({ live: document.querySelectorAll('.board.is-live').length, poster: getComputedStyle(document.querySelector('.board--hero .board__poster')).opacity }));
   ok('no WebGL: still images shown instead', r.live === 0 && r.poster === '1', JSON.stringify(r));
@@ -85,9 +85,45 @@ async function open(path, { vp = { width: 1440, height: 900 }, mobile = false, i
 
 // 4. reduced motion: content visible, board static
 {
-  const { c, p, errors } = await open('/welcome/scroll-craft/', { reduced: true });
+  const { c, p, errors } = await open('/welcome/', { reduced: true });
   await p.waitForTimeout(1500);
   ok('reduced motion: page loads clean', errors.length === 0, errors.join(' | '));
+  await c.close();
+}
+
+// 4b. the Pi 5 turns under a drag (mouse and touch), a vertical swipe on it still
+// scrolls the page, arrow keys turn it, and reduced motion keeps the drag
+for (const mode of ['mouse', 'touch', 'reduced']) {
+  const opt = mode === 'touch' ? { vp: { width: 390, height: 844 }, mobile: true } : { reduced: mode === 'reduced' };
+  const { c, p, errors } = await open('/welcome/', opt);
+  await p.evaluate(() => { const s = document.getElementById('pi5'); scrollTo(0, s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * 0.9); });
+  await p.waitForFunction(() => document.querySelector('[data-board="pi5"]')?.dataset.state === 'live', null, { timeout: 60000 });
+  await p.waitForTimeout(1200);
+  const view = () => p.evaluate(() => window.__welcome?.piView());
+  const v0 = await view();
+  const box = await p.locator('.board--pi .board__stage').boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const cdp = mode === 'touch' ? await c.newCDPSession(p) : null;
+  const swipe = async (dx, dy) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy }] });
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx + dx * i / 10, y: cy + dy * i / 10 }] }); await p.waitForTimeout(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  if (mode === 'touch') await swipe(160, 0);
+  else { await p.mouse.move(cx - 120, cy); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(cx - 120 + i * 20, cy); await p.waitForTimeout(16); } await p.mouse.up(); }
+  await p.waitForTimeout(1500);
+  const v1 = await view();
+  ok(`Pi 5 drag turns the board (${mode})`, v1 && v0 && Math.abs(v1.user - v0.user) > 0.5, JSON.stringify({ v0, v1 }));
+  if (mode === 'touch') {
+    const y0 = await p.evaluate(() => scrollY); await swipe(0, -220); await p.waitForTimeout(800);
+    const dy = (await p.evaluate(() => scrollY)) - y0;
+    ok('Pi 5: a vertical swipe on the board still scrolls the page', dy > 100, String(dy));
+  } else {
+    await p.focus('.board--pi .board__stage'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(400);
+    const v2 = await view();
+    ok(`Pi 5: arrow key turns it (${mode})`, Math.abs(v2.user - v1.user - -0.26) < 0.01, JSON.stringify(v2));
+  }
+  ok(`Pi 5 drag: no console errors (${mode})`, errors.length === 0, errors.join(' | '));
   await c.close();
 }
 
