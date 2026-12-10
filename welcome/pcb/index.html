@@ -171,7 +171,7 @@
     </div>
   </section>
 
-  <!-- 3 · Bento: the real app -->
+  <!-- 3 · Bento: two native interactive cards (pinout explorer, code and LED bench) and two small ones -->
   <section id="features" class="sec feats" aria-labelledby="feats-h">
     <div class="wrap">
       <div class="sec__head">
@@ -179,21 +179,69 @@
         <h2 id="feats-h">The whole lab in one tab</h2>
       </div>
       <div class="bento">
-        <a class="tile tile--a" href="/pi5/">
-          <div class="tile__txt"><span class="silk">3D</span><h3>Boards you can turn over</h3><p>Every header, chip and port where the datasheet puts it, on the ESP32, the ESP32-S3 and the Pi 5.</p></div>
-          <div class="shot"><img src="../shots/pi5-1200.webp" srcset="../shots/pi5-640.webp 640w, ../shots/pi5-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 50vw" width="1200" height="750" alt="The Raspberry Pi 5 track in Circuit Sim, with its labelled 3D board" loading="lazy" decoding="async" /></div>
-        </a>
-        <a class="tile tile--b" href="/">
-          <div class="tile__txt"><span class="silk">IDE</span><h3>A real code editor and simulator</h3><p>Write Arduino C++ or Python beside the board and watch LEDs, servos and screens respond.</p></div>
-          <div class="shot"><img src="../shots/esp32-1200.webp" srcset="../shots/esp32-640.webp 640w, ../shots/esp32-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 50vw" width="1200" height="750" alt="An ESP32 lesson with the wired breadboard and the code editor" loading="lazy" decoding="async" /></div>
-        </a>
+        <article class="tile tile--a" aria-labelledby="exp-h">
+          <div class="tile__txt"><span class="silk">SPECS &middot; PINOUT</span><h3 id="exp-h">Know every pin before you wire it</h3><p>Pick a board, then touch a pin to see its rail and what it does.</p></div>
+          <div class="explorer" data-explorer>
+            <div class="tabs" role="tablist" aria-label="Board">
+              <button type="button" role="tab" id="bt-esp32" data-board-tab="esp32" aria-selected="true" aria-controls="bpanel">ESP32</button>
+              <button type="button" role="tab" id="bt-s3" data-board-tab="s3" aria-selected="false" aria-controls="bpanel" tabindex="-1">ESP32-S3</button>
+              <button type="button" role="tab" id="bt-pi5" data-board-tab="pi5" aria-selected="false" aria-controls="bpanel" tabindex="-1">Pi 5</button>
+            </div>
+            <div id="bpanel" role="tabpanel" aria-labelledby="bt-esp32" class="explorer__panel">
+              <dl class="spec" data-spec></dl>
+              <div class="strip">
+                <span class="silk strip__hd" data-strip-hd>J1 &middot; HEADER</span>
+                <div class="pins" data-pins role="group" aria-label="Pins"></div>
+              </div>
+              <p class="readout" data-readout aria-live="polite"></p>
+            </div>
+          </div>
+        </article>
+        <article class="tile tile--b" aria-labelledby="run-h">
+          <div class="tile__txt"><span class="silk">CODE &middot; RUN</span><h3 id="run-h">Write it, press Run, watch the LEDs</h3><p>The same blink sketch in Arduino C++ and MicroPython.</p></div>
+          <div class="codebench" data-codebench>
+            <div class="codebench__bar">
+              <div class="tabs" role="tablist" aria-label="Language">
+                <button type="button" role="tab" id="ct-cpp" data-code-tab="cpp" aria-selected="true" aria-controls="cpanel">Arduino C++</button>
+                <button type="button" role="tab" id="ct-py" data-code-tab="py" aria-selected="false" aria-controls="cpanel" tabindex="-1">MicroPython</button>
+              </div>
+              <span class="silk" data-filename>blink.ino</span>
+            </div>
+            <div id="cpanel" role="tabpanel" aria-labelledby="ct-cpp">
+              <pre class="code" tabindex="0" aria-label="Example code"><code data-code></code></pre>
+            </div>
+            <div class="leds">
+              <ul class="leds__list" aria-label="LED states">
+                <li class="ledx" data-led="a"><span class="ledx__dot" aria-hidden="true"></span><span class="ledx__pin">GPIO 2</span><b class="ledx__st">LOW</b></li>
+                <li class="ledx" data-led="b"><span class="ledx__dot" aria-hidden="true"></span><span class="ledx__pin">GPIO 4</span><b class="ledx__st">LOW</b></li>
+              </ul>
+              <button type="button" class="btn btn--go run" data-run aria-label="Run the sketch"><svg viewBox="0 0 16 16" aria-hidden="true" data-ico><path d="M4.5 3v10l8-5z" fill="currentColor"/></svg><span data-run-t>Run</span></button>
+            </div>
+            <p class="status" data-status aria-live="off">serial&gt; ready. Press Run.</p>
+          </div>
+        </article>
         <a class="tile tile--c" href="/sandbox/">
           <div class="tile__txt"><span class="silk">0 PARTS</span><h3>No hardware to buy</h3><p>33 simulated parts. Each project lists what to buy when you want the real thing.</p></div>
-          <div class="shot"><img src="../shots/sandbox-1200.webp" srcset="../shots/sandbox-640.webp 640w, ../shots/sandbox-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 25vw" width="1200" height="750" alt="The sandbox with a traffic light circuit and generated code" loading="lazy" decoding="async" /></div>
+          <ul class="tray" aria-hidden="true">
+            <li><svg viewBox="0 0 40 40"><path d="M2 20h12M26 20h12M14 11v18l12-9zM26 11v18M19 7l5-4M24 10l5-4"/></svg><span>LED</span></li>
+            <li><svg viewBox="0 0 40 40"><path d="M2 20h6l3-7 5 14 5-14 5 14 3-7h9"/></svg><span>RESISTOR</span></li>
+            <li><svg viewBox="0 0 40 40"><path d="M2 26h9M29 26h9M12 26l15-11"/><circle cx="11" cy="26" r="2"/><circle cx="29" cy="26" r="2"/></svg><span>BUTTON</span></li>
+            <li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9"/><path d="M20 15v10M15 20h10M20 2v9M20 29v9"/></svg><span>BUZZER</span></li>
+            <li><svg viewBox="0 0 40 40"><rect x="4" y="12" width="22" height="18" rx="2"/><circle cx="30" cy="21" r="3"/><path d="M30 21l5-10"/></svg><span>SERVO</span></li>
+            <li><svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="2"/><rect x="8" y="12" width="24" height="16" rx="1"/><path d="M12 19h10M12 23h6"/></svg><span>OLED</span></li>
+          </ul>
         </a>
         <a class="tile tile--d" href="/gallery/">
           <div class="tile__txt"><span class="silk">SYNC</span><h3>Progress that follows you</h3><p>Sign in with Google and your lessons and circuits wait on every device.</p></div>
-          <div class="shot"><img src="../shots/gallery-1200.webp" srcset="../shots/gallery-640.webp 640w, ../shots/gallery-1200.webp 1200w" sizes="(max-width: 900px) 92vw, 25vw" width="1200" height="750" alt="The gallery of lessons and projects, filtered by track and level" loading="lazy" decoding="async" /></div>
+          <svg class="sync" viewBox="0 0 240 96" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="26" width="60" height="38" rx="3"/><path d="M2 72h72"/>
+              <rect x="100" y="28" width="40" height="36" rx="4"/><path d="M110 22v6M120 22v6M130 22v6M110 64v6M120 64v6M130 64v6"/>
+              <rect x="176" y="18" width="30" height="58" rx="6"/><path d="M186 69h10"/>
+              <path class="sync__t" d="M68 45h32M140 45h36"/>
+            </g>
+            <circle class="sync__led" cx="120" cy="46" r="4" fill="currentColor"/>
+          </svg>
         </a>
       </div>
     </div>
