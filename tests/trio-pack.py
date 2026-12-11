@@ -14,7 +14,7 @@ def bbox(ims):
 def save(im, name, widths, q=80):
     for w in widths:
         x = im if im.width <= w else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-        p = os.path.join(OUT, f'{name}-{w}.webp'); x.save(p, 'WEBP', quality=q, method=6)
+        p = os.path.join(OUT, f'{name}-{w}.webp'); x.save(p, 'WEBP', quality=(70 if w >= 900 else q), method=6)
         print(f'{name}-{w}.webp {x.width}x{x.height} {os.path.getsize(p)//1024} KB')
 load = lambda n: Image.open(os.path.join(RAW, n + '.png')).convert('RGBA')
 for n in ['esp32', 'pi5', 'both', 'sandbox']:

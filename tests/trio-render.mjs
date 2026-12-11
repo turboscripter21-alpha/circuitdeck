@@ -24,6 +24,8 @@ const shots = await p.evaluate(async () => {
   const shoot = (root, name, { fill = 0.86, shadow = true, layers = null, setup = null, view = null } = {}) => {
     const v = mount(stage, { object: root, theme: 'light', paused: true, controls: false, fill, pixelRatio: 1, preserveDrawingBuffer: true });
     v.ground.grid.visible = false;
+    v.ground.shadowMat.color.set('#000000'); v.ground.shadowMat.opacity = 0.22;
+    v.scene.traverse((l) => { if (l.isLight && l.castShadow && l.shadow) { l.shadow.mapSize.set(4096, 4096); l.shadow.radius = 4; l.shadow.map?.dispose(); l.shadow.map = null; } });
     if (view) { v.setView(view); }
     setup?.(v);
     v.frame?.();
