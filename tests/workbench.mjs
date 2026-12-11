@@ -1,9 +1,10 @@
 // Landing workbench (/welcome/workbench/): loads clean, the ESP32 / Pi 5 switch
 // updates the 3D bench, title, difficulty and Start journey link; Top, Bottom,
 // Front, Rotate, Labels and Assemble it work; no 3D or Find the part buttons;
-// the Peel the cap scrub lifts the cap and draws the signal; AA contrast; no
-// overflow; images decode. Saves screenshots when SHOTS is set.
-//   python3 serve.py 8341 &  BASE=http://127.0.0.1:8341 SHOTS=../circuitsim-landing-shots/workbench node tests/workbench.mjs
+// the Peel off the cap scrub seats, hovers and clears the cap inside its frame
+// with guides that never cross the heading; AA contrast; no overflow; images
+// decode. Saves screenshots when SHOTS is set.
+//   python3 serve.py 8341 &  BASE=http://127.0.0.1:8341 SHOTS=../circuitsim-landing-shots/workbench-v2 node tests/workbench.mjs
 import { chromium } from 'playwright';
 const BASE = process.env.BASE || 'http://127.0.0.1:8080';
 const SHOTS = process.env.SHOTS || '';
@@ -56,13 +57,13 @@ const contrast = (p) => p.evaluate(() => {
 const overflow = (p) => p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
   wide: [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('svg') && !e.closest('.wb__tags') && !e.closest('.tbl'); }).map((e) => e.tagName + '.' + e.className).slice(0, 5) }));
 const imgs = (p) => p.evaluate(() => [...document.images].map((i) => ({ src: i.currentSrc || i.src, w: i.naturalWidth, done: i.complete })));
-const chipAt = async (p, f) => { await p.evaluate((f) => { const s = document.querySelector('#chip'); scrollTo(0, s.offsetTop + f * (s.offsetHeight - innerHeight)); }, f); await p.waitForFunction((f) => Math.abs(window.__chip.state().p - f) < 0.02 || matchMedia('(prefers-reduced-motion: reduce)').matches, f, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(300); return p.evaluate(() => window.__chip.state()); };
+const chipAt = async (p, f) => { await p.evaluate((f) => { const s = document.querySelector('#inside'); scrollTo(0, s.offsetTop + f * (s.offsetHeight - innerHeight)); }, f); await p.waitForFunction((f) => Math.abs(window.__chip.state().p - f) < 0.02 || matchMedia('(prefers-reduced-motion: reduce)').matches, f, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(300); return p.evaluate(() => window.__chip.state()); };
 const liftOf = (s) => -parseFloat(String(s.lift).match(/translate\(0,(-?[\d.]+)/)[1]);
 
 for (const [vp, mobile, tag] of [[{ width: 1440, height: 900 }, false, 'desktop'], [{ width: 390, height: 844 }, true, 'phone']]) {
   const { c, p, errors, failed, offsite } = await open(vp, mobile);
   let s = await st(p);
-  ok(tag + ' live 3D bench with library parts', s.ready && s.items >= 11 && s.visible === s.items && s.parts.length >= 10, s.parts.join(','));
+  ok(tag + ' live 3D bench with library parts', s.ready && s.items >= 5 && s.visible === s.items && s.parts.length >= 3 && s.parts.length <= 4, s.parts.join(','));
   ok(tag + ' starts on ESP32 / Beginner / Start journey to /', s.board === 'esp32' && s.title === 'ESP32' && s.level === 'Beginner' && s.href === '/' && s.boardObj === 'board-esp32');
   const barText = await p.locator('.wb__bar').innerText();
   ok(tag + ' toolbar has Top, Bottom, Front, Rotate, Labels, Assemble it', ['Top', 'Bottom', 'Front', 'Rotate', 'Labels', 'Assemble it'].every((w) => barText.includes(w)));
@@ -97,7 +98,7 @@ for (const [vp, mobile, tag] of [[{ width: 1440, height: 900 }, false, 'desktop'
   // labels
   await p.locator('[data-labels]').click(); await p.waitForFunction(() => getComputedStyle(document.querySelector('.wb__tags')).opacity === '1', null, { timeout: 20000 }).catch(() => {});
   const tagsOn = await p.evaluate(() => ({ cls: document.querySelector('.wb').className, op: getComputedStyle(document.querySelector('.wb__tags')).opacity, n: document.querySelectorAll('.wb__tags .tag').length, inView: [...document.querySelectorAll('.wb__tags .tag')].filter((t) => { const r = t.getBoundingClientRect(); return r.left > 0 && r.left < innerWidth && r.top > 0 && r.top < innerHeight; }).length }));
-  ok(tag + ' Labels shows callouts on the bench', tagsOn.op === '1' && tagsOn.n >= 8 && tagsOn.inView >= 8, JSON.stringify(tagsOn));
+  ok(tag + ' Labels shows callouts on the bench', tagsOn.op === '1' && tagsOn.n >= 6 && tagsOn.inView >= (mobile ? 3 : 6), JSON.stringify(tagsOn));
   await p.locator('[data-labels]').click(); await p.waitForFunction(() => getComputedStyle(document.querySelector('.wb__tags')).opacity === '0', null, { timeout: 20000 }).catch(() => {});
   ok(tag + ' Labels off hides them', (await p.evaluate(() => getComputedStyle(document.querySelector('.wb__tags')).opacity)) === '0');
   // assemble
@@ -110,35 +111,43 @@ for (const [vp, mobile, tag] of [[{ width: 1440, height: 900 }, false, 'desktop'
   await p.locator('.wb__card [data-board="esp32"]').click(); await idle(p);
 
   // peel the cap
-  const c0 = await chipAt(p, 0);
+  const geoOf = () => p.evaluate(() => {
+    const fr = document.querySelector('.chip__frame').getBoundingClientRect();
+    const cap = document.querySelector('.c-cap').getBoundingClientRect();
+    const texts = [...document.querySelectorAll('.chip__head, .chip__head *, .chip__foot, .chip__foot *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+    const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const vis = (r) => ({ left: Math.max(r.left, fr.left), right: Math.min(r.right, fr.right), top: Math.max(r.top, fr.top), bottom: Math.min(r.bottom, fr.bottom) });
+    const cross = [...document.querySelectorAll('.c-guide')].map((l) => vis(l.getBoundingClientRect())).filter((r) => r.right >= r.left && r.bottom >= r.top && getComputedStyle(document.querySelector('.c-guides')).opacity !== '0' && texts.some((t) => hit({ left: r.left - 1, right: r.right + 1, top: r.top, bottom: r.bottom }, t))).map((r) => [r.left, r.top, r.bottom].map(Math.round));
+    return { capIn: cap.top >= fr.top - 1 && cap.bottom <= fr.bottom + 1 && cap.left >= fr.left - 1 && cap.right <= fr.right + 1, capGone: cap.bottom <= fr.top + 1, capH: Math.round(cap.height), cross };
+  });
+  const c0 = await chipAt(p, 0); const geo0 = await geoOf();
   if (SHOTS && !mobile) await p.screenshot({ path: SHOTS + '/cap-closed.png' });
-  const c5 = await chipAt(p, 0.5);
+  const c5 = await chipAt(p, 0.5); const geo5 = await geoOf();
   if (SHOTS && !mobile) await p.screenshot({ path: SHOTS + '/cap-mid.png' });
-  const c1 = await chipAt(p, 1);
+  const c1 = await chipAt(p, 1); const geo1 = await geoOf();
   if (SHOTS && !mobile) await p.screenshot({ path: SHOTS + '/cap-open.png' });
-  if (SHOTS && mobile) await p.screenshot({ path: SHOTS + '/cap-open-mobile.png' });
   ok(tag + ' cap sits closed at the start', liftOf(c0) < 1 && c0.drawn === '1', c0.lift);
-  ok(tag + ' cap lifts and the signal starts drawing midway', liftOf(c5) > 100 && +c5.drawn < 1 && +c5.drawn > 0, c5.lift + ' ' + c5.drawn);
-  ok(tag + ' cap is off and the full path is lit at the end', liftOf(c1) > 900 && c1.drawn === '0' && (await p.locator('.c-tag.is-lit').count()) === 1);
+  ok(tag + ' cap hovers clearly midway while the signal starts drawing', liftOf(c5) > 0.2 * c5.lEnd && liftOf(c5) < 0.8 * c5.lEnd && +c5.drawn < 1 && +c5.drawn > 0, c5.lift + ' / ' + c5.lEnd + ' ' + c5.drawn);
+  ok(tag + ' midway cap is fully visible inside the frame', geo5.capIn && geo5.capH > 40, JSON.stringify(geo5));
+  ok(tag + ' no guide line crosses the heading or text column', geo5.cross.length === 0 && geo0.cross.length === 0 && geo1.cross.length === 0, JSON.stringify(geo5.cross));
+  ok(tag + ' cap has cleared the frame and the full path is lit at the end', liftOf(c1) >= c1.lEnd - 1 && geo1.capGone && c1.drawn === '0' && (await p.locator('.chip__svg .is-lit').count()) >= 1, JSON.stringify(geo1));
   await p.locator('[data-case="sensor"]').click();
-  ok(tag + ' Read Sensor switches the glowing path', /ADC/.test((await p.evaluate(() => window.__chip.state())).path) && (await p.locator('.c-sig--sensor.is-on').count()) === 1);
+  ok(tag + ' Read Sensor switches the glowing path', /ADC/.test((await p.evaluate(() => window.__chip.state())).path) && (await p.locator('.c-sig.c-sig--sensor.is-on').count()) === 1);
   await p.locator('[data-case="wifi"]').click();
   ok(tag + ' Wi-Fi Alert switches the path', /Wi-Fi/.test((await p.evaluate(() => window.__chip.state())).path));
   await p.locator('[data-chip-board="pi5"]').click(); await p.waitForTimeout(300);
-  ok(tag + ' chip Pi 5 shows BCM2712 blocks and syncs the hero', /RP1|Cortex/.test((await p.evaluate(() => window.__chip.state())).path) && (await st(p)).board === 'pi5');
+  ok(tag + ' chip Pi 5 shows BCM2712 blocks and syncs the hero', /RP1|Cortex/.test((await p.evaluate(() => window.__chip.state())).path) && (await st(p)).board === 'pi5' && /BCM2712/.test(await p.locator('.c-cap').textContent()));
   await idle(p);
 
-  // lesson + quiz
+  // lab
   await p.locator('[data-explorer]').scrollIntoViewIfNeeded();
   await p.locator('[data-board-tab="pi5"]').click();
   ok(tag + ' pinout explorer works', (await p.locator('[data-pins] .pin').count()) === 20);
   await p.locator('[data-run]').click(); await p.waitForTimeout(600);
   ok(tag + ' code bench runs', (await p.locator('.ledx.is-on').count()) === 1);
   await p.locator('[data-run]').click();
-  for (const [i, o] of [[0, 'b'], [1, 'a'], [2, 'c']]) await p.locator('.q').nth(i).locator('[data-opt="' + o + '"]').click();
-  ok(tag + ' quiz scores answers', /3 of 3 right/.test(await p.locator('[data-score]').innerText()));
-  await p.locator('.q').nth(0).locator('[data-opt="a"]').click();
-  ok(tag + ' quiz marks a wrong answer', (await p.locator('.q').nth(0).locator('.is-wrong').count()) === 1);
+  const darkBoxes = await p.evaluate(() => [...document.querySelectorAll('.lab, .lab *')].filter((el) => { if (el.closest('button')) return false; const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g).map(Number); const r = el.getBoundingClientRect(); return (m.length < 4 || m[3] > 0.5) && (m[0] + m[1] + m[2]) / 3 < 90 && r.width > 120 && r.height > 80; }).map((el) => el.tagName + '.' + el.className));
+  ok(tag + ' lab is light, no dark code box', darkBoxes.length === 0, darkBoxes.join(','));
 
   // page health
   await settleAll(p);
@@ -152,7 +161,7 @@ for (const [vp, mobile, tag] of [[{ width: 1440, height: 900 }, false, 'desktop'
   ok(tag + ' Dilum Sanjaya credit present', /Learn ESP32 by Dilum Sanjaya/.test(await p.locator('footer').innerText()));
   ok(tag + ' no em dashes in visible text', !/\u2014/.test(await p.locator('body').innerText()));
   if (SHOTS && !mobile) {
-    await p.evaluate(() => { const s = document.querySelector('#chip'); s.style.height = 'auto'; const pin = s.querySelector('.chip__pin'); pin.style.position = 'relative'; pin.style.height = '900px'; dispatchEvent(new Event('scroll')); scrollTo(0, 0); });
+    await p.evaluate(() => { const s = document.querySelector('#inside'); s.style.height = 'auto'; const pin = s.querySelector('.chip__pin'); pin.style.position = 'relative'; pin.style.height = '900px'; dispatchEvent(new Event('scroll')); scrollTo(0, 0); });
     await p.waitForTimeout(500);
     await p.screenshot({ path: SHOTS + '/desktop-full.png', fullPage: true });
   }
@@ -168,7 +177,7 @@ for (const [vp, mobile, tag] of [[{ width: 1440, height: 900 }, false, 'desktop'
   const s = await st(p);
   ok('reduced motion: bench ready without the animation', s.ready && !s.assembling && s.visible === s.items);
   const ch = await chipAt(p, 0);
-  ok('reduced motion: cap shown lifted with the path visible', liftOf(ch) > 100 && ch.drawn === '0');
+  ok('reduced motion: cap shown exploded with the path visible', liftOf(ch) > 100 && ch.drawn === '0');
   ok('reduced motion: zero console errors', errors.length === 0, errors.join(' | '));
   await c.close();
 }

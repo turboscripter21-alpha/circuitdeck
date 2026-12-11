@@ -1,7 +1,8 @@
-// Circuit Sim landing, workbench: one live 3D scene with the app's own ESP32 or
-// Raspberry Pi 5 on a cutting mat, real Circuit Sim library parts around it,
-// camera presets, callout labels and an assembly animation. The board and part
-// builders are imported as they are; this file only places them and moves the camera.
+// Circuit Sim landing, workbench v2: a sunlit studio desk. The app's own ESP32
+// or Raspberry Pi 5 sits big in the middle of a light sage cutting mat, with
+// three or four Circuit Sim library parts at the edges. The board and part
+// builders are imported as they are; this file only places them, lights the
+// desk and moves the camera.
 import * as THREE from 'three';
 import { mount } from '/src/three/scene-manager.js';
 import { viewDir, PRESET } from '/src/three/scene-setup.js';
@@ -10,27 +11,21 @@ import { buildBoard, builtOf, webglOK, reduceMotion } from '../lib/board.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const D = Math.PI / 180;
+const DESK = '#cfd7d4';
 
-// ------------------------------------------------------------------ the two benches
-// parts: [library id, x, z, turn (deg), options, callout]
+// parts: [library id, x, z, turn (deg), options, callout]; positions in board widths
 const BENCH = {
   esp32: {
     title: 'ESP32', level: 'Beginner', href: '/', boardName: 'ESP32 DevKit V1',
     sub: 'From your first blink to Wi-Fi in 20 Arduino lessons.',
-    alt: 'ESP32 DevKit V1 on a cutting mat with an ultrasonic sensor, OLED, servo, LEDs, resistors, a button, a potentiometer, a buzzer and a DHT22',
+    alt: 'ESP32 DevKit V1 on a studio cutting mat, with an ultrasonic sensor, an OLED screen, a servo and an LED at the edges',
     parts: [
-      ['hcsr04', 0.2, -5.6, 0, {}, 'HC-SR04 ultrasonic'],
-      ['oled', -6.6, -3.4, 14, {}, 'OLED 0.96"'],
-      ['servo', 7.0, -3.4, -18, {}, 'SG90 servo'],
-      ['dht22', -8.4, 2.6, -8, {}, 'DHT22 sensor'],
-      ['led', -4.6, 4.4, 0, { color: 'red' }, 'Red LED'],
-      ['led', -2.2, 5.2, 0, { color: 'green' }, null],
-      ['resistor', 0.4, 4.6, 20, {}, '220 \u03A9 resistor'],
-      ['resistor', 0.9, 5.6, 20, {}, null],
-      ['button', 3.0, 4.6, 0, {}, 'Push button'],
-      ['pot', 5.2, 4.2, 0, {}, 'Potentiometer'],
-      ['buzzer', 8.0, 2.2, 0, {}, 'Buzzer'],
+      ['dht22', -2.6, -3.9, 12, {}, 'DHT22 sensor'],
+      ['oled', 4.3, -3.0, -12, {}, 'OLED 0.96"'],
+      ['pot', 4.0, 3.0, -10, {}, 'Potentiometer'],
+      ['led', -3.6, 2.4, 0, { color: 'red' }, 'Red LED'],
     ],
+    tall: [[-1.5, -4.6, 0], [2.4, -4.3, -10], [2.2, 4.0, -20], [-2.4, 3.5, 0]],
     labels: (b) => [
       ['ESP32-WROOM module', V(-1.6, 0.7, 0)],
       ['Micro-USB', V(2.62, 0.45, 0)],
@@ -40,37 +35,22 @@ const BENCH = {
   pi5: {
     title: 'Raspberry Pi 5', level: 'Intermediate', href: '/pi5/', boardName: 'Raspberry Pi 5',
     sub: 'Python projects on a real quad-core Linux board.',
-    alt: 'Raspberry Pi 5 on a cutting mat with Camera Module 3, a 16x2 LCD, a PIR sensor, a NeoPixel ring, a relay, a BME280, an RGB LED, a button and a buzzer',
+    alt: 'Raspberry Pi 5 on a studio cutting mat, with Camera Module 3, a PIR sensor, a NeoPixel ring and a 16x2 LCD at the edges',
     parts: [
-      ['lcd1602', -12.6, -1.4, 16, {}, 'LCD 16\u00D72'],
-      ['cam3', -2.4, -7.0, 0, {}, 'Camera Module 3'],
-      ['pir', 4.4, -7.2, -6, {}, 'PIR motion sensor'],
-      ['ring', 11.6, -3.6, 0, {}, 'NeoPixel ring'],
-      ['relay', 12.6, 3.8, -90, {}, 'Relay module'],
-      ['bme280', 7.8, 6.2, 0, {}, 'BME280'],
-      ['rgbled', -7.6, 6.2, 0, {}, 'RGB LED'],
-      ['button', -3.6, 6.6, 0, {}, 'Push button'],
-      ['buzzer', 0.4, 7.0, 0, {}, 'Buzzer'],
-      ['mpu6050', 4.2, 6.8, 0, {}, 'MPU-6050'],
+      ['cam3', -7.2, -5.0, 18, {}, 'Camera Module 3'],
+      ['pir', 7.0, -5.2, -12, {}, 'PIR motion sensor'],
+      ['ring', 7.8, 4.6, 0, {}, 'NeoPixel ring'],
+      ['mpu6050', -7.4, 4.4, 10, {}, 'MPU-6050 IMU'],
     ],
+    tall: [[-2.4, -6.0, 0], [2.8, -6.2, -8], [2.6, 6.2, 0], [-1.8, 7.4, 0]],
     labels: (b) => [
       ['40-pin GPIO header', b.physPoint ? b.physPoint(21) : null],
-      ['Pin 1, 3V3', b.physPoint ? b.physPoint(1) : null],
       ['BCM2712 chip', V(-1.2, 0.5, 0.3)],
       ['USB 3 and Ethernet', V(4.3, 1.0, 0)],
     ],
   },
 };
 
-// on a tall phone the parts move into rows above and below the board
-const TALL = {
-  esp32: [[0, -5.4], [-4.6, -8.6], [4.6, -8.8], [-5.0, 4.4], [-2.6, 5.6], [-1.6, 6.8], [0.6, 5.4], [1.0, 6.6], [3.0, 5.0], [4.8, 6.4], [5.4, 3.6]],
-  pi5: [[-4.6, -11.0], [-2.4, -5.8], [4.2, -6.4], [4.0, -11.2], [3.6, 9.2], [-4.4, 6.4], [-6.0, 9.2], [-2.0, 9.4], [0.4, 6.4], [3.8, 5.8]],
-};
-const TALL_TURN = { esp32: [0, 0, 0, -8, 0, 0, 20, 20, 0, 0, 0], pi5: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
-
-// ------------------------------------------------------------------ DOM
-const root = document.documentElement;
 const hero = document.querySelector('.wb');
 const stage = hero.querySelector('[data-stage]');
 const card = hero.querySelector('.wb__card');
@@ -79,7 +59,7 @@ const top = document.querySelector('.top');
 const tagLayer = hero.querySelector('[data-tags]');
 const titleEl = hero.querySelector('[data-title]');
 const subEl = hero.querySelector('[data-sub]');
-const levelEl = hero.querySelector('[data-level]');
+const levelEl = hero.querySelector('[data-level-text]');
 const goEl = hero.querySelector('[data-go]');
 const boardBtns = [...hero.querySelectorAll('[data-board]')];
 const viewBtns = [...hero.querySelectorAll('[data-view]')];
@@ -90,13 +70,9 @@ const posters = [...hero.querySelectorAll('[data-poster]')];
 const live = hero.querySelector('[data-live]');
 
 let boardId = 'esp32';
-const S = {
-  viewer: null, ready: false, mat: null, items: [], labels: [], tags: [],
-  az: 0, el: 0, tw: null, rotate: false, showLabels: false, view: 'home', anim: null, raf: 0, last: 0, tall: false,
-};
-// home view: the app's own preset angle, turned a little so the bench reads left to right
+const S = { viewer: null, ready: false, desk: null, items: [], labels: [], tags: [], az: 0, el: 0, tw: null, rotate: false, showLabels: false, view: 'home', anim: null, raf: 0, last: 0, tall: false };
 const VIEWS = {
-  home: { az: -16 * D, el: PRESET.view.elevation },
+  home: { az: -22 * D, el: 47 * D },
   top: { az: 0, el: 89.4 * D },
   bottom: { az: 0, el: -62 * D },
   front: { az: 0, el: 9 * D },
@@ -107,7 +83,7 @@ function setCopy(id) {
   titleEl.textContent = b.title;
   subEl.textContent = b.sub;
   levelEl.textContent = b.level;
-  levelEl.dataset.level = b.level.toLowerCase();
+  hero.querySelector('.wb__go .lvl').dataset.level = b.level.toLowerCase();
   goEl.href = b.href;
   goEl.setAttribute('aria-label', 'Start journey on the ' + b.title);
   boardBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.board === id)));
@@ -117,54 +93,53 @@ function setCopy(id) {
   document.dispatchEvent(new CustomEvent('wb:board', { detail: id }));
 }
 
-// ------------------------------------------------------------------ the cutting mat
-function matTexture() {
-  const W = 2048, H = 1366, c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  g.fillStyle = '#1d5644'; g.fillRect(0, 0, W, H);
-  const cm = W / 48;
-  for (let i = 0, x = 0; x <= W; i++, x = i * cm) {
-    g.strokeStyle = i % 5 ? 'rgba(214,236,224,.16)' : 'rgba(226,244,234,.42)';
-    g.lineWidth = i % 5 ? 2 : 3.5;
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+// ---------------------------------------------------------------- the desk
+function gridLines(half, step, y, color, opacity, majorEvery, majorOpacity) {
+  const minor = [], major = [];
+  const n = Math.round(half / step);
+  for (let i = -n; i <= n; i++) {
+    const v = i * step, arr = (majorEvery && i % majorEvery === 0) ? major : minor;
+    arr.push(-half, y, v, half, y, v, v, y, -half, v, y, half);
   }
-  for (let i = 0, y = 0; y <= H; i++, y = i * cm) {
-    g.strokeStyle = i % 5 ? 'rgba(214,236,224,.16)' : 'rgba(226,244,234,.42)';
-    g.lineWidth = i % 5 ? 2 : 3.5;
-    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+  const g = new THREE.Group();
+  for (const [arr, op] of [[minor, opacity], [major, majorOpacity || opacity]]) {
+    if (!arr.length) continue;
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+    const l = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false }));
+    l.userData.outline = false; l.layers.set(1); g.add(l);
   }
-  g.strokeStyle = 'rgba(226,244,234,.22)'; g.lineWidth = 2.5;
-  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(W / 2 - k * H / 2, 0); g.lineTo(W / 2 + k * H / 2, H); g.stroke(); }
-  g.beginPath(); g.arc(W / 2, H / 2, cm * 9, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = 'rgba(232,246,238,.62)';
-  g.font = '600 ' + Math.round(cm * 0.42) + 'px ui-monospace, Menlo, monospace';
-  for (let i = 1; i < 48; i++) if (i % 5 === 0) { g.fillText(String(i), i * cm + 6, cm * 0.62); g.fillText(String(i), i * cm + 6, H - cm * 0.3); }
-  for (let i = 1; i < 32; i++) if (i % 5 === 0) g.fillText(String(i), 8, i * cm - 6);
-  g.font = '700 ' + Math.round(cm * 0.5) + 'px ui-monospace, Menlo, monospace';
-  g.fillText('CIRCUIT SIM  \u00B7  SELF-HEALING MAT  \u00B7  A3', W - cm * 15.6, H - cm * 1.2);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return t;
-}
-function makeMat() {
-  const geo = new THREE.PlaneGeometry(48, 32);
-  geo.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: matTexture(), roughness: 0.94, metalness: 0 }));
-  m.receiveShadow = true; m.name = 'workbench-mat';
-  // a thin edge so the mat reads as a sheet on the desk
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(48, 0.25, 32), new THREE.MeshStandardMaterial({ color: '#123a2d', roughness: 0.9 }));
-  edge.position.y = -0.13; edge.receiveShadow = true;
-  const g = new THREE.Group(); g.add(m, edge); g.userData.outline = false;
-  m.userData.outline = false; edge.userData.outline = false;
-  m.layers.set(1); edge.layers.set(1);
   return g;
 }
+function makeDesk() {
+  const g = new THREE.Group(); g.name = 'studio-desk';
+  // the floor runs far past the camera, so the frame is always desk, never void
+  const fgeo = new THREE.PlaneGeometry(600, 600); fgeo.rotateX(-Math.PI / 2);
+  const floor = new THREE.Mesh(fgeo, new THREE.MeshBasicMaterial({ color: '#cfd7d4' }));
+  floor.position.y = -0.3; floor.receiveShadow = true;
+  // the cutting mat: one step lighter, with a fine centimetre grid
+  const mgeo = new THREE.PlaneGeometry(40, 40); mgeo.rotateX(-Math.PI / 2);
+  const mat = new THREE.Mesh(mgeo, new THREE.MeshBasicMaterial({ color: '#e2e7e5' }));
+  mat.receiveShadow = true;
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(40, 0.26, 40), new THREE.MeshStandardMaterial({ color: '#9fb0ab', roughness: 0.9 }));
+  edge.position.y = -0.135; edge.receiveShadow = true;
+  for (const m of [floor, mat, edge]) { m.userData.outline = false; m.layers.set(1); }
+  const fl = gridLines(150, 5, -0.29, '#111715', 0.06);
+  const ml = gridLines(20, 1, 0.003, '#111715', 0.09, 5, 0.2);
+  g.add(floor, fl, edge, mat, ml);
+  return g;
+}
+function studioLights(scene) {
+  // soft three-point light on top of the app's own key and hemisphere
+  const fill = new THREE.DirectionalLight('#eef6ff', 0.55); fill.position.set(60, 50, 40);
+  const rim = new THREE.DirectionalLight('#fff4e6', 0.45); rim.position.set(-20, 40, -70);
+  const sky = new THREE.HemisphereLight('#ffffff', '#c3ccc9', 0.35);
+  scene.add(fill, rim, sky);
+  scene.fog = new THREE.Fog(DESK, 120, 260);
+}
 
-// ------------------------------------------------------------------ building a bench
-const MAT_Y = -0.55;
+// ---------------------------------------------------------------- building
+const MAT_Y = -0.02;
 const partCache = {}, boardCache = {};
-// every model goes into a page-owned holder; the model itself is never moved or changed
 function holder(obj, name) { const h = new THREE.Group(); h.name = name; h.add(obj); return h; }
 async function benchItems(id) {
   const b = BENCH[id];
@@ -177,50 +152,33 @@ async function benchItems(id) {
   const items = [{ obj: bc.h, home: V(0, bc.lift, 0), rot: 0, kind: 'board', name: b.boardName, type: id }];
   partCache[id] ||= b.parts.map(([type, , , , opts]) => holder(makePart(type, opts).group, 'part-' + type));
   b.parts.forEach(([type, x, z, deg, , label], i) => {
-    const t = S.tall ? TALL[id][i] : [x, z];
-    const turn = S.tall ? TALL_TURN[id][i] : deg;
-    items.push({ obj: partCache[id][i], home: V(t[0], MAT_Y, t[1]), rot: turn * D, kind: 'part', name: label, type });
+    const t = S.tall ? b.tall[i] : [x, z, deg];
+    items.push({ obj: partCache[id][i], home: V(t[0], MAT_Y, t[1]), rot: t[2] * D, kind: 'part', name: label, type });
   });
   const labels = b.labels(bc.built).filter((l) => l[1]).map(([t, p], i) => ({ text: t, local: p.clone(), obj: bc.board, lift: i % 2 }));
-  const MINOR = ['led', 'resistor', 'button', 'pot', 'buzzer', 'rgbled', 'mpu6050', 'bme280'];
-  for (const it of items) if (it.kind === 'part' && it.name) labels.push({ text: it.name, local: V(0, 0.9, 0), obj: it.obj, part: true, minor: MINOR.includes(it.type) });
+  for (const it of items) if (it.kind === 'part') labels.push({ text: it.name, local: V(0, 0.9, 0), obj: it.obj, part: true });
   return { items, labels };
 }
+function placeAll() { for (const it of S.items) { it.obj.position.copy(it.home); it.obj.rotation.set(0, it.rot, 0); } }
 
-function placeAll() {
-  for (const it of S.items) {
-    it.obj.position.copy(it.home);
-    it.obj.rotation.set(0, it.rot, 0);
-  }
-}
-
-// ------------------------------------------------------------------ camera
+// ---------------------------------------------------------------- camera
 const tmp = new THREE.Vector3();
-function contentPoints() {
-  const pts = [];
-  for (const it of S.items) {
-    const b = new THREE.Box3();
-    // bounds at the resting pose, so framing does not chase the animation
-    const p0 = it.obj.position.clone(), r0 = it.obj.rotation.clone();
-    it.obj.position.copy(it.home); it.obj.rotation.set(0, it.rot, 0); it.obj.updateMatrixWorld(true);
-    b.setFromObject(it.obj);
-    it.obj.position.copy(p0); it.obj.rotation.copy(r0); it.obj.updateMatrixWorld(true);
-    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) pts.push(V(x, y, z));
-  }
+let BOARD_PTS = [], CENTER = V(0, 0, 0);
+function boardPoints() {
+  const it = S.items[0]; const pts = [];
+  it.obj.position.copy(it.home); it.obj.rotation.set(0, 0, 0); it.obj.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(it.obj);
+  for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) pts.push(V(x, y, z));
   return pts;
 }
-let PTS = [], CENTER = V(0, 0, 0);
 function freeRect() {
   const r = stage.getBoundingClientRect();
   const W = r.width, H = r.height;
-  const tb = top.getBoundingClientRect().height;
+  const tb = top.getBoundingClientRect().bottom - r.top;
   const cr = card.getBoundingClientRect(), br = bar.getBoundingClientRect();
-  if (S.tall) {
-    const y0 = cr.bottom - r.top + 8, y1 = br.top - r.top - 8;
-    return { x: 0, y: y0, w: W, h: Math.max(120, y1 - y0), W, H };
-  }
-  const x0 = cr.right - r.left + 8, y0 = tb + 8, y1 = br.top - r.top - 8;
-  return { x: x0, y: y0, w: Math.max(200, W - x0 - 16), h: Math.max(160, y1 - y0), W, H };
+  if (S.tall) { const y0 = cr.bottom - r.top + 6, y1 = br.top - r.top - 6; return { x: 0, y: y0, w: W, h: Math.max(120, y1 - y0), W, H }; }
+  const x0 = Math.min(W * 0.34, cr.right - r.left), y0 = Math.max(0, tb), y1 = br.top - r.top;
+  return { x: x0, y: y0, w: Math.max(200, W - x0), h: Math.max(160, y1 - y0), W, H };
 }
 function basis(az, el) {
   const dir = viewDir(PRESET.view.azimuth + az, el);
@@ -232,22 +190,18 @@ function basis(az, el) {
 function extents(az, el) {
   const { right, up } = basis(az, el);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const p of PTS) { tmp.copy(p).sub(CENTER); const a = tmp.dot(right), b = tmp.dot(up); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
+  for (const p of BOARD_PTS) { tmp.copy(p).sub(CENTER); const a = tmp.dot(right), b = tmp.dot(up); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
   return { x0, x1, y0, y1 };
 }
 let ZOOM_AT = new Map();
 function zoomFor(el, fr) {
-  // the zoom that fits the bench at every turn of this elevation, so auto-rotate never pumps
+  // the board is the hero: it fills most of the free area, at every turn of this elevation
   const key = Math.round(el * 1000) + ':' + Math.round(fr.w) + 'x' + Math.round(fr.h);
   if (ZOOM_AT.has(key)) return ZOOM_AT.get(key);
   let z = Infinity;
-  for (let i = 0; i < 12; i++) {
-    const e = extents(VIEWS.home.az + i * Math.PI / 6, el);
-    z = Math.min(z, fr.w / (e.x1 - e.x0), fr.h / (e.y1 - e.y0));
-  }
-  const e = extents(S.az, el);
-  const own = Math.min(fr.w / (e.x1 - e.x0), fr.h / (e.y1 - e.y0));
-  z = Math.min(own, Math.max(z, own * 0.82)) * (S.tall ? 0.96 : 0.92);
+  for (let i = 0; i < 12; i++) { const e = extents(i * Math.PI / 6, el); z = Math.min(z, fr.w / (e.x1 - e.x0), fr.h / (e.y1 - e.y0)); }
+  const fill = S.tall ? 0.8 : 0.62;
+  z *= fill;
   ZOOM_AT.set(key, z);
   return z;
 }
@@ -264,16 +218,17 @@ function applyCamera(zoomK = 1) {
   cam.position.copy(target).addScaledVector(dir, PRESET.camera.distance);
   cam.lookAt(target);
   cam.zoom = z; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  // from below, the desk would hide the board: let the studio colour show instead
+  if (S.desk) { S.desk.visible = S.el > 2 * D; v.ground.floor.visible = S.desk.visible; }
 }
 
-// ------------------------------------------------------------------ labels
+// ---------------------------------------------------------------- labels
 function buildTags() {
   tagLayer.replaceChildren();
   S.tags = S.labels.map((l) => {
     const el = document.createElement('span');
-    el.className = 'tag' + (l.part ? ' tag--part' : ' tag--board') + (l.lift ? ' tag--hi' : '') + (l.minor ? ' tag--minor' : '');
-    el.innerHTML = '<span class="tag__t"></span>';
-    el.firstChild.textContent = l.text;
+    el.className = 'tag' + (l.part ? ' tag--part' : ' tag--board') + (l.lift ? ' tag--hi' : '');
+    const t = document.createElement('span'); t.className = 'tag__t'; t.textContent = l.text; el.appendChild(t);
     tagLayer.appendChild(el);
     return el;
   });
@@ -286,21 +241,21 @@ function placeTags() {
     const p = l.local.clone().applyMatrix4(l.obj.matrixWorld).project(cam);
     const x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height;
     const el = S.tags[i];
+    el.hidden = x < 8 || x > r.width - 8 || y < 70 || y > r.height - 8;
     el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
   });
 }
 
-// ------------------------------------------------------------------ animation loop
+// ---------------------------------------------------------------- loop
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const easeOutBack = (t) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const easeOutBack = (t) => { const c1 = 1.2, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 function frame(now) {
   S.raf = 0;
   const dt = Math.min(0.2, (now - (S.last || now)) / 1000); S.last = now;
   let busy = false, zoomK = 1;
   if (S.tw) {
     const k = Math.min(1, (now - S.tw.t0) / S.tw.ms), e = ease(k);
-    S.az = S.tw.a0 + (S.tw.a1 - S.tw.a0) * e;
-    S.el = S.tw.e0 + (S.tw.e1 - S.tw.e0) * e;
+    S.az = S.tw.a0 + (S.tw.a1 - S.tw.a0) * e; S.el = S.tw.e0 + (S.tw.e1 - S.tw.e0) * e;
     if (k >= 1) S.tw = null; else busy = true;
   }
   if (S.rotate) { S.az += dt * 0.32; busy = true; }
@@ -308,19 +263,17 @@ function frame(now) {
     const t = (now - S.anim.t0) / 1000;
     let done = true;
     S.items.forEach((it, i) => {
-      const d = it.kind === 'board' ? 0.15 : 0.55 + i * 0.075;
-      const len = it.kind === 'board' ? 1.05 : 0.8;
+      const d = it.kind === 'board' ? 0.1 : 0.7 + i * 0.12;
+      const len = it.kind === 'board' ? 1.1 : 0.8;
       const k = Math.max(0, Math.min(1, (t - d) / len));
       if (k < 1) done = false;
-      const s = it.start;
-      const kk = easeOutBack(k), ky = 1 - Math.pow(1 - k, 3);
+      const s = it.start, kk = easeOutBack(k), ky = 1 - Math.pow(1 - k, 3);
       it.obj.visible = k > 0;
       it.obj.position.set(s.x + (it.home.x - s.x) * kk, s.y + (it.home.y - s.y) * ky, s.z + (it.home.z - s.z) * kk);
       it.obj.rotation.set(s.rx * (1 - ky), it.rot + s.ry * (1 - kk), s.rz * (1 - ky));
     });
-    // camera: in from above and a little wide, then onto the bench
     const kc = Math.min(1, t / 1.9), ec = ease(kc);
-    zoomK = 0.78 + 0.22 * ec;
+    zoomK = 0.82 + 0.18 * ec;
     if (!S.tw && !S.rotate) { S.el = S.anim.e0 + (VIEWS[S.view].el - S.anim.e0) * ec; S.az = S.anim.a0 + (S.anim.a1 - S.anim.a0) * ec; }
     if (done && kc >= 1) { S.anim = null; placeAll(); hero.classList.remove('is-assembling'); asmBtn.removeAttribute('aria-busy'); live.textContent = BENCH[boardId].title + ' assembled on the workbench.'; }
     else busy = true;
@@ -329,8 +282,7 @@ function frame(now) {
   if (S.anim) S.viewer.renderer.shadowMap.needsUpdate = true;
   S.viewer.render();
   placeTags();
-  if (busy) S.raf = requestAnimationFrame(frame);
-  else S.last = 0;
+  if (busy) S.raf = requestAnimationFrame(frame); else S.last = 0;
 }
 function kick() { if (!S.raf && S.viewer) S.raf = requestAnimationFrame(frame); }
 
@@ -339,43 +291,27 @@ function assemble() {
   hero.classList.add('is-assembling');
   if (reduceMotion) { S.anim = null; placeAll(); S.items.forEach((it) => { it.obj.visible = true; }); hero.classList.remove('is-assembling'); live.textContent = BENCH[boardId].title + ' assembled on the workbench.'; kick(); return; }
   asmBtn.setAttribute('aria-busy', 'true');
-  let seed = 7;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
   S.items.forEach((it) => {
-    const out = it.kind === 'board' ? 0 : 1.6;
-    it.start = {
-      x: it.home.x * (1 + out * 0.6) + rnd() * 2, y: it.home.y + (it.kind === 'board' ? 9 : 6 + rnd() * 4), z: it.home.z * (1 + out * 0.6) + rnd() * 2,
-      rx: rnd() * 0.9, ry: rnd() * 1.6, rz: rnd() * 0.9,
-    };
+    const board = it.kind === 'board';
+    it.start = { x: it.home.x * (board ? 1 : 1.5), y: it.home.y + (board ? 10 : 7 + rnd() * 3), z: it.home.z * (board ? 1 : 1.5), rx: rnd() * 0.7, ry: rnd() * 1.4, rz: rnd() * 0.7 };
     it.obj.visible = false;
   });
   S.tw = null;
-  const end = VIEWS[S.view];
-  S.anim = { t0: performance.now(), e0: Math.min(80 * D, end.el + 30 * D), a0: S.az - 40 * D, a1: S.az };
+  S.anim = { t0: performance.now(), e0: Math.min(80 * D, VIEWS[S.view].el + 28 * D), a0: S.az - 36 * D, a1: S.az };
   kick();
 }
-
 function goView(name) {
   S.view = name;
   viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
   const v = VIEWS[name];
-  // keep the current turn for Rotate, but Top / Bottom / Front square up to the board
   const a1 = name === 'home' ? v.az : Math.round((S.az - v.az) / (2 * Math.PI)) * 2 * Math.PI + v.az;
   if (reduceMotion) { S.az = a1; S.el = v.el; S.tw = null; kick(); return; }
   S.tw = { t0: performance.now(), ms: 900, a0: S.az, a1, e0: S.el, e1: v.el };
   kick();
 }
-
-function setRotate(on) {
-  S.rotate = on; rotBtn.setAttribute('aria-pressed', String(on));
-  if (on && S.tw) S.tw = null;
-  kick();
-}
-function setLabels(on) {
-  S.showLabels = on; labBtn.setAttribute('aria-pressed', String(on));
-  hero.classList.toggle('show-tags', on);
-  kick();
-}
+function setRotate(on) { S.rotate = on; rotBtn.setAttribute('aria-pressed', String(on)); if (on) S.tw = null; kick(); }
+function setLabels(on) { S.showLabels = on; labBtn.setAttribute('aria-pressed', String(on)); hero.classList.toggle('show-tags', on); kick(); }
 
 async function loadBench(id, animate = true) {
   const { items, labels } = await benchItems(id);
@@ -383,16 +319,16 @@ async function loadBench(id, animate = true) {
   content.clear();
   for (const it of items) { content.add(it.obj); it.obj.visible = true; }
   S.items = items; S.labels = labels;
+  BOARD_PTS = boardPoints();
   placeAll();
   content.updateMatrixWorld(true);
-  PTS = contentPoints();
-  CENTER = new THREE.Box3().setFromPoints(PTS).getCenter(V(0, 0, 0));
+  CENTER = new THREE.Box3().setFromPoints(BOARD_PTS).getCenter(V(0, 0, 0));
   ZOOM_AT = new Map();
-  S.viewer.lights.fitShadow(V(CENTER.x, MAT_Y, CENTER.z), 18);
+  S.viewer.lights.fitShadow(V(0, MAT_Y, 0), 22);
+  S.viewer.renderer.shadowMap.needsUpdate = true;
   buildTags();
   if (animate) assemble(); else kick();
 }
-
 async function switchBoard(id) {
   if (id === boardId && S.ready) return;
   boardId = id; setCopy(id);
@@ -402,7 +338,6 @@ async function switchBoard(id) {
   live.textContent = BENCH[id].title + ' selected. ' + BENCH[id].level + '.';
 }
 
-// ------------------------------------------------------------------ boot
 boardBtns.forEach((b) => b.addEventListener('click', () => switchBoard(b.dataset.board)));
 viewBtns.forEach((b) => b.addEventListener('click', () => goView(S.view === b.dataset.view ? 'home' : b.dataset.view)));
 rotBtn.addEventListener('click', () => setRotate(!S.rotate));
@@ -411,7 +346,6 @@ asmBtn.addEventListener('click', () => assemble());
 
 try { const saved = localStorage.getItem('cs-wb-board'); if (saved === 'pi5' || saved === 'esp32') boardId = saved; } catch {}
 setCopy(boardId);
-
 const tallQ = matchMedia('(max-width: 720px) and (orientation: portrait)');
 S.tall = tallQ.matches;
 
@@ -419,13 +353,18 @@ async function boot() {
   if (!webglOK()) { hero.dataset.state = 'poster'; return; }
   hero.dataset.state = 'loading';
   try {
-    S.viewer = mount(stage, { object: new THREE.Group(), theme: 'light', paused: true, controls: false, preserveDrawingBuffer: false, autoframe: false, label: '3D workbench' });
+    S.viewer = mount(stage, { object: new THREE.Group(), theme: 'light', clearColor: DESK, clearAlpha: 1, paused: true, controls: false, preserveDrawingBuffer: false, autoframe: false, label: '3D workbench' });
     const c = S.viewer.canvas;
     c.style.touchAction = 'pan-y';
     c.setAttribute('aria-hidden', 'true');
     S.viewer.ground.grid.visible = false;
-    S.viewer.ground.floor.visible = false;
-    S.mat = makeMat(); S.mat.position.y = MAT_Y; S.viewer.scene.add(S.mat);
+    // the app's own shadow catcher gives the soft contact shadow; just re-tinted for the light desk
+    S.viewer.ground.floor.position.y = MAT_Y + 0.006;
+    S.viewer.ground.shadowMat.color.set('#2a3834');
+    S.viewer.ground.shadowMat.opacity = 0.26;
+    S.viewer.setAmbient(1.0);
+    studioLights(S.viewer.scene);
+    S.desk = makeDesk(); S.desk.position.y = MAT_Y; S.viewer.scene.add(S.desk);
     S.az = VIEWS.home.az; S.el = VIEWS.home.el;
     await loadBench(boardId, !reduceMotion);
     S.ready = true;
@@ -446,10 +385,10 @@ async function boot() {
 boot();
 
 window.__wbSwitch = (id) => { if (BENCH[id]) switchBoard(id); };
-
 // test hook (read only)
 window.__wb = {
   state: () => ({ ready: S.ready, board: boardId, view: S.view, rotate: S.rotate, labels: S.showLabels, assembling: !!S.anim,
     az: +S.az.toFixed(3), el: +S.el.toFixed(3), items: S.items.length, parts: S.items.filter((i) => i.kind === 'part').map((i) => i.type),
-    tags: S.tags.length, title: titleEl.textContent, level: levelEl.textContent, href: goEl.getAttribute('href'), boardObj: S.items[0]?.obj.name || '', visible: S.items.filter((i) => i.obj.visible).length }),
+    tags: S.tags.length, title: titleEl.textContent, level: levelEl.textContent, href: goEl.getAttribute('href'), boardObj: S.items[0]?.obj.name || '', visible: S.items.filter((i) => i.obj.visible).length,
+    zoom: S.viewer ? +S.viewer.camera.zoom.toFixed(2) : 0 }),
 };

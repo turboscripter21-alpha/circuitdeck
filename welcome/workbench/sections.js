@@ -1,5 +1,5 @@
 // Circuit Sim landing, workbench: the phone menu, the lesson preview (pinout
-// explorer and code + LED bench, same data as the PCB page) and the quiz.
+// explorer and code + LED bench, same data as the PCB page) .
 
 // ------------------------------------------------------------ phone menu
 const menu = document.querySelector('[data-menu]');
@@ -183,29 +183,3 @@ if (cb) {
 
 
 
-// ------------------------------------------------------------ quiz
-const quiz = document.querySelector('[data-quiz]');
-if (quiz) {
-  const qs = [...quiz.querySelectorAll('.q')];
-  const score = quiz.querySelector('[data-score]');
-  const RIGHT = { 0: 'Right. Both run 3.3 V logic, so 5 V on a pin can damage them.', 1: 'Right. I2C uses SDA for data and SCL for the clock.', 2: 'Right. The resistor limits the current so the LED and the pin survive.' };
-  const WRONG = { 0: 'Not quite. Both boards use 3.3 V logic.', 1: 'Not quite. SDA and SCL are the two I2C lines.', 2: 'Not quite. A resistor in series limits the current.' };
-  const upd = () => {
-    const done = qs.filter((q) => q.dataset.done).length, good = qs.filter((q) => q.dataset.done === 'right').length;
-    score.textContent = done < qs.length ? done + ' of 3 answered' : good + ' of 3 right. ' + (good === 3 ? 'You are ready for lesson one.' : 'Lesson one covers all three.');
-  };
-  qs.forEach((q, i) => {
-    q.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-opt]'); if (!b) return;
-      const ok = b.dataset.opt === q.dataset.answer;
-      q.querySelectorAll('[data-opt]').forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.classList.remove('is-right', 'is-wrong'); });
-      b.classList.add(ok ? 'is-right' : 'is-wrong');
-      if (!ok) q.querySelector('[data-opt="' + q.dataset.answer + '"]').classList.add('is-right');
-      q.dataset.done = ok ? 'right' : 'wrong';
-      q.querySelector('.q__fb').textContent = ok ? RIGHT[i] : WRONG[i];
-      upd();
-    });
-    q.querySelectorAll('[data-opt]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-  });
-  window.__quiz = { score: () => score.textContent };
-}
