@@ -2,7 +2,7 @@
 // otherwise the saved choice; otherwise cream (the live /welcome/ theme).
 // The <head> runs boot() inline-early via <script src> before first paint.
 export const THEMES = ['cream', 'green', 'black'];
-const KEY = 'cs-trio-theme';
+const KEY = 'cs-landing-theme';
 const META = { cream: '#f8f1e6', green: '#0f3d2e', black: '#0a0d0c' };
 
 export function pick() {
