@@ -181,10 +181,8 @@ async function startGoogle(btn) {
   provider.setCustomParameters({ prompt: 'select_account' });
   if (btn) btn.disabled = true;
   try {
-    if (isMobile()) {
-      await fb.signInWithRedirect(auth, provider);
-      return;
-    }
+    // Popup on phones too: the redirect flow through authDomain (firebaseapp.com)
+    // loses the result on mobile Chrome (third-party storage partitioning).
     await fb.signInWithPopup(auth, provider);
   } catch (err) {
     const code = err && err.code;
