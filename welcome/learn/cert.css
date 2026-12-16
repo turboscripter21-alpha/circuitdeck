@@ -39,7 +39,7 @@
 .certsign .role { font: 400 1.35cqw/1.1 "Instrument Serif", Georgia, serif; font-style: italic; color: #4a4a4a; }
 .certsealwrap { display: grid; place-items: center; gap: .6cqw; }
 .certsealwrap .who { font: 400 2cqw/1.1 "Instrument Serif", Georgia, serif; color: #1b1b1b; }
-.certseal { width: 10.5cqw; height: 10.5cqw; filter: drop-shadow(0 .25cqw .35cqw rgba(90, 70, 20, .25)); }
+.certseal { width: 14.5cqw; height: 17.2cqw; filter: drop-shadow(0 .25cqw .35cqw rgba(90, 70, 20, .25)); }
 .certvid { margin: 1.1cqw 0 0; font: 400 .95cqw/1.3 "JetBrains Mono", ui-monospace, monospace; color: #7a725f; max-width: 80cqw; word-break: break-all; }
 .certrotate { display: none; margin: 0; font-size: 13px; color: var(--muted); }
 @media (max-width: 560px) and (orientation: portrait) { .certrotate { display: block; } }

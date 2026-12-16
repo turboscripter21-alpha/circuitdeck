@@ -109,18 +109,48 @@ export function certificatePdf({ name, board, date, score, id }) {
     text('F3', 15, who, cx - width('F3', who, 15) / 2, sigY - 19);
     text('F4', 11, role, cx - width('F4', role, 11) / 2, sigY - 33, '0.29 0.29 0.29');
   };
-  text('F3', 15, 'Circuit Sim Team', W / 2 - width('F3', 'Circuit Sim Team', 15) / 2, 70);
-  const cx = W / 2, cy = 124;
+  // seal: ribbon tails, scalloped gold rim, curved lettering, chip emblem, stars and a year banner (matches certview.js)
+  const cx = W / 2, cy = 150, k = 40 / 92;
+  const P = (x, y) => [cx + (x - 120) * k, cy - (y - 120) * k];
+  const fillPoly = (pts, col) => o.push(col + ' rg ' + pts.map((q, n) => { const [x, y] = P(q[0], q[1]); return x.toFixed(2) + ' ' + y.toFixed(2) + (n ? ' l' : ' m'); }).join(' ') + ' h f');
+  const NAVYF = '0.078 0.149 0.247', G1 = '0.788 0.659 0.353', G2 = '0.655 0.533 0.247', G3 = '0.914 0.827 0.580', INK = '0.29 0.22 0.063';
+  fillPoly([[82, 170], [52, 278], [72, 262], [90, 282], [112, 182]], NAVYF);
+  fillPoly([[158, 170], [188, 278], [168, 262], [150, 282], [128, 182]], NAVYF);
+  { const a = P(90, 172), b = P(66, 262), c = P(150, 172), d = P(174, 262); line(a[0], a[1], b[0], b[1], 1.1, G1); line(c[0], c[1], d[0], d[1], 1.1, G1); }
   let teeth = '';
-  for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; teeth += circle(cx + 33 * Math.cos(a), cy + 33 * Math.sin(a), 4.4) + ' '; }
-  o.push('0.702 0.616 0.388 rg ' + teeth + 'f');
-  o.push('0.722 0.635 0.404 rg ' + circle(cx, cy, 33) + ' f');
-  o.push('0.784 0.698 0.463 rg ' + circle(cx, cy, 27) + ' f');
-  o.push('0.902 0.839 0.651 RG 0.8 w ' + circle(cx, cy, 26) + ' S');
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; teeth += circle(cx + 92 * k * Math.cos(a), cy + 92 * k * Math.sin(a), 9 * k) + ' '; }
+  o.push(G1 + ' rg ' + teeth + 'f');
+  o.push(G1 + ' rg ' + circle(cx, cy, 92 * k) + ' f');
+  o.push('0.478 0.373 0.133 RG 0.9 w ' + circle(cx, cy, 86 * k) + ' S');
+  o.push(G3 + ' rg 0.478 0.373 0.133 RG 0.9 w ' + circle(cx, cy, 62 * k) + ' B');
+  o.push('0.953 0.890 0.678 RG 0.5 w [1 1.3] 0 d ' + circle(cx, cy, 57 * k) + ' S [] 0 d');
+  // curved lettering, one glyph at a time with a rotated text matrix
+  const arc = (str, r, top, size, sp) => {
+    const ws = [...str].map((ch) => width('F2', ch, size) + sp), L = ws.reduce((a, b) => a + b, 0) - sp;
+    let t = top ? Math.PI / 2 + L / 2 / r : 1.5 * Math.PI - L / 2 / r;
+    [...str].forEach((ch, n) => {
+      const ph = top ? t - Math.PI / 2 : t + Math.PI / 2, c = Math.cos(ph), sn = Math.sin(ph);
+      const x = cx + r * Math.cos(t), y = cy + r * Math.sin(t);
+      o.push('BT /F2 ' + size + ' Tf ' + INK + ' rg ' + [c, sn, -sn, c, x, y].map((v) => v.toFixed(3)).join(' ') + ' Tm (' + esc(ch) + ') Tj ET');
+      t += (top ? -1 : 1) * ws[n] / r;
+    });
+  };
+  arc('CIRCUIT SIM', 69 * k, true, 7.4, 1.3);
+  arc('CERTIFIED \u00b7 LEARN', 80 * k, false, 7.4, 1.3);
+  const star = (x0, y0, r) => { const [x, y] = P(x0, y0); let d = ''; for (let q = 0; q < 10; q++) { const a = Math.PI / 2 + q * Math.PI / 5, rr = q % 2 ? r * 0.45 : r; d += (x + rr * Math.cos(a)).toFixed(2) + ' ' + (y + rr * Math.sin(a)).toFixed(2) + (q ? ' l ' : ' m '); } o.push(INK + ' rg ' + d + 'h f'); };
+  star(70, 122, 6 * k); star(170, 122, 6 * k);
+  // chip emblem
+  const rectF = (x, y, w, h, col) => { const [a, b] = P(x, y + h); o.push(col + ' rg ' + a.toFixed(2) + ' ' + b.toFixed(2) + ' ' + (w * k).toFixed(2) + ' ' + (h * k).toFixed(2) + ' re f'); };
+  for (let q = 0; q < 4; q++) { const v = 105 + q * 10; rectF(v - 2, 80, 4, 8, INK); rectF(v - 2, 116, 4, 8, INK); rectF(91, v - 20, 8, 4, INK); rectF(141, v - 20, 8, 4, INK); }
+  rectF(98, 87, 44, 30, INK);
+  { const [x, y] = P(120, 102); o.push(G3 + ' rg ' + circle(x, y, 7 * k) + ' f'); o.push('0.710 0.275 0.169 rg ' + circle(x, y, 3 * k) + ' f'); }
+  fillPoly([[62, 136], [178, 136], [171, 146], [178, 156], [62, 156], [69, 146]], NAVYF);
+  { const [, y] = P(120, 151); const yr = 'EST. 2026', sz = 5.6, spc = 1; text('F2', sz, yr, cx - width('F2', yr, sz, spc) / 2, y, '0.941 0.863 0.604', spc); }
+  text('F3', 15, 'Circuit Sim Team', W / 2 - width('F3', 'Circuit Sim Team', 15) / 2, 66);
 
   const idLine = 'Verification ID ' + String(id || '');
-  center('F1', 6.5, idLine.length > 150 ? idLine.slice(0, 150) : idLine, 62, '0.478 0.447 0.373');
-  center('F1', 6, 'Verify at /welcome/verify/ (demo-grade: checksum only, no server record).', 52, '0.478 0.447 0.373');
+  center('F1', 6.5, idLine.length > 150 ? idLine.slice(0, 150) : idLine, 56, '0.478 0.447 0.373');
+  center('F1', 6, 'Verify at /welcome/verify/ (demo-grade: checksum only, no server record).', 47, '0.478 0.447 0.373');
 
   const ops = o.join('\n');
   const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
