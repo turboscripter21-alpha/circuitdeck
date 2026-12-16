@@ -11,6 +11,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/welcome/_trio/themes.css" />
   <link rel="stylesheet" href="/welcome/learn/learn.css" />
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
   <script type="module" src="/welcome/learn/learn.js"></script>
 </head>
 <body>
@@ -38,9 +39,23 @@
   </div>
   <div class="grid">
     <section class="card bench" id="bench" aria-labelledby="benchH">
-      <h2 id="benchH">1. Wire it</h2>
-      <p class="small">Tap one pin, then another, to add a wire.</p>
-      <div class="stage" id="stage">
+      <h2 id="benchH">1. Build it</h2>
+      <p class="small" id="benchHelp">Place the parts, then tap one glowing pin dot and another to add a wire. Drag to turn the board.</p>
+      <div class="tray" id="tray" role="group" aria-label="Parts to place"></div>
+      <div class="stage3d" id="stage3d">
+        <canvas id="board3d" aria-label="3D ESP32 and breadboard. Tap pin dots to wire them. Drag to rotate."></canvas>
+        <div class="overlay" id="overlay">
+          <div class="viewbar" role="toolbar" aria-label="3D view">
+            <button type="button" data-view="left" aria-label="Turn left">⟲</button>
+            <button type="button" data-view="right" aria-label="Turn right">⟳</button>
+            <button type="button" data-view="in" aria-label="Zoom in">+</button>
+            <button type="button" data-view="out" aria-label="Zoom out">−</button>
+            <button type="button" data-view="reset" aria-label="Reset view">⌂</button>
+          </div>
+          <p class="pending" id="pending" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="stage" id="stage" hidden>
         <svg class="wires" id="wiresSvg" aria-hidden="true"></svg>
         <div class="zone"><h3>ESP32 pins</h3><div class="pins" id="boardPins"></div></div>
         <div class="zone"><h3>Parts</h3><div class="parts" id="parts"></div></div>

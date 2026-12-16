@@ -1,6 +1,7 @@
 // Circuit Sim Learn page: game-style guided lessons on top of checker.js.
 import { initDock } from '/welcome/_trio/themes.js';
 import { checkLesson, checkWiring, hintFor, runSketch, valueAt, courseResult, setPassMark } from './checker.js';
+import { createBench, hasWebGL } from './bench3d.js';
 
 const $ = (s) => document.querySelector(s);
 const KEY = 'cs-learn-progress';
@@ -12,6 +13,19 @@ try { prog = { ...prog, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } ca
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch {} };
 
 let cur, wires, sel, tries, codeBy = {}, timer = 0;
+// 3D bench (the app's sandbox stage) unless there is no WebGL or ?bench=2d
+const use3d = new URLSearchParams(location.search).get('bench') !== '2d' && hasWebGL();
+let bench = null;
+if (use3d) {
+  bench = await createBench({ canvas: $('#board3d'), overlay: $('#overlay'), onChange: () => update() });
+  bench.setTheme(document.documentElement.dataset.theme);
+  addEventListener('trio:theme', (e) => bench.setTheme(e.detail));
+} else {
+  $('#stage3d').hidden = true; $('#tray').hidden = true; $('#stage').hidden = false;
+  $('#benchHelp').textContent = 'Your browser has no 3D, so this is the simple board. Tap one pin, then another, to add a wire.';
+}
+const curWires = () => (bench ? bench.wires() : wires);
+const curParts = () => (bench ? bench.placed() : undefined);
 const LEG = { led: [['A', '+ long'], ['K', '− short']], resistor: [['1', 'leg 1'], ['2', 'leg 2']], button: [['1', 'leg 1'], ['2', 'leg 2']] };
 
 function label(t) {
@@ -45,18 +59,27 @@ function open(id) {
   $('#parts').innerHTML = cur.parts.map((p) => '<div class="part" data-part="' + p.id + '"><span class="part__name">' + (p.type === 'led' ? '<span class="lamp ' + p.color + '" data-lamp="' + p.id + '"></span>' : '') + p.label + '</span><span class="part__legs">' + LEG[p.type].map(([k, t]) => term(p.id + '.' + k, t)).join('') + '</span></div>').join('');
   $('#editor').value = codeBy[cur.id] ?? cur.code.starter;
   $('#hold').hidden = cur.code.expect.type !== 'follow';
+  if (bench) { bench.load(); $('#tray').innerHTML = cur.parts.map((p) => '<button type="button" data-place="' + p.id + '" aria-pressed="false">Place ' + p.label + '</button>').join(''); }
   $('#result').innerHTML = '';
   renderLessons(); update();
 }
 
 function update() {
-  const w = checkWiring(cur, wires);
+  const placed = curParts();
+  const w = checkWiring(cur, curWires(), placed);
   const next = w.groupOk.findIndex((ok) => !ok);
-  const steps = cur.wiring.groups.length + 2;
+  const nPlace = bench ? cur.parts.length : 0;
+  const steps = nPlace + cur.wiring.groups.length + 2;
   document.querySelectorAll('.target').forEach((e) => e.classList.remove('target'));
+  bench?.highlight([]);
   let n, goal;
-  if (next >= 0) {
-    n = next + 1; goal = cur.wiring.groups[next].goal;
+  const toPlace = bench ? cur.parts.findIndex((p) => !placed.includes(p.id)) : -1;
+  if (toPlace >= 0) {
+    n = cur.parts.filter((p) => placed.includes(p.id)).length + 1; goal = 'Place the ' + cur.parts[toPlace].label + ' on the breadboard.';
+    document.querySelector('[data-place="' + cur.parts[toPlace].id + '"]')?.classList.add('target');
+  } else if (next >= 0) {
+    bench?.highlight(cur.wiring.groups[next].terminals);
+    n = nPlace + next + 1; goal = cur.wiring.groups[next].goal;
     for (const t of cur.wiring.groups[next].terminals) if (!w.groupOk[next]) document.querySelector('[data-t="' + t + '"]')?.classList.add('target');
   } else if (!prog.solved[cur.id] || tries === 0) {
     n = steps - 1; goal = 'Wiring done. Now write the code: ' + cur.codeGoal; $('#editor').classList.add('target');
@@ -65,7 +88,16 @@ function update() {
   if (prog.solved[cur.id] && tries > 0 && next < 0) { n = steps; goal = 'Solved! Pick the next level above.'; }
   $('#stepN').textContent = 'Step ' + n + ' of ' + steps;
   $('#stepGoal').textContent = goal;
-  // wires: list, marks, lines
+  if (bench) {
+    document.querySelectorAll('[data-place]').forEach((b) => b.setAttribute('aria-pressed', String(placed.includes(b.dataset.place))));
+    const pd = bench.pending();
+    $('#pending').textContent = pd ? 'Wiring from ' + bench.label(pd) + '. Tap another pin.' : '';
+    const raw = bench.rawWires();
+    $('#wireCount').textContent = '(' + raw.length + ')';
+    $('#wireList').innerHTML = raw.map(([a, b], i) => '<li>' + bench.label(a) + ' ↔ ' + bench.label(b) + '<button type="button" data-del="' + i + '" aria-label="Remove wire ' + bench.label(a) + ' to ' + bench.label(b) + '">Remove</button></li>').join('');
+    return;
+  }
+  // wires: list, marks, lines (2D fallback)
   const used = new Set(wires.flat());
   document.querySelectorAll('.t').forEach((b) => { b.classList.toggle('wired', used.has(b.dataset.t)); b.setAttribute('aria-pressed', String(b.dataset.t === sel)); });
   $('#wireCount').textContent = '(' + wires.length + ')';
@@ -74,6 +106,7 @@ function update() {
 }
 
 function draw() {
+  if (bench) return;
   const st = $('#stage').getBoundingClientRect();
   const c = (t) => { const r = document.querySelector('[data-t="' + t + '"]').getBoundingClientRect(); return [r.left + r.width / 2 - st.left, r.top + r.height / 2 - st.top]; };
   $('#wiresSvg').innerHTML = wires.map(([a, b]) => { const [x1, y1] = c(a), [x2, y2] = c(b); return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'; }).join('');
@@ -89,7 +122,9 @@ function lamps(trace, t, ok) {
   for (const p of cur.parts.filter((x) => x.type === 'led')) {
     const g = cur.wiring.groups.find((gr) => gr.terminals.includes(p.id + '.A'));
     const pin = +g.terminals.find((x) => x.startsWith('esp.')).slice(4);
-    document.querySelector('[data-lamp="' + p.id + '"]')?.classList.toggle('on', ok && valueAt(trace, pin, t) === 1);
+    const on = ok && valueAt(trace, pin, t) === 1;
+    document.querySelector('[data-lamp="' + p.id + '"]')?.classList.toggle('on', on);
+    bench?.setLed(p.id, on);
   }
 }
 
@@ -103,10 +138,10 @@ function play(res) {
 
 function check() {
   codeBy[cur.id] = $('#editor').value;
-  const res = checkLesson(cur, { wires, code: $('#editor').value });
+  const res = checkLesson(cur, { wires: curWires(), parts: curParts(), code: $('#editor').value });
   prog.best[cur.id] = Math.max(prog.best[cur.id] || 0, res.score);
   const pct = Math.round(res.score * 100);
-  const sum = '<ul><li>Wiring: ' + res.wiring.okGroups + ' of ' + res.wiring.total + ' connections right' + (res.wiring.issues.some((i) => i.code === 'wire:short') ? ', with a short' : '') + '</li><li>Code: ' + (res.code.ok ? 'works' : Math.round(res.code.score * 100) + '% of checks pass') + '</li></ul>';
+  const sum = '<ul>' + (res.wiring.nParts ? '<li>Parts: ' + res.wiring.okParts + ' of ' + res.wiring.nParts + ' placed</li>' : '') + '<li>Wiring: ' + res.wiring.okGroups + ' of ' + res.wiring.total + ' connections right' + (res.wiring.issues.some((i) => i.code === 'wire:short') ? ', with a short' : '') + '</li><li>Code: ' + (res.code.ok ? 'works' : Math.round(res.code.score * 100) + '% of checks pass') + '</li></ul>';
   if (res.solved) {
     const first = !prog.solved[cur.id];
     if (first) { prog.solved[cur.id] = true; prog.xp += cur.xp; }
@@ -123,13 +158,15 @@ function check() {
 function hold(down) {
   const e = cur.code.expect;
   const r = runSketch($('#editor').value, { ms: 300, inputs: (t, pin, mode) => (pin === e.in ? (down ? 0 : mode === 'INPUT_PULLUP' ? 1 : 0) : 0) });
-  lamps(r.trace || [], 250, !r.error && checkWiring(cur, wires).ok);
+  bench?.press(cur.parts.find((p) => p.type === 'button')?.id, down);
+  lamps(r.trace || [], 250, !r.error && checkWiring(cur, curWires(), curParts()).ok);
 }
 
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.t) tap(b.dataset.t);
-  else if (b.dataset.del) { wires.splice(+b.dataset.del, 1); update(); }
+  else if (b.dataset.del) { if (bench) bench.removeWire(+b.dataset.del); else { wires.splice(+b.dataset.del, 1); update(); } }
+  else if (b.dataset.place) { bench.addPart(cur.parts.find((p) => p.id === b.dataset.place)); }
   else if (b.dataset.lesson) open(b.dataset.lesson);
   else if (b.id === 'check') check();
   else if (b.id === 'reset') { delete codeBy[cur.id]; open(cur.id); }
@@ -141,4 +178,4 @@ $('#editor').addEventListener('input', () => { codeBy[cur.id] = $('#editor').val
 addEventListener('resize', () => draw());
 initDock();
 open((L.find((l, i) => !prog.solved[l.id] && (i === 0 || prog.solved[L[i - 1].id])) || L[0]).id);
-window.__learn = { ready: true };
+window.__learn = { ready: true, bench, mode: bench ? '3d' : '2d' };

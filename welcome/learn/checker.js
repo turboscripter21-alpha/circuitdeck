@@ -18,10 +18,12 @@ export function nets(wires) {
   return { same: (a, b) => a === b || (parent.has(a) && parent.has(b) && find(a) === find(b)), find };
 }
 
-export function checkWiring(lesson, wires) {
+export function checkWiring(lesson, wires, parts) {
   const n = nets(wires);
+  // parts: ids placed on the 3D breadboard (optional); a lesson part that isn't placed fails first
+  const missingParts = parts ? lesson.parts.filter((p) => !parts.includes(p.id)) : [];
   const groups = lesson.wiring.groups;
-  const issues = [];
+  const issues = missingParts.map((p) => ({ code: 'part:missing', part: p.id }));
   let okGroups = 0;
   groups.forEach((g, i) => {
     const t = g.terminals, missing = t.filter((x) => !n.same(t[0], x));
@@ -34,8 +36,9 @@ export function checkWiring(lesson, wires) {
   }
   for (const [i, j] of shorts) issues.push({ code: 'wire:short', groups: [i, j] });
   const total = groups.length;
-  const score = Math.max(0, (okGroups - shorts.length) / total);
-  return { ok: okGroups === total && !shorts.length, score, okGroups, total, issues, groupOk: groups.map((g) => g.terminals.every((x) => n.same(g.terminals[0], x))) };
+  const nParts = parts ? lesson.parts.length : 0, okParts = nParts - missingParts.length;
+  const score = Math.max(0, (okGroups + okParts - shorts.length) / (total + nParts));
+  return { ok: okGroups === total && !shorts.length && !missingParts.length, okParts, nParts, score, okGroups, total, issues, groupOk: groups.map((g) => g.terminals.every((x) => n.same(g.terminals[0], x))) };
 }
 
 // ---------- code: a tiny Arduino-style runner ----------
@@ -144,8 +147,8 @@ export function checkCode(lesson, src) {
 }
 
 // ---------- scoring and hints ----------
-export function checkLesson(lesson, { wires, code }) {
-  const w = checkWiring(lesson, wires), c = checkCode(lesson, code);
+export function checkLesson(lesson, { wires, code, parts }) {
+  const w = checkWiring(lesson, wires, parts), c = checkCode(lesson, code);
   const score = config.wiringWeight * w.score + config.codeWeight * c.score;
   return { wiring: w, code: c, score, solved: w.ok && c.ok, issues: [...w.issues, ...c.issues] };
 }
@@ -162,7 +165,8 @@ export function courseResult(bestScores, lessonCount) {
 export function hintFor(lesson, issue, tries) {
   if (!issue) return '';
   let h;
-  if (issue.code === 'wire:missing') h = lesson.wiring.groups[issue.group].hint;
+  if (issue.code === 'part:missing') { const p = lesson.parts.find((x) => x.id === issue.part); h = ['A part is missing from the breadboard.', 'Place the ' + p.label + ' first.', 'Tap "Place ' + p.label + '" above the 3D board.']; }
+  else if (issue.code === 'wire:missing') h = lesson.wiring.groups[issue.group].hint;
   else if (issue.code === 'wire:short') h = lesson.hints['wire:short'] || ['Two things that should be apart are joined.'];
   else h = lesson.hints[issue.code] || lesson.hints.default || ['Check your code against the goal.'];
   if (!Array.isArray(h)) h = [h];
