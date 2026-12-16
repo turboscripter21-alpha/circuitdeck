@@ -30,4 +30,6 @@ document.querySelectorAll('[data-track]').forEach((b) => b.addEventListener('cli
   location.href = edit ? ROUTES.DASHBOARD : firstStop(p);
 }));
 
+document.getElementById('toLevel').addEventListener('click', () => { location.href = ROUTES.START_LEVEL + (edit ? '&edit=1' : ''); });
+
 main().catch(() => { document.documentElement.classList.remove('cs-guard'); $('msg').textContent = 'Could not load your account. Check your connection and reload.'; });

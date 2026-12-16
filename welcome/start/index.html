@@ -3,35 +3,140 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Get started · Circuit Sim</title>
+  <title>Choose your path · Circuit Sim</title>
   <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#f8f1e6" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <script>try{var t=localStorage.getItem('cs-landing-theme');document.documentElement.dataset.theme=/^(cream|green|black)$/.test(t)?t:'cream'}catch(e){}</script>
-  <link rel="stylesheet" href="/welcome/account/account.css" />
+  <link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/welcome/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/welcome/scrollcraft/scrollcraft.css" />
+  <link rel="stylesheet" href="/welcome/welcome.css" />
+  <link rel="stylesheet" href="/welcome/account/start.css" />
 </head>
-<body>
-<header class="top"><a class="brand" href="/welcome/">Circuit Sim</a><a class="btn" id="back" href="/welcome/dashboard/" hidden>Back to dashboard</a></header>
-<main class="wrap card" id="main">
-  <section id="step-level" hidden>
-    <div class="steps">Step 1 of 2</div>
-    <h1>What's your level?</h1>
-    <p class="mute">You can switch any time. Your progress is always kept.</p>
-    <div class="choices">
-      <button class="choice" type="button" data-level="beginner"><b>Beginner</b>Guided path: 20 hands-on lessons, then a 5-project test. Score 80% to earn a certificate and unlock the sandbox.</button>
-      <button class="choice" type="button" data-level="intermediate"><b>Intermediate</b>Skip the lessons and go straight to the free 3D board sandbox.</button>
+<body class="ob">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="mark" href="/welcome/" aria-label="Circuit Sim, welcome page">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M25 17h14a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7V24a7 7 0 0 1 7-7zM7 26h5M7 38h5M52 26h5M52 38h5"/></g><circle cx="32" cy="32" r="4.6" fill="currentColor"/></svg>
+    <span>Circuit <b>Sim</b></span>
+  </a>
+  <nav class="bar__links" aria-label="Tracks">
+    <a href="/welcome/learn/">Learn</a>
+    <a href="/welcome/workbench/">Sandbox</a>
+    <a href="/pi-ml/">AI Lab</a>
+  </nav>
+  <a class="btn btn--line bar__cta" id="back" href="/welcome/dashboard/" hidden>My dashboard</a>
+</header>
+
+<main id="main" class="ob__main">
+  <div class="hero__paper" aria-hidden="true"></div>
+
+  <section id="step-level" class="ob__step" hidden aria-labelledby="level-h">
+    <div class="ob__head">
+      <p class="tag"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5M1.5 6H4M1.5 10H4M12 6h2.5M12 10h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Get started</p>
+      <h1 id="level-h" class="display display--md">Where do you want to <em class="accent">start?</em></h1>
+      <p class="lede">Pick a path. You can switch any time from your dashboard, and your progress is always kept.</p>
+    </div>
+
+    <div class="paths">
+      <button class="path" type="button" data-level="beginner">
+        <span class="path__art" aria-hidden="true">
+          <svg viewBox="0 0 240 140">
+            <path class="wire" d="M34 104 C70 104 62 40 104 40 S150 100 206 36" />
+            <g class="pins">
+              <circle cx="34" cy="104" r="11"/><circle cx="104" cy="40" r="11"/><circle cx="150" cy="84" r="11"/><circle cx="206" cy="36" r="11"/>
+            </g>
+            <g class="nums"><text x="34" y="108">1</text><text x="104" y="44">2</text><text x="150" y="88">3</text></g>
+            <g class="flag"><path d="M206 36V12h22l-6 7 6 7h-22"/></g>
+          </svg>
+        </span>
+        <span class="path__kicker">Guided · Step by step</span>
+        <span class="path__title">Beginner</span>
+        <span class="path__text">Follow 20 hands-on lessons on the 3D bench, then take the final exam and earn your certificate.</span>
+        <span class="btn btn--go path__cta">Start the lessons <span aria-hidden="true">→</span></span>
+      </button>
+
+      <button class="path" type="button" data-level="intermediate">
+        <span class="path__art" aria-hidden="true">
+          <svg viewBox="0 0 240 140">
+            <g class="bread"><rect x="22" y="22" width="120" height="96" rx="6"/><path d="M30 62h104M30 78h104" class="rail"/></g>
+            <g class="holes"><circle cx="40" cy="36" r="2"/><circle cx="52" cy="36" r="2"/><circle cx="64" cy="36" r="2"/><circle cx="76" cy="36" r="2"/><circle cx="88" cy="36" r="2"/><circle cx="100" cy="36" r="2"/><circle cx="112" cy="36" r="2"/><circle cx="124" cy="36" r="2"/>
+              <circle cx="40" cy="48" r="2"/><circle cx="52" cy="48" r="2"/><circle cx="64" cy="48" r="2"/><circle cx="76" cy="48" r="2"/><circle cx="88" cy="48" r="2"/><circle cx="100" cy="48" r="2"/><circle cx="112" cy="48" r="2"/><circle cx="124" cy="48" r="2"/>
+              <circle cx="40" cy="92" r="2"/><circle cx="52" cy="92" r="2"/><circle cx="64" cy="92" r="2"/><circle cx="76" cy="92" r="2"/><circle cx="88" cy="92" r="2"/><circle cx="100" cy="92" r="2"/><circle cx="112" cy="92" r="2"/><circle cx="124" cy="92" r="2"/>
+              <circle cx="40" cy="104" r="2"/><circle cx="52" cy="104" r="2"/><circle cx="64" cy="104" r="2"/><circle cx="76" cy="104" r="2"/><circle cx="88" cy="104" r="2"/><circle cx="100" cy="104" r="2"/><circle cx="112" cy="104" r="2"/><circle cx="124" cy="104" r="2"/></g>
+            <g class="chip"><rect x="160" y="34" width="52" height="72" rx="5"/><path d="M154 46h6M154 58h6M154 70h6M154 82h6M154 94h6M212 46h6M212 58h6M212 70h6M212 82h6M212 94h6"/><rect x="172" y="46" width="28" height="20" rx="3" class="shield"/></g>
+            <path class="jump j1" d="M186 94 C186 120 120 124 100 92" />
+            <path class="jump j2" d="M160 70 C140 70 128 60 112 48" />
+            <circle class="led" cx="64" cy="92" r="6"/>
+          </svg>
+        </span>
+        <span class="path__kicker">Free build · No lessons</span>
+        <span class="path__title">Intermediate</span>
+        <span class="path__text">Go straight to the free 3D sandbox: place parts, wire pins, run code and build your own circuits.</span>
+        <span class="btn btn--line path__cta">Open the sandbox <span aria-hidden="true">→</span></span>
+      </button>
+
+      <a class="path" href="/pi-ml/" data-path="ailab">
+        <span class="path__art" aria-hidden="true">
+          <svg viewBox="0 0 240 140">
+            <g class="net">
+              <path d="M52 36L118 24M52 36L118 70M52 36L118 116M52 104L118 24M52 104L118 70M52 104L118 116M118 24L188 70M118 70L188 70M118 116L188 70"/>
+              <path class="pulse p1" d="M52 36L118 70L188 70"/>
+            </g>
+            <g class="nodes"><circle cx="52" cy="36" r="10"/><circle cx="52" cy="104" r="10"/><circle cx="118" cy="24" r="10"/><circle cx="118" cy="70" r="10"/><circle cx="118" cy="116" r="10"/><circle cx="188" cy="70" r="13" class="out"/></g>
+          </svg>
+        </span>
+        <span class="path__kicker">Raspberry Pi 5 · Machine learning</span>
+        <span class="path__title">AI Lab</span>
+        <span class="path__text">Train a model from your own data, send it to a Raspberry Pi 5, and try our image generator.</span>
+        <span class="btn btn--line path__cta">Open the AI Lab <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </section>
-  <section id="step-track" hidden>
-    <div class="steps">Step 2 of 2</div>
-    <h1>Pick your board</h1>
-    <p class="mute">You can switch tracks later from your dashboard.</p>
-    <div class="choices">
-      <button class="choice" type="button" data-track="pi5"><b>Raspberry Pi 5</b>Linux board: GPIO with Python, sensors, cameras and on-device AI.</button>
-      <button class="choice" type="button" data-track="esp32"><b>ESP32</b>Wi-Fi microcontroller: Arduino-style code, LEDs, sensors and TinyML.</button>
+
+  <section id="step-track" class="ob__step" hidden aria-labelledby="track-h">
+    <div class="ob__head">
+      <p class="tag" id="track-step">Step 2 of 2</p>
+      <h1 id="track-h" class="display display--md">Pick your <em class="accent">board.</em></h1>
+      <p class="lede">You can switch boards later from your dashboard.</p>
     </div>
+    <div class="paths paths--two">
+      <button class="path" type="button" data-track="esp32">
+        <span class="path__art" aria-hidden="true">
+          <svg viewBox="0 0 240 140">
+            <g class="chip"><rect x="70" y="22" width="100" height="96" rx="6"/><path d="M62 38h8M62 54h8M62 70h8M62 86h8M62 102h8M170 38h8M170 54h8M170 70h8M170 86h8M170 102h8"/><rect x="92" y="38" width="56" height="34" rx="4" class="shield"/><path d="M100 84h40M100 94h40M100 104h40" class="rail"/></g>
+            <path class="jump j1" d="M178 70 C206 70 206 112 222 112"/>
+          </svg>
+        </span>
+        <span class="path__kicker">Wi-Fi microcontroller</span>
+        <span class="path__title">ESP32</span>
+        <span class="path__text">Arduino-style code, LEDs, sensors, Wi-Fi projects and TinyML.</span>
+        <span class="btn btn--go path__cta">Choose ESP32 <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="path" type="button" data-track="pi5">
+        <span class="path__art" aria-hidden="true">
+          <svg viewBox="0 0 240 140">
+            <g class="bread pi"><rect x="44" y="24" width="152" height="94" rx="8"/><path d="M56 36h128" class="hdr"/><rect x="96" y="56" width="40" height="36" rx="3" class="shield"/><rect x="150" y="60" width="30" height="26" rx="3" class="shield"/><circle cx="62" cy="104" r="6" class="hole-lg"/><circle cx="178" cy="104" r="6" class="hole-lg"/></g>
+          </svg>
+        </span>
+        <span class="path__kicker">Linux single-board computer</span>
+        <span class="path__title">Raspberry Pi 5</span>
+        <span class="path__text">GPIO with Python, sensors, cameras and on-device AI.</span>
+        <span class="btn btn--go path__cta">Choose Raspberry Pi 5 <span aria-hidden="true">→</span></span>
+      </button>
+    </div>
+    <p class="ob__back"><button class="link" type="button" id="toLevel">← Back to the path choice</button></p>
   </section>
+
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
 </main>
+
+<footer class="foot ob__foot">
+  <p>Circuit Sim · free in your browser</p>
+  <nav class="foot__nav" aria-label="Footer"><a href="/welcome/">Home</a><a href="/welcome/dashboard/">Dashboard</a><a href="/welcome/learn/">Learn</a><a href="/welcome/workbench/">Sandbox</a><a href="/pi-ml/">AI Lab</a></nav>
+</footer>
 <script type="module" src="/welcome/account/start.js"></script>
 </body>
 </html>
