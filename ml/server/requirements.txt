@@ -1,0 +1,8 @@
+# Free Render instance (512 MB): no TensorFlow; training uses our NumPy MLP + own TFLite writer.
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.9
+numpy>=1.26
+flatbuffers>=24.3
+ai-edge-litert>=1.2   # verifies every .tflite before it is stored
+# Optional, needs >1 GB RAM: tensorflow-cpu  (then ML_TRAINER=keras or auto uses Keras)
