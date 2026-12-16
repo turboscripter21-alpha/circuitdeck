@@ -32,7 +32,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=os.environ.get(
         "ML_ALLOWED_ORIGIN_REGEX",
-        r"https://(circuitsim-app|circuitdeck)(-[a-z0-9-]+)?\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?"),
+        r"https://(circuitsim-app|circuitdeck|circuitsim(-[a-z0-9-]+)?-brwal)\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?"),
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
