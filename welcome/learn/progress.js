@@ -46,7 +46,8 @@ export function setLesson(board, id, score, total) {
 }
 export function recordTest(board, score, weak) {
   const p = getProgress(), t = p.boards[board].test;
-  t.attempts++; t.last = score; t.best = Math.max(t.best, score); t.passed = t.passed || score >= p.passMark; t.weak = score >= p.passMark ? [] : weak;
+  const d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  t.attempts++; t.last = score; t.lastAt = day; if (score >= t.best || !t.bestAt) t.bestAt = day; t.best = Math.max(t.best, score); t.passed = t.passed || score >= p.passMark; t.weak = score >= p.passMark ? [] : weak;
   save(p);
 }
 export function setCertificate(board, cert) { const p = getProgress(); p.boards[board].certificate = cert; save(p); try { localStorage.setItem('cs-intermediate-unlocked', '1'); } catch {} }

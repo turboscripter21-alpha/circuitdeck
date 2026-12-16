@@ -168,7 +168,10 @@ function finishTest() {
   const elig = b?.done >= L.length || getBoard(BOARD).done >= L.length;
   $('#testResult').hidden = false;
   $('#testResult').className = 'card ' + (pass ? 'ok-box' : 'bad-box');
-  $('#testResult').innerHTML = pass && elig
+  const demo = pass && !elig && qs.has('force'); // demo run: link to the demo certificate with this exact score
+  $('#testResult').innerHTML = demo
+    ? '<h2>You passed: ' + Math.round(s * 100) + '%</h2><p>Demo run: your ' + NAMES[BOARD] + ' certificate preview shows this score.</p><p><a class="btn btn-run" href="/welcome/learn/certificate/?board=' + BOARD + '&demo">See the certificate →</a></p>'
+    : pass && elig
     ? '<h2>You passed: ' + Math.round(s * 100) + '%</h2><p>Your ' + NAMES[BOARD] + ' certificate is ready.</p><p><a class="btn btn-run" href="/welcome/learn/certificate/?board=' + BOARD + '">Get your certificate →</a></p>'
     : '<h2>Score ' + Math.round(s * 100) + '%: not yet</h2><p>You need ' + Math.round((getProgress().passMark || 0.8) * 100) + '% to pass. Practise these lessons, then try again:</p><ul>' + weak.map((id) => '<li><a href="/welcome/learn/?board=' + BOARD + '&lesson=' + id + '">' + esc(byId[id]?.title || id) + '</a></li>').join('') + '</ul><p><button type="button" class="btn-run" id="retry">Retry test</button></p>';
   $('#testResult').scrollIntoView({ block: 'nearest' });
