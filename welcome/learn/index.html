@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <script src="/welcome/_trio/boot.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learn by building · Circuit Sim</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#f8f1e6" />
+  <meta name="description" content="Wire the circuit and write the code yourself. Circuit Sim checks your work and gives hints." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/welcome/_trio/themes.css" />
+  <link rel="stylesheet" href="/welcome/learn/learn.css" />
+  <script type="module" src="/welcome/learn/learn.js"></script>
+</head>
+<body>
+<a class="skip" href="#bench">Skip to the lesson</a>
+<header class="top">
+  <a class="brand" href="/welcome/">Circuit Sim <span>Learn</span></a>
+  <div class="themes" role="group" aria-label="Theme">
+    <button type="button" data-set-theme="cream" aria-pressed="true">Cream</button>
+    <button type="button" data-set-theme="green" aria-pressed="false">PCB green</button>
+    <button type="button" data-set-theme="black" aria-pressed="false">PCB black</button>
+  </div>
+</header>
+<main>
+  <section class="hud" aria-label="Your progress">
+    <div class="hud__level"><span class="badge" id="level">Level 1</span> <span id="xp">0 XP</span></div>
+    <div class="bar" role="progressbar" aria-label="Lessons solved" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="bar"><i></i></div>
+    <p class="hud__count" id="count">0 of 3 lessons solved</p>
+  </section>
+  <nav class="lessons" id="lessons" aria-label="Lessons"></nav>
+  <h1 id="title">Blink an LED</h1>
+  <p class="intro" id="intro"></p>
+  <div class="step" id="step" role="status" aria-live="polite">
+    <span class="step__n" id="stepN">Step 1</span>
+    <p class="step__goal" id="stepGoal"></p>
+  </div>
+  <div class="grid">
+    <section class="card bench" id="bench" aria-labelledby="benchH">
+      <h2 id="benchH">1. Wire it</h2>
+      <p class="small">Tap one pin, then another, to add a wire.</p>
+      <div class="stage" id="stage">
+        <svg class="wires" id="wiresSvg" aria-hidden="true"></svg>
+        <div class="zone"><h3>ESP32 pins</h3><div class="pins" id="boardPins"></div></div>
+        <div class="zone"><h3>Parts</h3><div class="parts" id="parts"></div></div>
+        <div class="zone"><h3>Breadboard</h3><div class="pins" id="bbPins"></div></div>
+      </div>
+      <h3>Your wires <span id="wireCount">(0)</span></h3>
+      <ul class="wirelist" id="wireList"></ul>
+    </section>
+    <section class="card code" aria-labelledby="codeH">
+      <h2 id="codeH">2. Code it</h2>
+      <p class="small" id="codeGoal"></p>
+      <label class="vh" for="editor">Sketch editor</label>
+      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="14"></textarea>
+      <div class="actions">
+        <button type="button" class="primary" id="check">Check my circuit</button>
+        <button type="button" class="ghost" id="hold" hidden>Hold button</button>
+        <button type="button" class="ghost" id="reset">Reset lesson</button>
+      </div>
+      <div class="result" id="result" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<footer class="foot">
+  <p>Circuit Sim · hands-on lessons</p>
+  <p class="foot__credit"><a href="https://x.com/DilumSanjaya" rel="noopener">Learn ESP32 by Dilum Sanjaya</a></p>
+</footer>
+</body>
+</html>
