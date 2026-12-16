@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" class="cs-guard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Get started · Circuit Sim</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script>try{var t=localStorage.getItem('cs-landing-theme');document.documentElement.dataset.theme=/^(cream|green|black)$/.test(t)?t:'cream'}catch(e){}</script>
+  <link rel="stylesheet" href="/welcome/account/account.css" />
+</head>
+<body>
+<header class="top"><a class="brand" href="/welcome/">Circuit Sim</a><a class="btn" id="back" href="/welcome/dashboard/" hidden>Back to dashboard</a></header>
+<main class="wrap card" id="main">
+  <section id="step-level" hidden>
+    <div class="steps">Step 1 of 2</div>
+    <h1>What's your level?</h1>
+    <p class="mute">You can switch any time. Your progress is always kept.</p>
+    <div class="choices">
+      <button class="choice" type="button" data-level="beginner"><b>Beginner</b>Guided path: 20 hands-on lessons, then a 5-project test. Score 80% to earn a certificate and unlock the sandbox.</button>
+      <button class="choice" type="button" data-level="intermediate"><b>Intermediate</b>Skip the lessons and go straight to the free 3D board sandbox.</button>
+    </div>
+  </section>
+  <section id="step-track" hidden>
+    <div class="steps">Step 2 of 2</div>
+    <h1>Pick your board</h1>
+    <p class="mute">You can switch tracks later from your dashboard.</p>
+    <div class="choices">
+      <button class="choice" type="button" data-track="pi5"><b>Raspberry Pi 5</b>Linux board: GPIO with Python, sensors, cameras and on-device AI.</button>
+      <button class="choice" type="button" data-track="esp32"><b>ESP32</b>Wi-Fi microcontroller: Arduino-style code, LEDs, sensors and TinyML.</button>
+    </div>
+  </section>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+</main>
+<script type="module" src="/welcome/account/start.js"></script>
+</body>
+</html>
