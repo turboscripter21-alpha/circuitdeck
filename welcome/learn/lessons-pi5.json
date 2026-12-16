@@ -1,0 +1,3171 @@
+{
+ "board": "pi5",
+ "name": "Raspberry Pi 5",
+ "lang": "Python",
+ "passMark": 0.8,
+ "lessons": [
+  {
+   "id": "pi-blink",
+   "n": 1,
+   "board": "pi5",
+   "level": "Beginner 1",
+   "title": "Blink an LED",
+   "idea": "gpiozero LED, on, off and sleep",
+   "intro": "Flash the LED on GPIO 17.",
+   "goal": "Flash the LED on GPIO 17.",
+   "xp": 50,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Red LED",
+     "color": "red"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 17 to Red LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and Red LED + (long leg).",
+       "Tap GPIO 17, then Red LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Red LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Red LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Red LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2"
+      ],
+      "goal": "Wire GND to Resistor 1 leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2.",
+       "Tap GND, then Resistor 1 leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Red LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 17 to Red LED + (long leg).",
+    "Wire Red LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GND to Resistor 1 leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED\nfrom time import sleep\n\nled = LED({{1}})      # the GPIO number\n\nwhile True:\n    led.{{2}}()       # turn it on\n    sleep(0.5)\n    led.off()\n    sleep({{3}})      # half a second\n",
+    "blanks": [
+     {
+      "answer": "17"
+     },
+     {
+      "answer": "on"
+     },
+     {
+      "answer": "0.5"
+     }
+    ],
+    "outputs": [
+     17
+    ],
+    "checks": [
+     {
+      "type": "blink",
+      "pin": 17,
+      "minMs": 200,
+      "maxMs": 2000
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: gpiozero LED, on, off and sleep.",
+   "hints": {
+    "code:blink": [
+     "The LED must go on and off.",
+     "led.on() turns it on.",
+     "Look at the blanks again."
+    ],
+    "code:timing": [
+     "Too fast or slow.",
+     "sleep(0.5) waits half a second.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-blink-fast",
+   "n": 2,
+   "board": "pi5",
+   "level": "Beginner 1",
+   "title": "Blink faster",
+   "idea": "shorter sleeps",
+   "intro": "Blink the LED on GPIO 27 every 0.1 s.",
+   "goal": "Blink the LED on GPIO 27 every 0.1 s.",
+   "xp": 50,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Green LED",
+     "color": "green"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.27",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 27 to Green LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 27 and Green LED + (long leg).",
+       "Tap GPIO 27, then Green LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Green LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Green LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Green LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2"
+      ],
+      "goal": "Wire GND to Resistor 1 leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2.",
+       "Tap GND, then Resistor 1 leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Green LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 27 to Green LED + (long leg).",
+    "Wire Green LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GND to Resistor 1 leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED\nfrom time import sleep\n\nled = LED(27)\n\nwhile True:\n    led.on()\n    sleep({{1}})   # 0.1 s\n    led.off()\n    sleep({{2}})\n",
+    "blanks": [
+     {
+      "answer": "0.1"
+     },
+     {
+      "answer": "0.1"
+     }
+    ],
+    "outputs": [
+     27
+    ],
+    "checks": [
+     {
+      "type": "blink",
+      "pin": 27,
+      "minMs": 50,
+      "maxMs": 200
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: shorter sleeps.",
+   "hints": {
+    "code:timing": [
+     "Smaller sleeps blink faster.",
+     "Use 0.1 in both.",
+     "Look at the blanks again."
+    ],
+    "code:blink": [
+     "It must turn on and off.",
+     "Keep both lines.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-blink-builtin",
+   "n": 3,
+   "board": "pi5",
+   "level": "Beginner 1",
+   "title": "Blink by itself",
+   "idea": "led.blink() runs in the background",
+   "intro": "Let the LED on GPIO 22 blink by itself: 1 s on, 1 s off.",
+   "goal": "Let the LED on GPIO 22 blink by itself: 1 s on, 1 s off.",
+   "xp": 50,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Yellow LED",
+     "color": "yellow"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.22",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 22 to Yellow LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 22 and Yellow LED + (long leg).",
+       "Tap GPIO 22, then Yellow LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Yellow LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Yellow LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Yellow LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2"
+      ],
+      "goal": "Wire GND to Resistor 1 leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2.",
+       "Tap GND, then Resistor 1 leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Yellow LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 22 to Yellow LED + (long leg).",
+    "Wire Yellow LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GND to Resistor 1 leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED\nfrom signal import pause\n\nled = LED(22)\nled.blink({{1}}, {{2}})   # on time, off time (seconds)\npause()                   # keep the program running\n",
+    "blanks": [
+     {
+      "answer": "1"
+     },
+     {
+      "answer": "1"
+     }
+    ],
+    "outputs": [
+     22
+    ],
+    "checks": [
+     {
+      "type": "blink",
+      "pin": 22,
+      "minMs": 800,
+      "maxMs": 1200
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: led.blink() runs in the background.",
+   "hints": {
+    "code:timing": [
+     "The timing is off.",
+     "Use 1 and 1.",
+     "Look at the blanks again."
+    ],
+    "code:blink": [
+     "It doesn't blink.",
+     "Call led.blink(1, 1).",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-two-leds",
+   "n": 4,
+   "board": "pi5",
+   "level": "Beginner 1",
+   "title": "Flash two LEDs",
+   "idea": "two LED objects",
+   "intro": "Red (17) and green (27) take turns.",
+   "goal": "Red (17) and green (27) take turns.",
+   "xp": 50,
+   "parts": [
+    {
+     "id": "ledR",
+     "type": "led",
+     "label": "Red LED",
+     "color": "red"
+    },
+    {
+     "id": "rR",
+     "type": "resistor",
+     "label": "Resistor R"
+    },
+    {
+     "id": "ledG",
+     "type": "led",
+     "label": "Green LED",
+     "color": "green"
+    },
+    {
+     "id": "rG",
+     "type": "resistor",
+     "label": "Resistor G"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "ledR.A"
+      ],
+      "goal": "Wire GPIO 17 to Red LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and Red LED + (long leg).",
+       "Tap GPIO 17, then Red LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "ledR.K",
+       "rR.1"
+      ],
+      "goal": "Wire Red LED − (short leg) to Resistor R leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Red LED − (short leg) and Resistor R leg 1.",
+       "Tap Red LED − (short leg), then Resistor R leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.27",
+       "ledG.A"
+      ],
+      "goal": "Wire GPIO 27 to Green LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 27 and Green LED + (long leg).",
+       "Tap GPIO 27, then Green LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "ledG.K",
+       "rG.1"
+      ],
+      "goal": "Wire Green LED − (short leg) to Resistor G leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Green LED − (short leg) and Resistor G leg 1.",
+       "Tap Green LED − (short leg), then Resistor G leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "rR.2",
+       "rG.2"
+      ],
+      "goal": "Wire Resistor R leg 2, Resistor G leg 2 to GND.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor R leg 2 and Resistor G leg 2.",
+       "Tap GND, then Resistor R leg 2; then tap GND again and Resistor G leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Red LED.",
+    "Place the Resistor R.",
+    "Place the Green LED.",
+    "Place the Resistor G.",
+    "Wire GPIO 17 to Red LED + (long leg).",
+    "Wire Red LED − (short leg) to Resistor R leg 1.",
+    "Wire GPIO 27 to Green LED + (long leg).",
+    "Wire Green LED − (short leg) to Resistor G leg 1.",
+    "Wire Resistor R leg 2, Resistor G leg 2 to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED\nfrom time import sleep\n\nred = LED(17)\ngreen = LED({{1}})\n\nwhile True:\n    red.on()\n    green.off()\n    sleep(0.5)\n    red.{{2}}()\n    green.on()\n    sleep(0.5)\n",
+    "blanks": [
+     {
+      "answer": "27"
+     },
+     {
+      "answer": "off"
+     }
+    ],
+    "outputs": [
+     17,
+     27
+    ],
+    "checks": [
+     {
+      "type": "sequence",
+      "pins": [
+       17,
+       27
+      ],
+      "states": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: two LED objects.",
+   "hints": {
+    "code:sequence-mix": [
+     "Both are on together.",
+     "Turn red off before green goes on.",
+     "Look at the blanks again."
+    ],
+    "code:sequence-order": [
+     "They don't take turns.",
+     "green is LED(27).",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-traffic",
+   "n": 5,
+   "board": "pi5",
+   "level": "Beginner 1",
+   "title": "Traffic lights",
+   "idea": "steps in order",
+   "intro": "Green (17), then amber (27), then red (22).",
+   "goal": "Green (17), then amber (27), then red (22).",
+   "xp": 50,
+   "parts": [
+    {
+     "id": "ledG",
+     "type": "led",
+     "label": "Green LED",
+     "color": "green"
+    },
+    {
+     "id": "rG",
+     "type": "resistor",
+     "label": "Resistor G"
+    },
+    {
+     "id": "ledA",
+     "type": "led",
+     "label": "Yellow LED",
+     "color": "yellow"
+    },
+    {
+     "id": "rA",
+     "type": "resistor",
+     "label": "Resistor A"
+    },
+    {
+     "id": "ledR",
+     "type": "led",
+     "label": "Red LED",
+     "color": "red"
+    },
+    {
+     "id": "rR",
+     "type": "resistor",
+     "label": "Resistor R"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "ledG.A"
+      ],
+      "goal": "Wire GPIO 17 to Green LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and Green LED + (long leg).",
+       "Tap GPIO 17, then Green LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "ledG.K",
+       "rG.1"
+      ],
+      "goal": "Wire Green LED − (short leg) to Resistor G leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Green LED − (short leg) and Resistor G leg 1.",
+       "Tap Green LED − (short leg), then Resistor G leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.27",
+       "ledA.A"
+      ],
+      "goal": "Wire GPIO 27 to Yellow LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 27 and Yellow LED + (long leg).",
+       "Tap GPIO 27, then Yellow LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "ledA.K",
+       "rA.1"
+      ],
+      "goal": "Wire Yellow LED − (short leg) to Resistor A leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Yellow LED − (short leg) and Resistor A leg 1.",
+       "Tap Yellow LED − (short leg), then Resistor A leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.22",
+       "ledR.A"
+      ],
+      "goal": "Wire GPIO 22 to Red LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 22 and Red LED + (long leg).",
+       "Tap GPIO 22, then Red LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "ledR.K",
+       "rR.1"
+      ],
+      "goal": "Wire Red LED − (short leg) to Resistor R leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Red LED − (short leg) and Resistor R leg 1.",
+       "Tap Red LED − (short leg), then Resistor R leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "rG.2",
+       "rA.2",
+       "rR.2"
+      ],
+      "goal": "Wire Resistor G leg 2, Resistor A leg 2, Resistor R leg 2 to GND.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor G leg 2 and Resistor A leg 2 and Resistor R leg 2.",
+       "Tap GND, then Resistor G leg 2; then tap GND again and Resistor A leg 2; then tap GND again and Resistor R leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Green LED.",
+    "Place the Resistor G.",
+    "Place the Yellow LED.",
+    "Place the Resistor A.",
+    "Place the Red LED.",
+    "Place the Resistor R.",
+    "Wire GPIO 17 to Green LED + (long leg).",
+    "Wire Green LED − (short leg) to Resistor G leg 1.",
+    "Wire GPIO 27 to Yellow LED + (long leg).",
+    "Wire Yellow LED − (short leg) to Resistor A leg 1.",
+    "Wire GPIO 22 to Red LED + (long leg).",
+    "Wire Red LED − (short leg) to Resistor R leg 1.",
+    "Wire Resistor G leg 2, Resistor A leg 2, Resistor R leg 2 to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED\nfrom time import sleep\n\nred = LED(22)\namber = LED(27)\ngreen = LED({{1}})\n\nwhile True:\n    green.on()\n    sleep(2)\n    green.off()\n    amber.{{2}}()\n    sleep(1)\n    amber.off()\n    red.on()\n    sleep({{3}})   # 2 seconds\n    red.off()\n",
+    "blanks": [
+     {
+      "answer": "17"
+     },
+     {
+      "answer": "on"
+     },
+     {
+      "answer": "2"
+     }
+    ],
+    "outputs": [
+     17,
+     22,
+     27
+    ],
+    "checks": [
+     {
+      "type": "sequence",
+      "pins": [
+       17,
+       27,
+       22
+      ],
+      "states": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: steps in order.",
+   "hints": {
+    "code:sequence-order": [
+     "Wrong order or a light missing.",
+     "Green is 17; amber.on() comes second.",
+     "Look at the blanks again."
+    ],
+    "code:sequence-mix": [
+     "Two lights are on.",
+     "Turn each light off before the next.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-button",
+   "n": 6,
+   "board": "pi5",
+   "level": "Beginner 1",
+   "title": "Button lights an LED",
+   "idea": "if/else with button.is_pressed",
+   "intro": "The LED (17) is on only while the button (GPIO 27) is held.",
+   "goal": "The LED (17) is on only while the button (GPIO 27) is held.",
+   "xp": 50,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Green LED",
+     "color": "green"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    },
+    {
+     "id": "btn",
+     "type": "button",
+     "label": "Push button"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 17 to Green LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and Green LED + (long leg).",
+       "Tap GPIO 17, then Green LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Green LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Green LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Green LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.27",
+       "btn.1"
+      ],
+      "goal": "Wire GPIO 27 to Push button leg 1.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 27 and Push button leg 1.",
+       "Tap GPIO 27, then Push button leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2",
+       "btn.2"
+      ],
+      "goal": "Wire Resistor 1 leg 2, Push button leg 2 to GND.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2 and Push button leg 2.",
+       "Tap GND, then Resistor 1 leg 2; then tap GND again and Push button leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Green LED.",
+    "Place the Resistor 1.",
+    "Place the Push button.",
+    "Wire GPIO 17 to Green LED + (long leg).",
+    "Wire Green LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GPIO 27 to Push button leg 1.",
+    "Wire Resistor 1 leg 2, Push button leg 2 to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED, Button\nfrom time import sleep\n\nled = LED(17)\nbutton = Button({{1}})\n\nwhile True:\n    if button.{{2}}:\n        led.on()\n    else:\n        led.off()\n    sleep(0.05)\n",
+    "blanks": [
+     {
+      "answer": "27"
+     },
+     {
+      "answer": "is_pressed"
+     }
+    ],
+    "outputs": [
+     17
+    ],
+    "checks": [
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": true
+        }
+       }
+      },
+      "at": 500,
+      "expect": {
+       "17": 1
+      }
+     },
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": false
+        }
+       }
+      },
+      "at": 500,
+      "expect": {
+       "17": 0
+      }
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: if/else with button.is_pressed.",
+   "hints": {
+    "code:case": [
+     "The LED doesn't follow the button.",
+     "button = Button(27), then check button.is_pressed.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-events",
+   "n": 7,
+   "board": "pi5",
+   "level": "Beginner 1",
+   "title": "Button events",
+   "idea": "run code when something happens",
+   "intro": "Use when_pressed and when_released to drive the LED (17) from the button (27).",
+   "goal": "Use when_pressed and when_released to drive the LED (17) from the button (27).",
+   "xp": 50,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Blue LED",
+     "color": "blue"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    },
+    {
+     "id": "btn",
+     "type": "button",
+     "label": "Push button"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 17 to Blue LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and Blue LED + (long leg).",
+       "Tap GPIO 17, then Blue LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Blue LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Blue LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Blue LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.27",
+       "btn.1"
+      ],
+      "goal": "Wire GPIO 27 to Push button leg 1.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 27 and Push button leg 1.",
+       "Tap GPIO 27, then Push button leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2",
+       "btn.2"
+      ],
+      "goal": "Wire Resistor 1 leg 2, Push button leg 2 to GND.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2 and Push button leg 2.",
+       "Tap GND, then Resistor 1 leg 2; then tap GND again and Push button leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Blue LED.",
+    "Place the Resistor 1.",
+    "Place the Push button.",
+    "Wire GPIO 17 to Blue LED + (long leg).",
+    "Wire Blue LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GPIO 27 to Push button leg 1.",
+    "Wire Resistor 1 leg 2, Push button leg 2 to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED, Button\nfrom signal import pause\n\nled = LED(17)\nbutton = Button(27)\n\nbutton.when_pressed = led.{{1}}\nbutton.when_released = led.{{2}}\npause()\n",
+    "blanks": [
+     {
+      "answer": "on"
+     },
+     {
+      "answer": "off"
+     }
+    ],
+    "outputs": [
+     17
+    ],
+    "checks": [
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": [
+          [
+           200,
+           2000
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "17": 1
+      }
+     },
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": [
+          [
+           200,
+           600
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "17": 0
+      }
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: run code when something happens.",
+   "hints": {
+    "code:case": [
+     "The LED doesn't react.",
+     "Pressed → led.on, released → led.off (no brackets).",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-hello",
+   "n": 8,
+   "board": "pi5",
+   "level": "Beginner 2",
+   "title": "Say hello",
+   "idea": "print() shows text",
+   "intro": "Turn the LED (17) on and print a hello message.",
+   "goal": "Turn the LED (17) on and print a hello message.",
+   "xp": 100,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "White LED",
+     "color": "white"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 17 to White LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and White LED + (long leg).",
+       "Tap GPIO 17, then White LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire White LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect White LED − (short leg) and Resistor 1 leg 1.",
+       "Tap White LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2"
+      ],
+      "goal": "Wire GND to Resistor 1 leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2.",
+       "Tap GND, then Resistor 1 leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the White LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 17 to White LED + (long leg).",
+    "Wire White LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GND to Resistor 1 leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED\n\nled = LED(17)\nled.on()\n{{1}}(\"Hello from the Pi\")\n",
+    "blanks": [
+     {
+      "answer": "print"
+     }
+    ],
+    "outputs": [
+     17
+    ],
+    "checks": [
+     {
+      "type": "serial",
+      "re": "hello"
+     },
+     {
+      "type": "value",
+      "at": 300,
+      "expect": {
+       "17": 1
+      },
+      "ms": 600
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: print() shows text.",
+   "hints": {
+    "code:serial": [
+     "Nothing is printed.",
+     "Use print(...).",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-for-loop",
+   "n": 9,
+   "board": "pi5",
+   "level": "Beginner 2",
+   "title": "Blink 5 times",
+   "idea": "for i in range()",
+   "intro": "Blink the LED (17) exactly 5 times.",
+   "goal": "Blink the LED (17) exactly 5 times.",
+   "xp": 100,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Red LED",
+     "color": "red"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 17 to Red LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and Red LED + (long leg).",
+       "Tap GPIO 17, then Red LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Red LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Red LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Red LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2"
+      ],
+      "goal": "Wire GND to Resistor 1 leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2.",
+       "Tap GND, then Resistor 1 leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Red LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 17 to Red LED + (long leg).",
+    "Wire Red LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GND to Resistor 1 leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED\nfrom time import sleep\n\nled = LED(17)\n\nfor i in range({{1}}):\n    led.on()\n    sleep(0.3)\n    led.{{2}}()\n    sleep(0.3)\n",
+    "blanks": [
+     {
+      "answer": "5"
+     },
+     {
+      "answer": "off"
+     }
+    ],
+    "outputs": [
+     17
+    ],
+    "checks": [
+     {
+      "type": "pulses",
+      "pin": 17,
+      "count": 5
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: for i in range().",
+   "hints": {
+    "code:pulses": [
+     "Wrong number of blinks.",
+     "range(5) counts 5 times.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-toggle",
+   "n": 10,
+   "board": "pi5",
+   "level": "Beginner 2",
+   "title": "Toggle with a button",
+   "idea": "led.toggle()",
+   "intro": "Each press of the button (27) switches the LED (17).",
+   "goal": "Each press of the button (27) switches the LED (17).",
+   "xp": 100,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Green LED",
+     "color": "green"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    },
+    {
+     "id": "btn",
+     "type": "button",
+     "label": "Push button"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 17 to Green LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and Green LED + (long leg).",
+       "Tap GPIO 17, then Green LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Green LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Green LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Green LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.27",
+       "btn.1"
+      ],
+      "goal": "Wire GPIO 27 to Push button leg 1.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 27 and Push button leg 1.",
+       "Tap GPIO 27, then Push button leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2",
+       "btn.2"
+      ],
+      "goal": "Wire Resistor 1 leg 2, Push button leg 2 to GND.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2 and Push button leg 2.",
+       "Tap GND, then Resistor 1 leg 2; then tap GND again and Push button leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Green LED.",
+    "Place the Resistor 1.",
+    "Place the Push button.",
+    "Wire GPIO 17 to Green LED + (long leg).",
+    "Wire Green LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GPIO 27 to Push button leg 1.",
+    "Wire Resistor 1 leg 2, Push button leg 2 to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED, Button\nfrom signal import pause\n\nled = LED(17)\nbutton = Button(27)\nbutton.when_pressed = led.{{1}}\n{{2}}()\n",
+    "blanks": [
+     {
+      "answer": "toggle"
+     },
+     {
+      "answer": "pause"
+     }
+    ],
+    "outputs": [
+     17
+    ],
+    "checks": [
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": [
+          [
+           300,
+           450
+          ]
+         ]
+        }
+       }
+      },
+      "at": 900,
+      "expect": {
+       "17": 1
+      }
+     },
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": [
+          [
+           300,
+           450
+          ],
+          [
+           1200,
+           1350
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1800,
+      "expect": {
+       "17": 0
+      }
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: led.toggle().",
+   "hints": {
+    "code:case": [
+     "A press should switch the LED.",
+     "Use led.toggle and keep running with pause().",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-counter",
+   "n": 11,
+   "board": "pi5",
+   "level": "Beginner 2",
+   "title": "Count presses",
+   "idea": "a function and a global counter",
+   "intro": "Print how many times the button (27) was pressed.",
+   "goal": "Print how many times the button (27) was pressed.",
+   "xp": 100,
+   "parts": [
+    {
+     "id": "btn",
+     "type": "button",
+     "label": "Push button"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.27",
+       "btn.1"
+      ],
+      "goal": "Wire GPIO 27 to Push button leg 1.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 27 and Push button leg 1.",
+       "Tap GPIO 27, then Push button leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "btn.2"
+      ],
+      "goal": "Wire GND to Push button leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Push button leg 2.",
+       "Tap GND, then Push button leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Push button.",
+    "Wire GPIO 27 to Push button leg 1.",
+    "Wire GND to Push button leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import Button\nfrom signal import pause\n\nbutton = Button(27)\ncount = 0\n\ndef pressed():\n    global count\n    count = count + {{1}}\n    print(count)\n\nbutton.when_pressed = {{2}}\npause()\n",
+    "blanks": [
+     {
+      "answer": "1"
+     },
+     {
+      "answer": "pressed"
+     }
+    ],
+    "outputs": [],
+    "checks": [
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": [
+          [
+           200,
+           300
+          ],
+          [
+           600,
+           700
+          ],
+          [
+           1000,
+           1100
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1500,
+      "serialLast": 3
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: a function and a global counter.",
+   "hints": {
+    "code:case": [
+     "The count is wrong.",
+     "Add 1 and set when_pressed to your function name.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-buzzer",
+   "n": 12,
+   "board": "pi5",
+   "level": "Beginner 2",
+   "title": "Doorbell buzzer",
+   "idea": "the Buzzer device",
+   "intro": "Sound the buzzer (GPIO 18) while the button (27) is held.",
+   "goal": "Sound the buzzer (GPIO 18) while the button (27) is held.",
+   "xp": 100,
+   "parts": [
+    {
+     "id": "bz",
+     "type": "buzzer",
+     "label": "Buzzer"
+    },
+    {
+     "id": "btn",
+     "type": "button",
+     "label": "Push button"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.18",
+       "bz.+"
+      ],
+      "goal": "Wire GPIO 18 to Buzzer +.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 18 and Buzzer +.",
+       "Tap GPIO 18, then Buzzer +. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.27",
+       "btn.1"
+      ],
+      "goal": "Wire GPIO 27 to Push button leg 1.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 27 and Push button leg 1.",
+       "Tap GPIO 27, then Push button leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "bz.-",
+       "btn.2"
+      ],
+      "goal": "Wire Buzzer −, Push button leg 2 to GND.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Buzzer − and Push button leg 2.",
+       "Tap GND, then Buzzer −; then tap GND again and Push button leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Buzzer.",
+    "Place the Push button.",
+    "Wire GPIO 18 to Buzzer +.",
+    "Wire GPIO 27 to Push button leg 1.",
+    "Wire Buzzer −, Push button leg 2 to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import Buzzer, Button\nfrom signal import pause\n\nbuzzer = {{1}}(18)\nbutton = Button(27)\nbutton.when_pressed = buzzer.on\nbutton.when_released = buzzer.{{2}}\npause()\n",
+    "blanks": [
+     {
+      "answer": "Buzzer"
+     },
+     {
+      "answer": "off"
+     }
+    ],
+    "outputs": [
+     18
+    ],
+    "checks": [
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": [
+          [
+           200,
+           2000
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "18": 1
+      }
+     },
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": [
+          [
+           200,
+           600
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "18": 0
+      }
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: the Buzzer device.",
+   "hints": {
+    "code:case": [
+     "The buzzer doesn't follow the button.",
+     "Released → buzzer.off.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-fade",
+   "n": 13,
+   "board": "pi5",
+   "level": "Beginner 2",
+   "title": "Fade an LED",
+   "idea": "PWMLED value from 0 to 1",
+   "intro": "Fade the LED on GPIO 18 up and down.",
+   "goal": "Fade the LED on GPIO 18 up and down.",
+   "xp": 100,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Blue LED",
+     "color": "blue"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.18",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 18 to Blue LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 18 and Blue LED + (long leg).",
+       "Tap GPIO 18, then Blue LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Blue LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Blue LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Blue LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2"
+      ],
+      "goal": "Wire GND to Resistor 1 leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2.",
+       "Tap GND, then Resistor 1 leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Blue LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 18 to Blue LED + (long leg).",
+    "Wire Blue LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GND to Resistor 1 leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import PWMLED\nfrom time import sleep\n\nled = PWMLED(18)\n\nwhile True:\n    for i in range(0, 21):\n        led.value = i / {{1}}     # 0.0 to 1.0\n        sleep(0.02)\n    for i in range(20, -1, -1):\n        led.{{2}} = i / 20\n        sleep(0.02)\n",
+    "blanks": [
+     {
+      "answer": "20"
+     },
+     {
+      "answer": "value"
+     }
+    ],
+    "outputs": [
+     18
+    ],
+    "checks": [
+     {
+      "type": "pwm",
+      "pin": 18,
+      "levels": 10,
+      "fade": true
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: PWMLED value from 0 to 1.",
+   "hints": {
+    "code:pwm": [
+     "The brightness doesn't change smoothly.",
+     "Divide i by 20 to get 0.0 to 1.0.",
+     "Look at the blanks again."
+    ],
+    "code:fade": [
+     "It must fade up and down.",
+     "Set led.value in both loops.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-levels",
+   "n": 14,
+   "board": "pi5",
+   "level": "Beginner 2",
+   "title": "Brightness levels",
+   "idea": "a list of values",
+   "intro": "Step the LED (18) through 3 brightness levels from a list.",
+   "goal": "Step the LED (18) through 3 brightness levels from a list.",
+   "xp": 100,
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Yellow LED",
+     "color": "yellow"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.18",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 18 to Yellow LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 18 and Yellow LED + (long leg).",
+       "Tap GPIO 18, then Yellow LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Yellow LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Yellow LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Yellow LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2"
+      ],
+      "goal": "Wire GND to Resistor 1 leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Resistor 1 leg 2.",
+       "Tap GND, then Resistor 1 leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Yellow LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 18 to Yellow LED + (long leg).",
+    "Wire Yellow LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GND to Resistor 1 leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import PWMLED\nfrom time import sleep\n\nled = PWMLED(18)\nlevels = [0.2, 0.5, {{1}}]   # last one is full brightness\n\nwhile True:\n    for level in {{2}}:\n        led.value = level\n        sleep(0.5)\n",
+    "blanks": [
+     {
+      "answer": "1",
+      "accept": [
+       "1",
+       "1.0"
+      ]
+     },
+     {
+      "answer": "levels"
+     }
+    ],
+    "outputs": [
+     18
+    ],
+    "checks": [
+     {
+      "type": "pwm",
+      "pin": 18,
+      "levels": 2
+     },
+     {
+      "type": "value",
+      "at": 1200,
+      "expect": {
+       "18": 1
+      }
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: a list of values.",
+   "hints": {
+    "code:pwm": [
+     "The levels don't change.",
+     "Loop over the list called levels.",
+     "Look at the blanks again."
+    ],
+    "code:case": [
+     "The last level should be full.",
+     "Full brightness is 1.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-rgb",
+   "n": 15,
+   "board": "pi5",
+   "level": "Beginner 3",
+   "title": "RGB colours",
+   "idea": "colours as (red, green, blue)",
+   "intro": "Show red, green, then blue on the RGB LED (17, 27, 22).",
+   "goal": "Show red, green, then blue on the RGB LED (17, 27, 22).",
+   "xp": 150,
+   "parts": [
+    {
+     "id": "rgb1",
+     "type": "rgbled",
+     "label": "RGB LED"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "rgb1.R"
+      ],
+      "goal": "Wire GPIO 17 to RGB LED R.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and RGB LED R.",
+       "Tap GPIO 17, then RGB LED R. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.27",
+       "rgb1.G"
+      ],
+      "goal": "Wire GPIO 27 to RGB LED G.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 27 and RGB LED G.",
+       "Tap GPIO 27, then RGB LED G. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.22",
+       "rgb1.B"
+      ],
+      "goal": "Wire GPIO 22 to RGB LED B.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 22 and RGB LED B.",
+       "Tap GPIO 22, then RGB LED B. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "rgb1.GND"
+      ],
+      "goal": "Wire GND to RGB LED GND (long leg).",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and RGB LED GND (long leg).",
+       "Tap GND, then RGB LED GND (long leg). Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the RGB LED.",
+    "Wire GPIO 17 to RGB LED R.",
+    "Wire GPIO 27 to RGB LED G.",
+    "Wire GPIO 22 to RGB LED B.",
+    "Wire GND to RGB LED GND (long leg).",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import RGBLED\nfrom time import sleep\n\nled = RGBLED(17, 27, {{1}})\n\nwhile True:\n    led.color = (1, 0, 0)   # red\n    sleep(1)\n    led.color = (0, 1, 0)   # green\n    sleep(1)\n    led.color = ({{2}}, {{3}}, 1)   # blue\n    sleep(1)\n",
+    "blanks": [
+     {
+      "answer": "22"
+     },
+     {
+      "answer": "0"
+     },
+     {
+      "answer": "0"
+     }
+    ],
+    "outputs": [
+     17,
+     22,
+     27
+    ],
+    "checks": [
+     {
+      "type": "rgb",
+      "pins": [
+       17,
+       27,
+       22
+      ],
+      "colors": 3
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: colours as (red, green, blue).",
+   "hints": {
+    "code:rgb": [
+     "You need 3 colours.",
+     "Blue is (0, 0, 1).",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-motion",
+   "n": 16,
+   "board": "pi5",
+   "level": "Beginner 3",
+   "title": "Motion light",
+   "idea": "a MotionSensor (PIR)",
+   "intro": "Light the LED (17) while the PIR (GPIO 4) sees motion.",
+   "goal": "Light the LED (17) while the PIR (GPIO 4) sees motion.",
+   "xp": 150,
+   "parts": [
+    {
+     "id": "pir1",
+     "type": "pir",
+     "label": "Motion sensor (PIR)"
+    },
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Red LED",
+     "color": "red"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.4",
+       "pir1.OUT"
+      ],
+      "goal": "Wire GPIO 4 to Motion sensor (PIR) OUT.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 4 and Motion sensor (PIR) OUT.",
+       "Tap GPIO 4, then Motion sensor (PIR) OUT. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.17",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 17 to Red LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and Red LED + (long leg).",
+       "Tap GPIO 17, then Red LED + (long leg). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Red LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined.",
+       "Connect Red LED − (short leg) and Resistor 1 leg 1.",
+       "Tap Red LED − (short leg), then Resistor 1 leg 1. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.5V",
+       "pir1.VCC"
+      ],
+      "goal": "Wire 5V to Motion sensor (PIR) VCC.",
+      "hint": [
+       "This part needs power.",
+       "Connect 5V and Motion sensor (PIR) VCC.",
+       "Tap 5V, then Motion sensor (PIR) VCC. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "pir1.GND",
+       "r1.2"
+      ],
+      "goal": "Wire Motion sensor (PIR) GND, Resistor 1 leg 2 to GND.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Motion sensor (PIR) GND and Resistor 1 leg 2.",
+       "Tap GND, then Motion sensor (PIR) GND; then tap GND again and Resistor 1 leg 2. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Motion sensor (PIR).",
+    "Place the Red LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 4 to Motion sensor (PIR) OUT.",
+    "Wire GPIO 17 to Red LED + (long leg).",
+    "Wire Red LED − (short leg) to Resistor 1 leg 1.",
+    "Wire 5V to Motion sensor (PIR) VCC.",
+    "Wire Motion sensor (PIR) GND, Resistor 1 leg 2 to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED, MotionSensor\nfrom signal import pause\n\nled = LED(17)\npir = {{1}}(4)\npir.when_motion = led.on\npir.when_no_motion = led.{{2}}\npause()\n",
+    "blanks": [
+     {
+      "answer": "MotionSensor"
+     },
+     {
+      "answer": "off"
+     }
+    ],
+    "outputs": [
+     17
+    ],
+    "checks": [
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "4": {
+         "kind": "high",
+         "act": [
+          [
+           200,
+           2000
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "17": 1
+      }
+     },
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "4": {
+         "kind": "high",
+         "act": [
+          [
+           200,
+           600
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "17": 0
+      }
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: a MotionSensor (PIR).",
+   "hints": {
+    "code:case": [
+     "The LED doesn't follow motion.",
+     "No motion → led.off.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-alarm",
+   "n": 17,
+   "board": "pi5",
+   "level": "Beginner 3",
+   "title": "Motion alarm",
+   "idea": "waiting for an event",
+   "intro": "Sound the buzzer (18) while the PIR (4) sees motion, using wait_for_motion.",
+   "goal": "Sound the buzzer (18) while the PIR (4) sees motion, using wait_for_motion.",
+   "xp": 150,
+   "parts": [
+    {
+     "id": "pir1",
+     "type": "pir",
+     "label": "Motion sensor (PIR)"
+    },
+    {
+     "id": "bz",
+     "type": "buzzer",
+     "label": "Buzzer"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.4",
+       "pir1.OUT"
+      ],
+      "goal": "Wire GPIO 4 to Motion sensor (PIR) OUT.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 4 and Motion sensor (PIR) OUT.",
+       "Tap GPIO 4, then Motion sensor (PIR) OUT. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.18",
+       "bz.+"
+      ],
+      "goal": "Wire GPIO 18 to Buzzer +.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 18 and Buzzer +.",
+       "Tap GPIO 18, then Buzzer +. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.5V",
+       "pir1.VCC"
+      ],
+      "goal": "Wire 5V to Motion sensor (PIR) VCC.",
+      "hint": [
+       "This part needs power.",
+       "Connect 5V and Motion sensor (PIR) VCC.",
+       "Tap 5V, then Motion sensor (PIR) VCC. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "pir1.GND",
+       "bz.-"
+      ],
+      "goal": "Wire Motion sensor (PIR) GND, Buzzer − to GND.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Motion sensor (PIR) GND and Buzzer −.",
+       "Tap GND, then Motion sensor (PIR) GND; then tap GND again and Buzzer −. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Motion sensor (PIR).",
+    "Place the Buzzer.",
+    "Wire GPIO 4 to Motion sensor (PIR) OUT.",
+    "Wire GPIO 18 to Buzzer +.",
+    "Wire 5V to Motion sensor (PIR) VCC.",
+    "Wire Motion sensor (PIR) GND, Buzzer − to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import Buzzer, MotionSensor\n\nbuzzer = Buzzer(18)\npir = MotionSensor(4)\n\nwhile True:\n    pir.{{1}}()          # wait until motion\n    buzzer.on()\n    pir.wait_for_no_motion()\n    buzzer.{{2}}()\n",
+    "blanks": [
+     {
+      "answer": "wait_for_motion"
+     },
+     {
+      "answer": "off"
+     }
+    ],
+    "outputs": [
+     18
+    ],
+    "checks": [
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "4": {
+         "kind": "high",
+         "act": [
+          [
+           500,
+           1500
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "18": 1
+      }
+     },
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "4": {
+         "kind": "high",
+         "act": [
+          [
+           500,
+           1500
+          ]
+         ]
+        }
+       }
+      },
+      "at": 2000,
+      "expect": {
+       "18": 0
+      }
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: waiting for an event.",
+   "hints": {
+    "code:case": [
+     "The alarm doesn't follow motion.",
+     "Wait for motion first, then switch off after.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-servo",
+   "n": 18,
+   "board": "pi5",
+   "level": "Beginner 3",
+   "title": "Move a servo",
+   "idea": "Servo min, mid, max",
+   "intro": "Move the servo (GPIO 17) to its min, middle and max.",
+   "goal": "Move the servo (GPIO 17) to its min, middle and max.",
+   "xp": 150,
+   "parts": [
+    {
+     "id": "sv",
+     "type": "servo",
+     "label": "Servo"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "sv.SIG"
+      ],
+      "goal": "Wire GPIO 17 to Servo signal (orange).",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 17 and Servo signal (orange).",
+       "Tap GPIO 17, then Servo signal (orange). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.5V",
+       "sv.V+"
+      ],
+      "goal": "Wire 5V to Servo V+ (red).",
+      "hint": [
+       "This part needs power.",
+       "Connect 5V and Servo V+ (red).",
+       "Tap 5V, then Servo V+ (red). Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "sv.GND"
+      ],
+      "goal": "Wire GND to Servo GND (brown).",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Servo GND (brown).",
+       "Tap GND, then Servo GND (brown). Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Servo.",
+    "Wire GPIO 17 to Servo signal (orange).",
+    "Wire 5V to Servo V+ (red).",
+    "Wire GND to Servo GND (brown).",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import Servo\nfrom time import sleep\n\nservo = Servo({{1}})\n\nwhile True:\n    servo.min()\n    sleep(1)\n    servo.{{2}}()    # the middle\n    sleep(1)\n    servo.max()\n    sleep(1)\n",
+    "blanks": [
+     {
+      "answer": "17"
+     },
+     {
+      "answer": "mid"
+     }
+    ],
+    "outputs": [
+     17
+    ],
+    "checks": [
+     {
+      "type": "servo",
+      "pin": 17,
+      "at": [
+       0,
+       0.5,
+       1
+      ]
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: Servo min, mid, max.",
+   "hints": {
+    "code:servo": [
+     "The servo misses a position.",
+     "servo.mid() is the middle.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-distance",
+   "n": 19,
+   "board": "pi5",
+   "level": "Beginner 3",
+   "title": "Measure distance",
+   "idea": "DistanceSensor gives metres",
+   "intro": "Print the distance (echo 24, trigger 23) in cm.",
+   "goal": "Print the distance (echo 24, trigger 23) in cm.",
+   "xp": 150,
+   "parts": [
+    {
+     "id": "son",
+     "type": "hcsr04",
+     "label": "Distance sensor"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.23",
+       "son.TRIG"
+      ],
+      "goal": "Wire GPIO 23 to Distance sensor TRIG.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 23 and Distance sensor TRIG.",
+       "Tap GPIO 23, then Distance sensor TRIG. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.24",
+       "son.ECHO"
+      ],
+      "goal": "Wire GPIO 24 to Distance sensor ECHO.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 24 and Distance sensor ECHO.",
+       "Tap GPIO 24, then Distance sensor ECHO. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.5V",
+       "son.VCC"
+      ],
+      "goal": "Wire 5V to Distance sensor VCC.",
+      "hint": [
+       "This part needs power.",
+       "Connect 5V and Distance sensor VCC.",
+       "Tap 5V, then Distance sensor VCC. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "son.GND"
+      ],
+      "goal": "Wire GND to Distance sensor GND.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Distance sensor GND.",
+       "Tap GND, then Distance sensor GND. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Distance sensor.",
+    "Wire GPIO 23 to Distance sensor TRIG.",
+    "Wire GPIO 24 to Distance sensor ECHO.",
+    "Wire 5V to Distance sensor VCC.",
+    "Wire GND to Distance sensor GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import DistanceSensor\nfrom time import sleep\n\nsensor = DistanceSensor(24, 23)   # echo, trigger\n\nwhile True:\n    cm = sensor.distance * {{1}}    # metres to cm\n    print(round(cm), \"cm\")\n    sleep({{2}})\n",
+    "blanks": [
+     {
+      "answer": "100"
+     },
+     {
+      "answer": "0.5"
+     }
+    ],
+    "outputs": [
+     23
+    ],
+    "checks": [
+     {
+      "type": "serial",
+      "re": "(^|\\D)42 cm"
+     }
+    ],
+    "scn": {
+     "distance": 42
+    }
+   },
+   "codeGoal": "Fill in the blanks: DistanceSensor gives metres.",
+   "hints": {
+    "code:serial": [
+     "The distance is wrong.",
+     "1 metre = 100 cm.",
+     "Look at the blanks again."
+    ]
+   }
+  },
+  {
+   "id": "pi-sos",
+   "n": 20,
+   "board": "pi5",
+   "level": "Beginner 3",
+   "title": "SOS signal",
+   "idea": "def your own function",
+   "intro": "Beep SOS on the buzzer (18): 3 short, 3 long, 3 short.",
+   "goal": "Beep SOS on the buzzer (18): 3 short, 3 long, 3 short.",
+   "xp": 150,
+   "parts": [
+    {
+     "id": "bz",
+     "type": "buzzer",
+     "label": "Buzzer"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.18",
+       "bz.+"
+      ],
+      "goal": "Wire GPIO 18 to Buzzer +.",
+      "hint": [
+       "The board talks to the part through a GPIO pin.",
+       "Connect GPIO 18 and Buzzer +.",
+       "Tap GPIO 18, then Buzzer +. Each tap pair makes one wire."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "bz.-"
+      ],
+      "goal": "Wire GND to Buzzer −.",
+      "hint": [
+       "Current has to get back to the board through GND.",
+       "Connect GND and Buzzer −.",
+       "Tap GND, then Buzzer −. Each tap pair makes one wire."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Buzzer.",
+    "Wire GPIO 18 to Buzzer +.",
+    "Wire GND to Buzzer −.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import Buzzer\nfrom time import sleep\n\nbuzzer = Buzzer(18)\n\ndef beep(seconds):\n    buzzer.on()\n    sleep(seconds)\n    buzzer.off()\n    sleep(0.2)\n\nwhile True:\n    for i in range(3):\n        beep({{1}})    # short: 0.2\n    for i in range(3):\n        beep({{2}})    # long: 0.6\n    for i in range(3):\n        beep(0.2)\n    sleep(1.5)\n",
+    "blanks": [
+     {
+      "answer": "0.2"
+     },
+     {
+      "answer": "0.6"
+     }
+    ],
+    "outputs": [
+     18
+    ],
+    "checks": [
+     {
+      "type": "pulses",
+      "pin": 18,
+      "pattern": "sos"
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks: def your own function.",
+   "hints": {
+    "code:sos": [
+     "Long must be much longer than short.",
+     "Short 0.2, long 0.6.",
+     "Look at the blanks again."
+    ],
+    "code:pulses": [
+     "Not enough beeps.",
+     "Three beeps in each group.",
+     "Look at the blanks again."
+    ]
+   }
+  }
+ ],
+ "finalTest": [
+  {
+   "id": "pt-blink",
+   "n": 1,
+   "board": "pi5",
+   "level": "Final test",
+   "title": "Project 1: Slow blink",
+   "intro": "Blink the LED on GPIO 27: 1 s on, 1 s off.",
+   "goal": "Blink the LED on GPIO 27: 1 s on, 1 s off.",
+   "xp": 0,
+   "lessons": [
+    "pi-blink",
+    "pi-blink-fast"
+   ],
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Red LED",
+     "color": "red"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.27",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 27 to Red LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Red LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2"
+      ],
+      "goal": "Wire GND to Resistor 1 leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Red LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 27 to Red LED + (long leg).",
+    "Wire Red LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GND to Resistor 1 leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED\nfrom time import sleep\n\nled = LED({{1}})\n\nwhile True:\n    led.on()\n    sleep({{2}})\n    led.{{3}}()\n    sleep(1)\n",
+    "blanks": [
+     {
+      "answer": "27"
+     },
+     {
+      "answer": "1"
+     },
+     {
+      "answer": "off"
+     }
+    ],
+    "outputs": [
+     27
+    ],
+    "checks": [
+     {
+      "type": "blink",
+      "pin": 27,
+      "minMs": 800,
+      "maxMs": 1200
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks.",
+   "hints": {}
+  },
+  {
+   "id": "pt-button",
+   "n": 2,
+   "board": "pi5",
+   "level": "Final test",
+   "title": "Project 2: Button light",
+   "intro": "The LED (17) follows the button (27) using events.",
+   "goal": "The LED (17) follows the button (27) using events.",
+   "xp": 0,
+   "lessons": [
+    "pi-button",
+    "pi-events"
+   ],
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Green LED",
+     "color": "green"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    },
+    {
+     "id": "btn",
+     "type": "button",
+     "label": "Push button"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.17",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 17 to Green LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Green LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.27",
+       "btn.1"
+      ],
+      "goal": "Wire GPIO 27 to Push button leg 1.",
+      "hint": [
+       "The board talks to the part through a GPIO pin."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2",
+       "btn.2"
+      ],
+      "goal": "Wire Resistor 1 leg 2, Push button leg 2 to GND.",
+      "hint": [
+       "Current has to get back to the board through GND."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Green LED.",
+    "Place the Resistor 1.",
+    "Place the Push button.",
+    "Wire GPIO 17 to Green LED + (long leg).",
+    "Wire Green LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GPIO 27 to Push button leg 1.",
+    "Wire Resistor 1 leg 2, Push button leg 2 to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import LED, Button\nfrom signal import pause\n\nled = LED(17)\nbutton = {{1}}(27)\nbutton.when_pressed = led.{{2}}\nbutton.when_released = led.{{3}}\npause()\n",
+    "blanks": [
+     {
+      "answer": "Button"
+     },
+     {
+      "answer": "on"
+     },
+     {
+      "answer": "off"
+     }
+    ],
+    "outputs": [
+     17
+    ],
+    "checks": [
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": [
+          [
+           200,
+           2000
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "17": 1
+      }
+     },
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "27": {
+         "act": [
+          [
+           200,
+           600
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "17": 0
+      }
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks.",
+   "hints": {}
+  },
+  {
+   "id": "pt-fade",
+   "n": 3,
+   "board": "pi5",
+   "level": "Final test",
+   "title": "Project 3: Breathing light",
+   "intro": "Fade the LED on GPIO 18 up and down.",
+   "goal": "Fade the LED on GPIO 18 up and down.",
+   "xp": 0,
+   "lessons": [
+    "pi-fade",
+    "pi-for-loop"
+   ],
+   "parts": [
+    {
+     "id": "led1",
+     "type": "led",
+     "label": "Blue LED",
+     "color": "blue"
+    },
+    {
+     "id": "r1",
+     "type": "resistor",
+     "label": "Resistor 1"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.18",
+       "led1.A"
+      ],
+      "goal": "Wire GPIO 18 to Blue LED + (long leg).",
+      "hint": [
+       "The board talks to the part through a GPIO pin."
+      ]
+     },
+     {
+      "terminals": [
+       "led1.K",
+       "r1.1"
+      ],
+      "goal": "Wire Blue LED − (short leg) to Resistor 1 leg 1.",
+      "hint": [
+       "These two legs must be joined."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "r1.2"
+      ],
+      "goal": "Wire GND to Resistor 1 leg 2.",
+      "hint": [
+       "Current has to get back to the board through GND."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Blue LED.",
+    "Place the Resistor 1.",
+    "Wire GPIO 18 to Blue LED + (long leg).",
+    "Wire Blue LED − (short leg) to Resistor 1 leg 1.",
+    "Wire GND to Resistor 1 leg 2.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import PWMLED\nfrom time import sleep\n\nled = {{1}}(18)\n\nwhile True:\n    for i in range(0, 11):\n        led.value = i / 10\n        sleep(0.05)\n    for i in range(10, -1, -1):\n        led.value = i / {{2}}\n        sleep(0.05)\n",
+    "blanks": [
+     {
+      "answer": "PWMLED"
+     },
+     {
+      "answer": "10"
+     }
+    ],
+    "outputs": [
+     18
+    ],
+    "checks": [
+     {
+      "type": "pwm",
+      "pin": 18,
+      "levels": 5,
+      "fade": true
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks.",
+   "hints": {}
+  },
+  {
+   "id": "pt-alarm",
+   "n": 4,
+   "board": "pi5",
+   "level": "Final test",
+   "title": "Project 4: Motion buzzer",
+   "intro": "The buzzer (18) sounds while the PIR (4) sees motion.",
+   "goal": "The buzzer (18) sounds while the PIR (4) sees motion.",
+   "xp": 0,
+   "lessons": [
+    "pi-motion",
+    "pi-buzzer"
+   ],
+   "parts": [
+    {
+     "id": "pir1",
+     "type": "pir",
+     "label": "Motion sensor (PIR)"
+    },
+    {
+     "id": "bz",
+     "type": "buzzer",
+     "label": "Buzzer"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.4",
+       "pir1.OUT"
+      ],
+      "goal": "Wire GPIO 4 to Motion sensor (PIR) OUT.",
+      "hint": [
+       "The board talks to the part through a GPIO pin."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.18",
+       "bz.+"
+      ],
+      "goal": "Wire GPIO 18 to Buzzer +.",
+      "hint": [
+       "The board talks to the part through a GPIO pin."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.5V",
+       "pir1.VCC"
+      ],
+      "goal": "Wire 5V to Motion sensor (PIR) VCC.",
+      "hint": [
+       "This part needs power."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "pir1.GND",
+       "bz.-"
+      ],
+      "goal": "Wire Motion sensor (PIR) GND, Buzzer − to GND.",
+      "hint": [
+       "Current has to get back to the board through GND."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Motion sensor (PIR).",
+    "Place the Buzzer.",
+    "Wire GPIO 4 to Motion sensor (PIR) OUT.",
+    "Wire GPIO 18 to Buzzer +.",
+    "Wire 5V to Motion sensor (PIR) VCC.",
+    "Wire Motion sensor (PIR) GND, Buzzer − to GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import Buzzer, MotionSensor\nfrom signal import pause\n\nbuzzer = Buzzer({{1}})\npir = MotionSensor(4)\npir.when_motion = buzzer.{{2}}\npir.when_no_motion = buzzer.off\npause()\n",
+    "blanks": [
+     {
+      "answer": "18"
+     },
+     {
+      "answer": "on"
+     }
+    ],
+    "outputs": [
+     18
+    ],
+    "checks": [
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "4": {
+         "kind": "high",
+         "act": [
+          [
+           200,
+           2000
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "18": 1
+      }
+     },
+     {
+      "type": "value",
+      "scn": {
+       "digital": {
+        "4": {
+         "kind": "high",
+         "act": [
+          [
+           200,
+           600
+          ]
+         ]
+        }
+       }
+      },
+      "at": 1000,
+      "expect": {
+       "18": 0
+      }
+     }
+    ]
+   },
+   "codeGoal": "Fill in the blanks.",
+   "hints": {}
+  },
+  {
+   "id": "pt-distance",
+   "n": 5,
+   "board": "pi5",
+   "level": "Final test",
+   "title": "Project 5: Distance readout",
+   "intro": "Print the distance (echo 24, trigger 23) in cm.",
+   "goal": "Print the distance (echo 24, trigger 23) in cm.",
+   "xp": 0,
+   "lessons": [
+    "pi-distance",
+    "pi-hello"
+   ],
+   "parts": [
+    {
+     "id": "son",
+     "type": "hcsr04",
+     "label": "Distance sensor"
+    }
+   ],
+   "wiring": {
+    "groups": [
+     {
+      "terminals": [
+       "pi.23",
+       "son.TRIG"
+      ],
+      "goal": "Wire GPIO 23 to Distance sensor TRIG.",
+      "hint": [
+       "The board talks to the part through a GPIO pin."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.24",
+       "son.ECHO"
+      ],
+      "goal": "Wire GPIO 24 to Distance sensor ECHO.",
+      "hint": [
+       "The board talks to the part through a GPIO pin."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.5V",
+       "son.VCC"
+      ],
+      "goal": "Wire 5V to Distance sensor VCC.",
+      "hint": [
+       "This part needs power."
+      ]
+     },
+     {
+      "terminals": [
+       "pi.GND",
+       "son.GND"
+      ],
+      "goal": "Wire GND to Distance sensor GND.",
+      "hint": [
+       "Current has to get back to the board through GND."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    "Place the Distance sensor.",
+    "Wire GPIO 23 to Distance sensor TRIG.",
+    "Wire GPIO 24 to Distance sensor ECHO.",
+    "Wire 5V to Distance sensor VCC.",
+    "Wire GND to Distance sensor GND.",
+    "Fill in the blanks in the code.",
+    "Press Check."
+   ],
+   "code": {
+    "lang": "py",
+    "template": "from gpiozero import DistanceSensor\nfrom time import sleep\n\nsensor = {{1}}(24, 23)\n\nwhile True:\n    print(round(sensor.distance * {{2}}), \"cm\")\n    sleep(0.5)\n",
+    "blanks": [
+     {
+      "answer": "DistanceSensor"
+     },
+     {
+      "answer": "100"
+     }
+    ],
+    "outputs": [
+     23
+    ],
+    "checks": [
+     {
+      "type": "serial",
+      "re": "(^|\\D)42 cm"
+     }
+    ],
+    "scn": {
+     "distance": 42
+    }
+   },
+   "codeGoal": "Fill in the blanks.",
+   "hints": {}
+  }
+ ]
+}

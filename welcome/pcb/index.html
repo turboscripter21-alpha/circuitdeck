@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en" data-theme="black">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>try{var t=localStorage.getItem('cs-pcb-theme');if(t==='green'||t==='black')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <title>Circuit Sim: a 3D electronics bench for ESP32 and Raspberry Pi 5</title>
+  <meta name="description" content="Wire an ESP32, an ESP32-S3 or a Raspberry Pi 5 in 3D, run the code and watch it work. Free, in your browser, nothing to install." />
+  <meta name="theme-color" content="#0a0d0c" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Circuit Sim" />
+  <meta property="og:title" content="Circuit Sim: a 3D electronics bench for ESP32 and Raspberry Pi 5" />
+  <meta property="og:description" content="ESP32, ESP32-S3, Raspberry Pi 5, TinyML, a sandbox and a free canvas, all in the browser." />
+  <meta property="og:image" content="https://circuitsim-app.vercel.app/og-image.png" />
+  <link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/barlow-latin-400-normal-qiz4-Cze.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="../boards/pi5-720.webp" imagesrcset="../boards/pi5-720.webp 720w, ../boards/pi5.webp 1200w" imagesizes="(max-width: 900px) 92vw, 52vw" fetchpriority="high" />
+  <link rel="stylesheet" href="../lib/fonts.css" />
+  <link rel="stylesheet" href="pcb.css" />
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="mark" href="/welcome/pcb/" aria-label="Circuit Sim, home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M25 17h14a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7V24a7 7 0 0 1 7-7zM7 26h5M7 38h5M52 26h5M52 38h5"/></g><circle cx="32" cy="32" r="4.6" fill="currentColor"/></svg>
+      <span>Circuit <b>Sim</b></span>
+    </a>
+    <nav class="top__nav" aria-label="Page">
+      <a href="#tracks">Tracks</a><a href="#features">Features</a><a href="#how">How it works</a>
+    </nav>
+    <div class="theme" role="group" aria-label="Board colour">
+      <button type="button" data-set-theme="black" aria-pressed="true"><span class="sw sw--black" aria-hidden="true"></span><span class="theme__t">Matte black</span></button>
+      <button type="button" data-set-theme="green" aria-pressed="false"><span class="sw sw--green" aria-hidden="true"></span><span class="theme__t">PCB green</span></button>
+    </div>
+    <a class="btn btn--go top__cta" href="/">Launch</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 1 · Split hero: copy left, the live Pi 5 on a test bench right -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="silk">REV 2 &middot; ESP32 &middot; ESP32-S3 &middot; PI 5</p>
+        <h1 id="hero-h">Build real electronics <span class="cu">in your browser.</span></h1>
+        <p class="lede">Wire a Raspberry Pi 5 or an ESP32 in 3D, write the code, and watch the circuit run. Nothing to buy, nothing to install.</p>
+        <div class="actions">
+          <a class="btn btn--go" href="/">Launch Circuit Sim</a>
+          <a class="btn btn--line" href="#tracks">Explore tracks</a>
+        </div>
+        <dl class="specs">
+          <div><dt>ESP32 lessons</dt><dd>20</dd></div>
+          <div><dt>Pi 5 projects</dt><dd>29</dd></div>
+          <div><dt>TinyML builds</dt><dd>6</dd></div>
+          <div><dt>Price</dt><dd>Free</dd></div>
+        </dl>
+      </div>
+
+      <figure class="bench" data-board="pi5">
+        <span class="pad pad--tl" aria-hidden="true"></span><span class="pad pad--tr" aria-hidden="true"></span>
+        <span class="pad pad--bl" aria-hidden="true"></span><span class="pad pad--br" aria-hidden="true"></span>
+        <div class="bench__head">
+          <span class="silk">U1 &middot; RASPBERRY PI 5</span>
+          <span class="led" aria-hidden="true"></span><span class="bench__state" data-state-label>Live 3D</span>
+        </div>
+        <div class="bench__stage" data-stage tabindex="0" role="group" aria-roledescription="3D viewer" aria-label="Raspberry Pi 5 in 3D. Drag sideways, or use the left and right arrow keys, to turn it." aria-describedby="drag-hint">
+          <img class="bench__poster" src="../boards/pi5-720.webp" srcset="../boards/pi5-720.webp 720w, ../boards/pi5.webp 1200w" sizes="(max-width: 900px) 92vw, 52vw" width="1200" height="900" alt="The detailed Raspberry Pi 5 board in 3D, as it appears in Circuit Sim" fetchpriority="high" />
+        </div>
+        <div class="bench__foot">
+          <p class="hint" id="drag-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 4 12l4 5M16 7l4 5-4 5M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Drag to turn<span class="hint__x"> the board</span></span></p>
+          <ul class="pinout" aria-label="Raspberry Pi 5 at a glance">
+            <li><b>40</b> GPIO pins</li><li><b>3.3 V</b> logic</li><li><b>2.4 GHz</b> quad core</li>
+          </ul>
+          <div class="turn">
+            <button type="button" class="turn__b" data-turn="-1" aria-label="Turn the board left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <output class="turn__deg" data-deg aria-live="off">0&deg;</output>
+            <button type="button" class="turn__b" data-turn="1" aria-label="Turn the board right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 · Tracks on a copper bus -->
+  <section id="tracks" class="sec tracks" aria-labelledby="tracks-h">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="silk">J1 &middot; TRACKS</p>
+        <h2 id="tracks-h">Six ways onto the bench</h2>
+        <p class="sub">Two full courses, a machine learning lab, and three open workspaces. Pick one and start in this tab.</p>
+      </div>
+      <div class="bus">
+        <ul class="bus__list">
+        <li class="chip-mod">
+          <a class="chip" href="/">
+            <span class="chip__legs" aria-hidden="true"></span>
+            <span class="chip__body">
+              <span class="chip__ref">U2<i>DEVKIT V1</i></span>
+              <b class="chip__name">ESP32</b>
+              <span class="chip__fact">20 lessons in Arduino C++</span>
+              <span class="chip__go">Open <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </a>
+        </li>
+        <li class="chip-mod">
+          <a class="chip" href="/pi5/">
+            <span class="chip__legs" aria-hidden="true"></span>
+            <span class="chip__body">
+              <span class="chip__ref">U3<i>BCM2712</i></span>
+              <b class="chip__name">Raspberry Pi 5</b>
+              <span class="chip__fact">29 Python projects</span>
+              <span class="chip__go">Open <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </a>
+        </li>
+        <li class="chip-mod">
+          <a class="chip" href="/tinyml/">
+            <span class="chip__legs" aria-hidden="true"></span>
+            <span class="chip__body">
+              <span class="chip__ref">U4<i>S3-CAM</i></span>
+              <b class="chip__name">TinyML</b>
+              <span class="chip__fact">6 builds on the ESP32-S3</span>
+              <span class="chip__go">Open <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </a>
+        </li>
+        <li class="chip-mod">
+          <a class="chip" href="/sandbox/">
+            <span class="chip__legs" aria-hidden="true"></span>
+            <span class="chip__body">
+              <span class="chip__ref">U5<i>PARTS</i></span>
+              <b class="chip__name">Sandbox</b>
+              <span class="chip__fact">33 parts, 12 starter circuits</span>
+              <span class="chip__go">Open <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </a>
+        </li>
+        <li class="chip-mod">
+          <a class="chip" href="/canvas/">
+            <span class="chip__legs" aria-hidden="true"></span>
+            <span class="chip__body">
+              <span class="chip__ref">U6<i>OPEN</i></span>
+              <b class="chip__name">Canvas</b>
+              <span class="chip__fact">Free bench, wire pin to pin</span>
+              <span class="chip__go">Open <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </a>
+        </li>
+        <li class="chip-mod">
+          <a class="chip" href="/gallery/">
+            <span class="chip__legs" aria-hidden="true"></span>
+            <span class="chip__body">
+              <span class="chip__ref">U7<i>INDEX</i></span>
+              <b class="chip__name">Gallery</b>
+              <span class="chip__fact">67 lessons and starters</span>
+              <span class="chip__go">Open <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </a>
+        </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Bento: two native interactive cards (pinout explorer, code and LED bench) and two small ones -->
+  <section id="features" class="sec feats" aria-labelledby="feats-h">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="silk">J2 &middot; WHAT YOU GET</p>
+        <h2 id="feats-h">The whole lab in one tab</h2>
+      </div>
+      <div class="bento">
+        <article class="tile tile--a" aria-labelledby="exp-h">
+          <div class="tile__txt"><span class="silk">SPECS &middot; PINOUT</span><h3 id="exp-h">Know every pin before you wire it</h3><p>Pick a board, then touch a pin to see its rail and what it does.</p></div>
+          <div class="explorer" data-explorer>
+            <div class="tabs" role="tablist" aria-label="Board">
+              <button type="button" role="tab" id="bt-esp32" data-board-tab="esp32" aria-selected="true" aria-controls="bpanel">ESP32</button>
+              <button type="button" role="tab" id="bt-s3" data-board-tab="s3" aria-selected="false" aria-controls="bpanel" tabindex="-1">ESP32-S3</button>
+              <button type="button" role="tab" id="bt-pi5" data-board-tab="pi5" aria-selected="false" aria-controls="bpanel" tabindex="-1">Pi 5</button>
+            </div>
+            <div id="bpanel" role="tabpanel" aria-labelledby="bt-esp32" class="explorer__panel">
+              <dl class="spec" data-spec></dl>
+              <div class="strip">
+                <span class="silk strip__hd" data-strip-hd>J1 &middot; HEADER</span>
+                <div class="pins" data-pins role="group" aria-label="Pins"></div>
+              </div>
+              <p class="readout" data-readout aria-live="polite"></p>
+            </div>
+          </div>
+        </article>
+        <article class="tile tile--b" aria-labelledby="run-h">
+          <div class="tile__txt"><span class="silk">CODE &middot; RUN</span><h3 id="run-h">Write it, press Run, watch the LEDs</h3><p>The same blink sketch in Arduino C++ and MicroPython.</p></div>
+          <div class="codebench" data-codebench>
+            <div class="codebench__bar">
+              <div class="tabs" role="tablist" aria-label="Language">
+                <button type="button" role="tab" id="ct-cpp" data-code-tab="cpp" aria-selected="true" aria-controls="cpanel">Arduino C++</button>
+                <button type="button" role="tab" id="ct-py" data-code-tab="py" aria-selected="false" aria-controls="cpanel" tabindex="-1">MicroPython</button>
+              </div>
+              <span class="silk" data-filename>blink.ino</span>
+            </div>
+            <div id="cpanel" role="tabpanel" aria-labelledby="ct-cpp">
+              <pre class="code" tabindex="0" aria-label="Example code"><code data-code></code></pre>
+            </div>
+            <div class="leds">
+              <ul class="leds__list" aria-label="LED states">
+                <li class="ledx" data-led="a"><span class="ledx__dot" aria-hidden="true"></span><span class="ledx__pin">GPIO 2</span><b class="ledx__st">LOW</b></li>
+                <li class="ledx" data-led="b"><span class="ledx__dot" aria-hidden="true"></span><span class="ledx__pin">GPIO 4</span><b class="ledx__st">LOW</b></li>
+              </ul>
+              <button type="button" class="btn btn--go run" data-run aria-label="Run the sketch"><svg viewBox="0 0 16 16" aria-hidden="true" data-ico><path d="M4.5 3v10l8-5z" fill="currentColor"/></svg><span data-run-t>Run</span></button>
+            </div>
+            <p class="status" data-status aria-live="off">serial&gt; ready. Press Run.</p>
+          </div>
+        </article>
+        <a class="tile tile--c" href="/sandbox/">
+          <div class="tile__txt"><span class="silk">0 PARTS</span><h3>No hardware to buy</h3><p>33 simulated parts. Each project lists what to buy when you want the real thing.</p></div>
+          <ul class="tray" aria-hidden="true">
+            <li><svg viewBox="0 0 40 40"><path d="M2 20h12M26 20h12M14 11v18l12-9zM26 11v18M19 7l5-4M24 10l5-4"/></svg><span>LED</span></li>
+            <li><svg viewBox="0 0 40 40"><path d="M2 20h6l3-7 5 14 5-14 5 14 3-7h9"/></svg><span>RESISTOR</span></li>
+            <li><svg viewBox="0 0 40 40"><path d="M2 26h9M29 26h9M12 26l15-11"/><circle cx="11" cy="26" r="2"/><circle cx="29" cy="26" r="2"/></svg><span>BUTTON</span></li>
+            <li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9"/><path d="M20 15v10M15 20h10M20 2v9M20 29v9"/></svg><span>BUZZER</span></li>
+            <li><svg viewBox="0 0 40 40"><rect x="4" y="12" width="22" height="18" rx="2"/><circle cx="30" cy="21" r="3"/><path d="M30 21l5-10"/></svg><span>SERVO</span></li>
+            <li><svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="2"/><rect x="8" y="12" width="24" height="16" rx="1"/><path d="M12 19h10M12 23h6"/></svg><span>OLED</span></li>
+          </ul>
+        </a>
+        <a class="tile tile--d" href="/gallery/">
+          <div class="tile__txt"><span class="silk">SYNC</span><h3>Progress that follows you</h3><p>Sign in with Google and your lessons and circuits wait on every device.</p></div>
+          <svg class="sync" viewBox="0 0 240 96" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="26" width="60" height="38" rx="3"/><path d="M2 72h72"/>
+              <rect x="100" y="28" width="40" height="36" rx="4"/><path d="M110 22v6M120 22v6M130 22v6M110 64v6M120 64v6M130 64v6"/>
+              <rect x="176" y="18" width="30" height="58" rx="6"/><path d="M186 69h10"/>
+              <path class="sync__t" d="M68 45h32M140 45h36"/>
+            </g>
+            <circle class="sync__led" cx="120" cy="46" r="4" fill="currentColor"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · How it works: three test points on one trace -->
+  <section id="how" class="sec how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="silk">J3 &middot; FLOW</p>
+        <h2 id="how-h">From empty bench to running circuit</h2>
+      </div>
+      <ol class="flow">
+        <li class="step"><span class="tp" aria-hidden="true">TP1</span><h3>Pick a board</h3><p>ESP32, ESP32-S3 or Raspberry Pi 5. Each opens with its first lesson ready.</p></li>
+        <li class="step"><span class="tp" aria-hidden="true">TP2</span><h3>Wire and code</h3><p>Drop parts on the breadboard, connect pin to pin, and write the sketch beside it.</p></li>
+        <li class="step"><span class="tp" aria-hidden="true">TP3</span><h3>Run in 3D</h3><p>Press run. The LED blinks, the servo turns, and pin checks tell you what is wrong.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5 · Close + footer -->
+  <section class="close" aria-labelledby="close-h">
+    <div class="wrap">
+      <div class="close__card">
+        <span class="pad pad--tl" aria-hidden="true"></span><span class="pad pad--tr" aria-hidden="true"></span>
+        <span class="pad pad--bl" aria-hidden="true"></span><span class="pad pad--br" aria-hidden="true"></span>
+        <div>
+          <h2 id="close-h">Your bench is ready</h2>
+          <p class="sub">Free. Sign in with Google to save your progress.</p>
+        </div>
+        <a class="btn btn--go" href="/">Launch Circuit Sim</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p class="foot__credit">Circuit Sim is based on <a href="https://x.com/DilumSanjaya" rel="noopener">Learn ESP32 by Dilum Sanjaya</a> and is republished with permission. The ESP32 track and the 3D style are his work.</p>
+    <nav aria-label="Tracks" class="foot__nav">
+      <a href="/">ESP32</a><a href="/pi5/">Pi 5</a><a href="/tinyml/">TinyML</a><a href="/sandbox/">Sandbox</a><a href="/canvas/">Canvas</a><a href="/gallery/">Gallery</a>
+    </nav>
+  </div>
+</footer>
+
+<script type="module" src="pcb.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+(function(){var T={main:1,green:1,black:1},k='cs-landing-theme',t=null;try{t=new URLSearchParams(location.search).get('theme');if(t==='cream')t='main';if(T[t])localStorage.setItem(k,t);else{t=localStorage.getItem(k);if(t==='cream')t='main';}}catch(e){}document.documentElement.dataset.theme=T[t]?t:'main';})();

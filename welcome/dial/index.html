@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script src="/welcome/_trio/boot.js"></script>
+  <title>Circuit Sim: learn ESP32 and Raspberry Pi 5 in your browser</title>
+  <meta name="description" content="Turn the dial: a live 3D ESP32 and Raspberry Pi 5, 20 Arduino lessons and 29 Python projects, a sandbox, TinyML and a free canvas. Free, in your browser." />
+  <meta name="theme-color" content="#f8f1e6" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="canonical" href="https://circuitsim-app.vercel.app/welcome/dial/" />
+  <meta property="og:title" content="Circuit Sim: learn ESP32 and Raspberry Pi 5 in your browser" />
+  <meta property="og:image" content="https://circuitsim-app.vercel.app/og-image.png" />
+  <link rel="preload" href="/welcome/_trio/fonts/archivo-expanded-800-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/barlow-latin-400-normal-qiz4-Cze.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/welcome/_trio/img/esp32-560.webp" imagesrcset="/welcome/_trio/img/esp32-560.webp 560w, /welcome/_trio/img/esp32-960.webp 960w" imagesizes="(max-width: 860px) 88vw, 50vw" fetchpriority="high" />
+  <link rel="stylesheet" href="/welcome/_trio/themes.css" />
+  <link rel="stylesheet" href="dial.css" />
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="trio-dock" aria-label="Compare layouts and themes">
+  <span class="trio-dock__k">Layout</span>
+  <div class="trio-dock__g">
+    <a data-layout-link href="/welcome/dial/" aria-current="page">A<span class="tn">&nbsp;Dial</span></a>
+    <a data-layout-link href="/welcome/inside/">B<span class="tn">&nbsp;Inside</span></a>
+    <a data-layout-link href="/welcome/plug/">C<span class="tn">&nbsp;Plug</span></a>
+  </div>
+  <span class="trio-dock__sep" aria-hidden="true"></span>
+  <div class="trio-dock__g" role="group" aria-label="Theme">
+    <button type="button" data-set-theme="cream" aria-pressed="true"><span class="sw sw--cream" aria-hidden="true"></span><span class="tn">Cream</span><span class="vh"> theme, orange cream</span></button>
+    <button type="button" data-set-theme="green" aria-pressed="false"><span class="sw sw--green" aria-hidden="true"></span><span class="tn">Green</span><span class="vh"> theme, PCB green</span></button>
+    <button type="button" data-set-theme="black" aria-pressed="false"><span class="sw sw--black" aria-hidden="true"></span><span class="tn">Black</span><span class="vh"> theme, matte black</span></button>
+  </div>
+</nav>
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="mark" href="/welcome/dial/" aria-label="Circuit Sim home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="7" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 3v4M16 3v4M20 3v4M12 25v4M16 25v4M20 25v4M3 12h4M3 16h4M3 20h4M25 12h4M25 16h4M25 20h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg>
+      <span>Circuit Sim</span>
+    </a>
+    <nav class="top__nav" aria-label="Sections"><a href="#spec">Boards</a><a href="#parts">Parts</a><a href="#lessons">Lessons</a><a href="#tools">Tools</a></nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============================== HERO: the instrument ============================== -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__in">
+      <div class="hero__copy">
+        <p class="tag"><span class="tag__dot" aria-hidden="true"></span>Free <i aria-hidden="true">/</i> no install <i aria-hidden="true">/</i> real 3D boards</p>
+        <h1 id="hero-h" class="mega">Learn ESP32 and Raspberry Pi&nbsp;5 in your browser.</h1>
+        <p class="lede">Turn the dial. Every board you see is the live 3D model from the app, wired up in the lessons you will run.</p>
+        <div class="cta cta--hero">
+          <a class="btn btn--go" href="/" data-signin><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.5h3.24c1.9-1.75 2.98-4.33 2.98-7.33Z"/><path fill="currentColor" d="M12 22c2.7 0 4.98-.9 6.63-2.43l-3.24-2.5c-.9.6-2.05.95-3.39.95-2.6 0-4.81-1.76-5.6-4.12H3.06v2.58A10 10 0 0 0 12 22Z" opacity=".8"/><path fill="currentColor" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.52H3.06a10 10 0 0 0 0 8.96L6.4 13.9Z" opacity=".6"/><path fill="currentColor" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.94 5.52L6.4 10.1C7.19 7.74 9.4 5.98 12 5.98Z" opacity=".9"/></svg>Continue with Google</a>
+          <a class="btn btn--line" href="/sandbox/">Try the Sandbox</a>
+        </div>
+      </div>
+
+      <div class="dev" data-dev>
+        <span class="screw screw--tl" aria-hidden="true"></span><span class="screw screw--tr" aria-hidden="true"></span><span class="screw screw--bl" aria-hidden="true"></span><span class="screw screw--br" aria-hidden="true"></span>
+        <div class="dev__strip">
+          <span class="dev__led" data-led aria-hidden="true"></span>
+          <span class="dev__lab">CH <b data-ch>ESP32</b></span>
+          <span class="dev__lab dev__lab--r"><span data-mode>STILL</span> <i aria-hidden="true">/</i> YAW <b data-yaw>+00</b>&deg;</span>
+        </div>
+        <figure class="screen" data-screen>
+          <div class="screen__stage" data-stage></div>
+          <img class="screen__img is-on" data-poster src="/welcome/_trio/img/esp32-560.webp" srcset="/welcome/_trio/img/esp32-560.webp 560w, /welcome/_trio/img/esp32-960.webp 960w" sizes="(max-width: 860px) 88vw, 50vw" width="960" height="700" alt="ESP32 DevKit V1 in 3D" fetchpriority="high" />
+          <img class="screen__img" data-poster-b alt="" width="960" height="700" aria-hidden="true" />
+          <figcaption class="screen__cap"><span data-cap>ESP32 DevKit V1</span><span class="screen__hint" data-hint>Drag the dial</span></figcaption>
+        </figure>
+        <div class="dev__panel">
+          <div class="knob" data-knob-wrap>
+            <div class="knob__ring" aria-hidden="true">
+              <i style="--a:-90deg"></i><i style="--a:-60deg" class="m"></i><i style="--a:-30deg"></i><i style="--a:0deg" class="m"></i><i style="--a:30deg"></i><i style="--a:60deg" class="m"></i><i style="--a:90deg"></i>
+            </div>
+            <div class="knob__dial" data-knob role="slider" tabindex="0" aria-label="Board dial" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-valuetext="ESP32">
+              <span class="knob__cap" data-knob-cap><i class="knob__mark"></i></span>
+            </div>
+            <button type="button" class="knob__lab" style="--a:-90deg" data-detent="0">ESP32</button>
+            <button type="button" class="knob__lab" style="--a:-30deg" data-detent="1">PI 5</button>
+            <button type="button" class="knob__lab" style="--a:30deg" data-detent="2">BOTH</button>
+            <button type="button" class="knob__lab" style="--a:90deg" data-detent="3">SANDBOX</button>
+          </div>
+          <div class="readout" aria-live="polite">
+            <p class="readout__k">Selected</p>
+            <p class="readout__v" data-label>ESP32</p>
+            <p class="readout__s" data-sub>Dual-core, 240 MHz. 20 lessons in Arduino C++.</p>
+          </div>
+          <div class="grille" aria-hidden="true"></div>
+        </div>
+        <a class="btn btn--go btn--block" href="/" data-signin>Continue with Google</a>
+        <a class="hero-sec" href="/sandbox/">Try the Sandbox</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SPEC SHEET ============================== -->
+  <section id="spec" class="band spec" aria-labelledby="spec-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="num">01 <i aria-hidden="true">/</i> Spec sheet</p>
+        <h2 id="spec-h" class="h2">Two boards. One dial.</h2>
+        <p class="sub">The dial above sets this sheet too. Pick the board that fits you, or start in the sandbox with both.</p>
+      </div>
+      <div class="keys" role="group" aria-label="Spec sheet board">
+        <button type="button" class="key" data-detent="0" aria-pressed="true">ESP32</button>
+        <button type="button" class="key" data-detent="1" aria-pressed="false">PI 5</button>
+        <button type="button" class="key" data-detent="2" aria-pressed="false">BOTH</button>
+        <button type="button" class="key" data-detent="3" aria-pressed="false">SANDBOX</button>
+      </div>
+      <div class="sheet" data-sheet data-sel="0">
+        <table>
+          <caption class="vh">ESP32 DevKit V1 and Raspberry Pi 5 compared</caption>
+          <thead><tr><th scope="col"><span class="vh">Spec</span></th><th scope="col" class="c-esp">ESP32 DevKit V1</th><th scope="col" class="c-pi">Raspberry Pi 5</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">What it is</th><td class="c-esp">Microcontroller</td><td class="c-pi">Single-board computer</td></tr>
+            <tr><th scope="row">Chip</th><td class="c-esp">Dual-core Xtensa LX6, 240 MHz</td><td class="c-pi">Quad-core Cortex-A76, 2.4 GHz</td></tr>
+            <tr><th scope="row">Language here</th><td class="c-esp">Arduino C++</td><td class="c-pi">Python</td></tr>
+            <tr><th scope="row">GPIO</th><td class="c-esp">25 on a 30-pin board, 3.3 V</td><td class="c-pi">28 on a 40-pin header, 3.3 V</td></tr>
+            <tr><th scope="row">Power</th><td class="c-esp">USB or VIN, 5 V</td><td class="c-pi">USB-C, 5 V 5 A</td></tr>
+            <tr><th scope="row">Track</th><td class="c-esp">20 lessons</td><td class="c-pi">29 projects</td></tr>
+            <tr><th scope="row">Start here if</th><td class="c-esp">You are new to electronics</td><td class="c-pi">You know some code already</td></tr>
+          </tbody>
+        </table>
+        <div class="sheet__sand" data-sand>
+          <p class="sheet__big">33 parts. 12 starter circuits.</p>
+          <p>The Sandbox puts both boards on one bench. Drop in parts, wire pin to pin and run it. No lesson needed.</p>
+          <a class="btn btn--line btn--sm" href="/sandbox/">Open the Sandbox</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== PARTS DRAWER ============================== -->
+  <section id="parts" class="band parts" aria-labelledby="parts-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="num">02 <i aria-hidden="true">/</i> Parts drawer</p>
+        <h2 id="parts-h" class="h2">Tap a part. Watch it work.</h2>
+        <p class="sub">The same parts you wire up in the lessons, drawn from the app's own 3D library.</p>
+      </div>
+    </div>
+    <ul class="drawer" data-drawer>
+      <li class="pc" data-part="led">
+        <button type="button" class="pc__btn" aria-pressed="false" aria-label="Play the LED loop">
+          <span class="pc__win"><img src="/welcome/_trio/img/part-led-320.webp" width="320" height="403" alt="" loading="lazy" decoding="async" /></span>
+          <span class="pc__out"><span class="pc__idle">IDLE</span><span class="pc__run" aria-hidden="true">GPIO 2 <b class="blink2">HIGH</b></span></span>
+        </button>
+        <div class="pc__txt"><p class="pc__k">P/01 <i>LED</i></p><h3>Red LED</h3><p>Your first output. One pin, one resistor, on and off.</p><a class="pc__used" href="/pi5/#blink">Used in: Blink an LED</a></div>
+      </li>
+      <li class="pc" data-part="oled">
+        <button type="button" class="pc__btn" aria-pressed="false" aria-label="Play the OLED loop">
+          <span class="pc__win"><img src="/welcome/_trio/img/part-oled-320.webp" width="320" height="242" alt="" loading="lazy" decoding="async" /><img class="pc__alt" src="/welcome/_trio/img/part-oled-hello-320.webp" width="320" height="242" alt="" loading="lazy" decoding="async" /></span>
+          <span class="pc__out"><span class="pc__idle">IDLE</span><span class="pc__run" aria-hidden="true"><span class="type">Hello, Circuit Sim</span></span></span>
+        </button>
+        <div class="pc__txt"><p class="pc__k">P/02 <i>I2C</i></p><h3>OLED 0.96"</h3><p>128 by 64 pixels on four wires. Text, numbers, little graphics.</p><a class="pc__used" href="/pi5/#oled">Used in: OLED status screen</a></div>
+      </li>
+      <li class="pc" data-part="dht22">
+        <button type="button" class="pc__btn" aria-pressed="false" aria-label="Play the DHT22 loop">
+          <span class="pc__win"><img src="/welcome/_trio/img/part-dht22-320.webp" width="320" height="317" alt="" loading="lazy" decoding="async" /></span>
+          <span class="pc__out"><span class="pc__idle">IDLE</span><span class="pc__run" aria-hidden="true"><span class="ticker"><span>23.6</span><span>23.8</span><span>24.0</span></span>&deg;C <em>demo</em></span></span>
+        </button>
+        <div class="pc__txt"><p class="pc__k">P/03 <i>SENSOR</i></p><h3>DHT22</h3><p>Temperature and humidity on a single data pin.</p><a class="pc__used" href="/pi5/#dht22">Used in: Temperature &amp; humidity</a></div>
+      </li>
+      <li class="pc" data-part="cam3">
+        <button type="button" class="pc__btn" aria-pressed="false" aria-label="Play the camera loop">
+          <span class="pc__win"><img src="/welcome/_trio/img/part-cam3-320.webp" width="320" height="414" alt="" loading="lazy" decoding="async" /><span class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+          <span class="pc__out"><span class="pc__idle">IDLE</span><span class="pc__run" aria-hidden="true">FRAME <b class="ticker"><span>001</span><span>002</span><span>003</span></b></span></span>
+        </button>
+        <div class="pc__txt"><p class="pc__k">P/04 <i>CSI</i></p><h3>Camera Module 3</h3><p>Take a photo, read a QR code, spot a pose on the Pi 5.</p><a class="pc__used" href="/pi5/#camera">Used in: Take a photo</a></div>
+      </li>
+      <li class="pc" data-part="ring">
+        <button type="button" class="pc__btn" aria-pressed="false" aria-label="Play the NeoPixel loop">
+          <span class="pc__win"><img src="/welcome/_trio/img/part-ring-320.webp" width="320" height="234" alt="" loading="lazy" decoding="async" /></span>
+          <span class="pc__out"><span class="pc__idle">IDLE</span><span class="pc__run px" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+        </button>
+        <div class="pc__txt"><p class="pc__k">P/05 <i>DATA</i></p><h3>NeoPixel ring</h3><p>Twelve colour LEDs you set one by one from code.</p><a class="pc__used" href="/pi5/#neopixel">Used in: NeoPixel ring</a></div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ============================== LESSONS ============================== -->
+  <section id="lessons" class="band lessons" aria-labelledby="lessons-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="num">03 <i aria-hidden="true">/</i> Lessons</p>
+        <h2 id="lessons-h" class="h2">20 Arduino lessons. 29&nbsp;Python projects.</h2>
+        <p class="sub">Flip the switches to filter by level. Every row opens the real lesson.</p>
+      </div>
+      <div class="board-ctl">
+        <div class="seg" role="group" aria-label="Track">
+          <button type="button" class="key" data-track="esp32" aria-pressed="true">ESP32 <small>Arduino C++</small></button>
+          <button type="button" class="key" data-track="pi5" aria-pressed="false">Pi 5 <small>Python</small></button>
+        </div>
+        <div class="sws" role="group" aria-label="Level">
+          <button type="button" class="sw-t" role="switch" aria-checked="true" data-lvl="1"><span class="sw-t__track" aria-hidden="true"><span class="sw-t__nub"></span></span>Beginner</button>
+          <button type="button" class="sw-t" role="switch" aria-checked="true" data-lvl="2"><span class="sw-t__track" aria-hidden="true"><span class="sw-t__nub"></span></span>Intermediate</button>
+          <button type="button" class="sw-t" role="switch" aria-checked="true" data-lvl="3"><span class="sw-t__track" aria-hidden="true"><span class="sw-t__nub"></span></span>Advanced</button>
+        </div>
+        <p class="count" aria-live="polite"><b data-count>20</b> of <span data-total>20</span> shown</p>
+      </div>
+      <ol class="list" data-list></ol>
+      <p class="list__empty" data-empty hidden>All switches are off. Flip one on to see lessons.</p>
+    </div>
+  </section>
+
+  <!-- ============================== TOOLS GRID ============================== -->
+  <section id="tools" class="band tools" aria-labelledby="tools-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="num">04 <i aria-hidden="true">/</i> Beyond the lessons</p>
+        <h2 id="tools-h" class="h2">Four more benches.</h2>
+      </div>
+      <ul class="tiles">
+        <li class="tile"><a href="/sandbox/"><span class="tile__scr"><img src="/welcome/shots/sandbox-640.webp" width="640" height="400" alt="The Sandbox screen in Circuit Sim" loading="lazy" decoding="async" /></span><span class="tile__k">T/01</span><b>Sandbox</b><span class="tile__d">33 parts and 12 starter circuits</span></a></li>
+        <li class="tile"><a href="/tinyml/"><span class="tile__scr"><img src="/welcome/shots/tinyml-640.webp" width="640" height="400" alt="The TinyML screen in Circuit Sim" loading="lazy" decoding="async" /></span><span class="tile__k">T/02</span><b>TinyML</b><span class="tile__d">6 machine learning builds on the ESP32-S3</span></a></li>
+        <li class="tile"><a href="/canvas/"><span class="tile__scr"><img src="/welcome/shots/canvas-640.webp" width="640" height="400" alt="The Canvas screen in Circuit Sim" loading="lazy" decoding="async" /></span><span class="tile__k">T/03</span><b>Canvas</b><span class="tile__d">A free bench, wire pin to pin</span></a></li>
+        <li class="tile"><a href="/gallery/"><span class="tile__scr"><img src="/welcome/shots/gallery-640.webp" width="640" height="400" alt="The Gallery screen in Circuit Sim" loading="lazy" decoding="async" /></span><span class="tile__k">T/04</span><b>Gallery</b><span class="tile__d">67 lessons, projects and starters</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================== CTA BAND ============================== -->
+  <section class="cta-band" aria-labelledby="cta-h">
+    <div class="wrap cta-band__in">
+      <h2 id="cta-h" class="mega mega--band">Pick a board. Press run.</h2>
+      <div class="cta">
+        <a class="btn btn--dev" href="/" data-signin>Continue with Google</a>
+        <a class="btn btn--band-line" href="/sandbox/">Try the Sandbox</a>
+      </div>
+      <p class="cta-band__note">Free, in your browser. Sign in with Google to keep your progress.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p class="foot__credit"><a href="https://x.com/DilumSanjaya" rel="noopener">Learn ESP32 by Dilum Sanjaya</a></p>
+    <p class="foot__note">Circuit Sim is based on his work and republished with permission.</p>
+    <nav class="foot__nav" aria-label="Tracks"><a href="/">ESP32</a><a href="/pi5/">Pi 5</a><a href="/tinyml/">TinyML</a><a href="/sandbox/">Sandbox</a><a href="/canvas/">Canvas</a><a href="/gallery/">Gallery</a></nav>
+  </div>
+</footer>
+
+<div class="dock-go" data-dock-go aria-hidden="true"><a class="btn btn--go btn--block" href="/" data-signin tabindex="-1">Continue with Google</a></div>
+
+<script type="module" src="dial.js"></script>
+</body>
+</html>

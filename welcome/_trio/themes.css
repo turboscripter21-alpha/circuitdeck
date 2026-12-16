@@ -1,0 +1,86 @@
+/* Circuit Sim trio layouts: the three app themes as one token set.
+   cream = the live /welcome/ page (cream grid paper, navy ink, one orange accent, Barlow)
+   green = PCB green, black = matte black PCB (both from /welcome/pcb/).
+   Layouts use only these tokens, so any layout can switch theme. Every text pair here
+   is AA on --bg, --surface and --surface-2 (tests/trio.mjs checks the rendered page). */
+
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 500; font-display: swap; src: url(/assets/barlow-semi-condensed-latin-500-normal-G0uxJNrM.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: swap; src: url(/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(/assets/barlow-latin-400-normal-qiz4-Cze.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url(/assets/barlow-latin-600-normal-DILqtrty.woff2) format("woff2"); }
+@font-face { font-family: "DM Mono"; font-weight: 400; font-display: swap; src: url(/welcome/_trio/fonts/dm-mono-400-latin.woff2) format("woff2"); }
+@font-face { font-family: "DM Mono"; font-weight: 500; font-display: swap; src: url(/welcome/_trio/fonts/dm-mono-500-latin.woff2) format("woff2"); }
+
+:root, [data-theme="cream"] {
+  color-scheme: light;
+  --bg: #f8f1e6; --surface: #fffbf6; --surface-2: #f1e7d7;
+  --ink: #0f2239; --muted: #4d5868;
+  --line: #e5d8c5; --line-2: #d6c4aa; --grid: #eadcc7;
+  --accent: #ef5f12; --on-accent: #ffffff;     /* white on orange is 3.3:1: buttons use 19px bold (AA large) */
+  --accent-press: #d9520c;
+  --accent-text: #b9440b;                      /* orange for type on cream, 4.6:1 */
+  --hi: #0f2239;                               /* second colour: navy */
+  --led: #ef5f12; --led-off: #e5d8c5;
+  --device: #0f2239; --device-2: #18304d; --device-ink: #f8f1e6; --device-muted: #c3cbd6; --device-line: rgba(248,241,230,.16);
+  --shadow-hard: #0f2239;
+  --halo: rgba(15,34,57,.08);
+}
+[data-theme="green"] {
+  color-scheme: dark;
+  --bg: #0f3d2e; --surface: #124634; --surface-2: #16523d;
+  --ink: #f4f1ea; --muted: #c9d3cd;
+  --line: rgba(244,241,234,.14); --line-2: rgba(244,241,234,.28); --grid: rgba(244,241,234,.07);
+  --accent: #d08c4a; --on-accent: #0a0d0c; --accent-press: #e9c46a;
+  --accent-text: #f0b47a;
+  --hi: #c9ced6;                               /* silver */
+  --led: #5ef0b0; --led-off: rgba(244,241,234,.2);
+  --device: #0a2c21; --device-2: #0d3527; --device-ink: #f4f1ea; --device-muted: #c9d3cd; --device-line: rgba(244,241,234,.14);
+  --shadow-hard: #06221a;
+  --halo: rgba(0,0,0,.25);
+}
+[data-theme="black"] {
+  color-scheme: dark;
+  --bg: #0a0d0c; --surface: #121816; --surface-2: #172019;
+  --ink: #f3f1ea; --muted: #9aa6a0;
+  --line: rgba(243,241,234,.11); --line-2: rgba(243,241,234,.24); --grid: rgba(243,241,234,.05);
+  --accent: #d99352; --on-accent: #0a0d0c; --accent-press: #e2b659;
+  --accent-text: #e3a56a;
+  --hi: #e2b659;                               /* gold */
+  --led: #34d399; --led-off: rgba(243,241,234,.18);
+  --device: #121816; --device-2: #172019; --device-ink: #f3f1ea; --device-muted: #9aa6a0; --device-line: rgba(243,241,234,.12);
+  --shadow-hard: #000000;
+  --halo: rgba(0,0,0,.4);
+}
+:root {
+  --f-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --f-text: "Barlow", system-ui, sans-serif;
+  --f-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+
+/* ---------- the compare dock: Layout A / B / C and the theme switch ---------- */
+.trio-dock {
+  position: fixed; z-index: 90; top: 12px; right: 12px; display: flex; align-items: center; gap: 6px;
+  padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2);
+  box-shadow: 0 10px 30px -18px var(--halo); font: 500 12px/1 var(--f-mono); color: var(--ink);
+}
+.trio-dock__k { padding: 0 6px 0 8px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.trio-dock__g { display: flex; gap: 2px; }
+.trio-dock a, .trio-dock button {
+  appearance: none; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer;
+  min-width: 44px; min-height: 44px; padding: 0 9px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  text-decoration: none; letter-spacing: .04em;
+}
+.trio-dock a[aria-current="page"], .trio-dock button[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.trio-dock .sw { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); flex: none; }
+.trio-dock .sw--cream { background: linear-gradient(135deg, #f8f1e6 50%, #ef5f12 50%); }
+.trio-dock .sw--green { background: linear-gradient(135deg, #0f3d2e 50%, #d08c4a 50%); }
+.trio-dock .sw--black { background: linear-gradient(135deg, #0a0d0c 50%, #d99352 50%); }
+.trio-dock__sep { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--line-2); }
+.trio-dock .vh, .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (hover: hover) { .trio-dock a:hover, .trio-dock button:hover { background: var(--surface-2); } }
+@media (max-width: 760px) {
+  .trio-dock { top: 0; right: 0; left: 0; border-radius: 0; border-width: 0 0 1px; justify-content: space-between; padding: 2px 6px; box-shadow: none; }
+  .trio-dock__k { display: none; }
+  .trio-dock .tn { display: none; }
+}

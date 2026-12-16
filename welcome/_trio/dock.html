@@ -1,0 +1,15 @@
+<!-- Paste into each trio layout right after <body>. Set aria-current on the page's own link. -->
+<nav class="trio-dock" aria-label="Compare layouts and themes">
+  <span class="trio-dock__k">Layout</span>
+  <div class="trio-dock__g">
+    <a data-layout-link href="/welcome/dial/">A<span class="tn">&nbsp;Dial</span></a>
+    <a data-layout-link href="/welcome/inside/">B<span class="tn">&nbsp;Inside</span></a>
+    <a data-layout-link href="/welcome/plug/">C<span class="tn">&nbsp;Plug</span></a>
+  </div>
+  <span class="trio-dock__sep" aria-hidden="true"></span>
+  <div class="trio-dock__g" role="group" aria-label="Theme">
+    <button type="button" data-set-theme="cream" aria-pressed="true"><span class="sw sw--cream" aria-hidden="true"></span><span class="tn">Cream</span><span class="vh">Orange cream theme</span></button>
+    <button type="button" data-set-theme="green" aria-pressed="false"><span class="sw sw--green" aria-hidden="true"></span><span class="tn">Green</span><span class="vh">PCB green theme</span></button>
+    <button type="button" data-set-theme="black" aria-pressed="false"><span class="sw sw--black" aria-hidden="true"></span><span class="tn">Black</span><span class="vh">Matte black theme</span></button>
+  </div>
+</nav>

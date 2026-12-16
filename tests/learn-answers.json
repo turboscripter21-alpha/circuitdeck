@@ -1,0 +1,1261 @@
+{
+ "blink": {
+  "wires": [
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "2",
+   "HIGH",
+   "500"
+  ]
+ },
+ "blink-fast": {
+  "wires": [
+   [
+    "esp.4",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "100",
+   "100"
+  ]
+ },
+ "two-leds": {
+  "wires": [
+   [
+    "esp.2",
+    "ledR.A"
+   ],
+   [
+    "ledR.K",
+    "rR.1"
+   ],
+   [
+    "esp.4",
+    "ledG.A"
+   ],
+   [
+    "ledG.K",
+    "rG.1"
+   ],
+   [
+    "esp.GND",
+    "rR.2"
+   ],
+   [
+    "esp.GND",
+    "rG.2"
+   ]
+  ],
+  "values": [
+   "LOW",
+   "4"
+  ]
+ },
+ "traffic": {
+  "wires": [
+   [
+    "esp.27",
+    "ledG.A"
+   ],
+   [
+    "ledG.K",
+    "rG.1"
+   ],
+   [
+    "esp.26",
+    "ledY.A"
+   ],
+   [
+    "ledY.K",
+    "rY.1"
+   ],
+   [
+    "esp.25",
+    "ledR.A"
+   ],
+   [
+    "ledR.K",
+    "rR.1"
+   ],
+   [
+    "esp.GND",
+    "rG.2"
+   ],
+   [
+    "esp.GND",
+    "rY.2"
+   ],
+   [
+    "esp.GND",
+    "rR.2"
+   ]
+  ],
+  "values": [
+   "27",
+   "26",
+   "HIGH"
+  ]
+ },
+ "button": {
+  "wires": [
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.4",
+    "btn.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ],
+   [
+    "esp.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "INPUT_PULLUP",
+   "LOW"
+  ]
+ },
+ "button-buzzer": {
+  "wires": [
+   [
+    "esp.25",
+    "bz.+"
+   ],
+   [
+    "esp.4",
+    "btn.1"
+   ],
+   [
+    "esp.GND",
+    "bz.-"
+   ],
+   [
+    "esp.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "OUTPUT",
+   "25"
+  ]
+ },
+ "hello-serial": {
+  "wires": [
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "begin",
+   "Hello"
+  ]
+ },
+ "variables": {
+  "wires": [
+   [
+    "esp.4",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "4",
+   "300"
+  ]
+ },
+ "for-loop": {
+  "wires": [
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "5",
+   "LOW"
+  ]
+ },
+ "toggle": {
+  "wires": [
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.4",
+    "btn.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ],
+   [
+    "esp.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "!ledOn",
+   "pressed"
+  ]
+ },
+ "counter": {
+  "wires": [
+   [
+    "esp.4",
+    "btn.1"
+   ],
+   [
+    "esp.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "1",
+   "count"
+  ]
+ },
+ "fade": {
+  "wires": [
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "2",
+   "b"
+  ]
+ },
+ "read-knob": {
+  "wires": [
+   [
+    "esp.34",
+    "pot1.W"
+   ],
+   [
+    "esp.3V3",
+    "pot1.3"
+   ],
+   [
+    "esp.GND",
+    "pot1.1"
+   ]
+  ],
+  "values": [
+   "analogRead",
+   "500"
+  ]
+ },
+ "dimmer": {
+  "wires": [
+   [
+    "esp.34",
+    "pot1.W"
+   ],
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.3V3",
+    "pot1.3"
+   ],
+   [
+    "esp.GND",
+    "pot1.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "255",
+   "2"
+  ]
+ },
+ "night-light": {
+  "wires": [
+   [
+    "esp.35",
+    "ldr1.2"
+   ],
+   [
+    "esp.35",
+    "r10k.1"
+   ],
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.3V3",
+    "ldr1.1"
+   ],
+   [
+    "esp.GND",
+    "r10k.2"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "1500",
+   "LOW"
+  ]
+ },
+ "rgb": {
+  "wires": [
+   [
+    "esp.25",
+    "rgb1.R"
+   ],
+   [
+    "esp.26",
+    "rgb1.G"
+   ],
+   [
+    "esp.27",
+    "rgb1.B"
+   ],
+   [
+    "esp.GND",
+    "rgb1.GND"
+   ]
+  ],
+  "values": [
+   "27",
+   "LOW",
+   "LOW"
+  ]
+ },
+ "motion": {
+  "wires": [
+   [
+    "esp.27",
+    "pir1.OUT"
+   ],
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.25",
+    "bz.+"
+   ],
+   [
+    "esp.5V",
+    "pir1.VCC"
+   ],
+   [
+    "esp.GND",
+    "pir1.GND"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ],
+   [
+    "esp.GND",
+    "bz.-"
+   ]
+  ],
+  "values": [
+   "INPUT",
+   "25"
+  ]
+ },
+ "servo": {
+  "wires": [
+   [
+    "esp.13",
+    "sv.SIG"
+   ],
+   [
+    "esp.5V",
+    "sv.V+"
+   ],
+   [
+    "esp.GND",
+    "sv.GND"
+   ]
+  ],
+  "values": [
+   "attach",
+   "90"
+  ]
+ },
+ "distance": {
+  "wires": [
+   [
+    "esp.5",
+    "son.TRIG"
+   ],
+   [
+    "esp.18",
+    "son.ECHO"
+   ],
+   [
+    "esp.5V",
+    "son.VCC"
+   ],
+   [
+    "esp.GND",
+    "son.GND"
+   ]
+  ],
+  "values": [
+   "18",
+   "58"
+  ]
+ },
+ "sos": {
+  "wires": [
+   [
+    "esp.25",
+    "bz.+"
+   ],
+   [
+    "esp.GND",
+    "bz.-"
+   ]
+  ],
+  "values": [
+   "200",
+   "600"
+  ]
+ },
+ "t-blink": {
+  "wires": [
+   [
+    "esp.4",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "4",
+   "HIGH",
+   "1000"
+  ]
+ },
+ "t-doorbell": {
+  "wires": [
+   [
+    "esp.25",
+    "bz.+"
+   ],
+   [
+    "esp.4",
+    "btn.1"
+   ],
+   [
+    "esp.GND",
+    "bz.-"
+   ],
+   [
+    "esp.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "INPUT_PULLUP",
+   "LOW",
+   "25"
+  ]
+ },
+ "t-crossing": {
+  "wires": [
+   [
+    "esp.26",
+    "ledG.A"
+   ],
+   [
+    "ledG.K",
+    "rG.1"
+   ],
+   [
+    "esp.25",
+    "ledR.A"
+   ],
+   [
+    "ledR.K",
+    "rR.1"
+   ],
+   [
+    "esp.GND",
+    "rG.2"
+   ],
+   [
+    "esp.GND",
+    "rR.2"
+   ]
+  ],
+  "values": [
+   "26",
+   "HIGH",
+   "LOW"
+  ]
+ },
+ "t-night": {
+  "wires": [
+   [
+    "esp.35",
+    "ldr1.2"
+   ],
+   [
+    "esp.35",
+    "r10k.1"
+   ],
+   [
+    "esp.2",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "esp.3V3",
+    "ldr1.1"
+   ],
+   [
+    "esp.GND",
+    "r10k.2"
+   ],
+   [
+    "esp.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "analogRead",
+   "HIGH",
+   "LOW"
+  ]
+ },
+ "t-alarm": {
+  "wires": [
+   [
+    "esp.27",
+    "pir1.OUT"
+   ],
+   [
+    "esp.25",
+    "bz.+"
+   ],
+   [
+    "esp.5V",
+    "pir1.VCC"
+   ],
+   [
+    "esp.GND",
+    "pir1.GND"
+   ],
+   [
+    "esp.GND",
+    "bz.-"
+   ]
+  ],
+  "values": [
+   "27",
+   "25"
+  ]
+ },
+ "pi-blink": {
+  "wires": [
+   [
+    "pi.17",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "17",
+   "on",
+   "0.5"
+  ]
+ },
+ "pi-blink-fast": {
+  "wires": [
+   [
+    "pi.27",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "0.1",
+   "0.1"
+  ]
+ },
+ "pi-blink-builtin": {
+  "wires": [
+   [
+    "pi.22",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "1",
+   "1"
+  ]
+ },
+ "pi-two-leds": {
+  "wires": [
+   [
+    "pi.17",
+    "ledR.A"
+   ],
+   [
+    "ledR.K",
+    "rR.1"
+   ],
+   [
+    "pi.27",
+    "ledG.A"
+   ],
+   [
+    "ledG.K",
+    "rG.1"
+   ],
+   [
+    "pi.GND",
+    "rR.2"
+   ],
+   [
+    "pi.GND",
+    "rG.2"
+   ]
+  ],
+  "values": [
+   "27",
+   "off"
+  ]
+ },
+ "pi-traffic": {
+  "wires": [
+   [
+    "pi.17",
+    "ledG.A"
+   ],
+   [
+    "ledG.K",
+    "rG.1"
+   ],
+   [
+    "pi.27",
+    "ledA.A"
+   ],
+   [
+    "ledA.K",
+    "rA.1"
+   ],
+   [
+    "pi.22",
+    "ledR.A"
+   ],
+   [
+    "ledR.K",
+    "rR.1"
+   ],
+   [
+    "pi.GND",
+    "rG.2"
+   ],
+   [
+    "pi.GND",
+    "rA.2"
+   ],
+   [
+    "pi.GND",
+    "rR.2"
+   ]
+  ],
+  "values": [
+   "17",
+   "on",
+   "2"
+  ]
+ },
+ "pi-button": {
+  "wires": [
+   [
+    "pi.17",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.27",
+    "btn.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ],
+   [
+    "pi.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "27",
+   "is_pressed"
+  ]
+ },
+ "pi-events": {
+  "wires": [
+   [
+    "pi.17",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.27",
+    "btn.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ],
+   [
+    "pi.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "on",
+   "off"
+  ]
+ },
+ "pi-hello": {
+  "wires": [
+   [
+    "pi.17",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "print"
+  ]
+ },
+ "pi-for-loop": {
+  "wires": [
+   [
+    "pi.17",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "5",
+   "off"
+  ]
+ },
+ "pi-toggle": {
+  "wires": [
+   [
+    "pi.17",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.27",
+    "btn.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ],
+   [
+    "pi.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "toggle",
+   "pause"
+  ]
+ },
+ "pi-counter": {
+  "wires": [
+   [
+    "pi.27",
+    "btn.1"
+   ],
+   [
+    "pi.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "1",
+   "pressed"
+  ]
+ },
+ "pi-buzzer": {
+  "wires": [
+   [
+    "pi.18",
+    "bz.+"
+   ],
+   [
+    "pi.27",
+    "btn.1"
+   ],
+   [
+    "pi.GND",
+    "bz.-"
+   ],
+   [
+    "pi.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "Buzzer",
+   "off"
+  ]
+ },
+ "pi-fade": {
+  "wires": [
+   [
+    "pi.18",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "20",
+   "value"
+  ]
+ },
+ "pi-levels": {
+  "wires": [
+   [
+    "pi.18",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "1",
+   "levels"
+  ]
+ },
+ "pi-rgb": {
+  "wires": [
+   [
+    "pi.17",
+    "rgb1.R"
+   ],
+   [
+    "pi.27",
+    "rgb1.G"
+   ],
+   [
+    "pi.22",
+    "rgb1.B"
+   ],
+   [
+    "pi.GND",
+    "rgb1.GND"
+   ]
+  ],
+  "values": [
+   "22",
+   "0",
+   "0"
+  ]
+ },
+ "pi-motion": {
+  "wires": [
+   [
+    "pi.4",
+    "pir1.OUT"
+   ],
+   [
+    "pi.17",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.5V",
+    "pir1.VCC"
+   ],
+   [
+    "pi.GND",
+    "pir1.GND"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "MotionSensor",
+   "off"
+  ]
+ },
+ "pi-alarm": {
+  "wires": [
+   [
+    "pi.4",
+    "pir1.OUT"
+   ],
+   [
+    "pi.18",
+    "bz.+"
+   ],
+   [
+    "pi.5V",
+    "pir1.VCC"
+   ],
+   [
+    "pi.GND",
+    "pir1.GND"
+   ],
+   [
+    "pi.GND",
+    "bz.-"
+   ]
+  ],
+  "values": [
+   "wait_for_motion",
+   "off"
+  ]
+ },
+ "pi-servo": {
+  "wires": [
+   [
+    "pi.17",
+    "sv.SIG"
+   ],
+   [
+    "pi.5V",
+    "sv.V+"
+   ],
+   [
+    "pi.GND",
+    "sv.GND"
+   ]
+  ],
+  "values": [
+   "17",
+   "mid"
+  ]
+ },
+ "pi-distance": {
+  "wires": [
+   [
+    "pi.23",
+    "son.TRIG"
+   ],
+   [
+    "pi.24",
+    "son.ECHO"
+   ],
+   [
+    "pi.5V",
+    "son.VCC"
+   ],
+   [
+    "pi.GND",
+    "son.GND"
+   ]
+  ],
+  "values": [
+   "100",
+   "0.5"
+  ]
+ },
+ "pi-sos": {
+  "wires": [
+   [
+    "pi.18",
+    "bz.+"
+   ],
+   [
+    "pi.GND",
+    "bz.-"
+   ]
+  ],
+  "values": [
+   "0.2",
+   "0.6"
+  ]
+ },
+ "pt-blink": {
+  "wires": [
+   [
+    "pi.27",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "27",
+   "1",
+   "off"
+  ]
+ },
+ "pt-button": {
+  "wires": [
+   [
+    "pi.17",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.27",
+    "btn.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ],
+   [
+    "pi.GND",
+    "btn.2"
+   ]
+  ],
+  "values": [
+   "Button",
+   "on",
+   "off"
+  ]
+ },
+ "pt-fade": {
+  "wires": [
+   [
+    "pi.18",
+    "led1.A"
+   ],
+   [
+    "led1.K",
+    "r1.1"
+   ],
+   [
+    "pi.GND",
+    "r1.2"
+   ]
+  ],
+  "values": [
+   "PWMLED",
+   "10"
+  ]
+ },
+ "pt-alarm": {
+  "wires": [
+   [
+    "pi.4",
+    "pir1.OUT"
+   ],
+   [
+    "pi.18",
+    "bz.+"
+   ],
+   [
+    "pi.5V",
+    "pir1.VCC"
+   ],
+   [
+    "pi.GND",
+    "pir1.GND"
+   ],
+   [
+    "pi.GND",
+    "bz.-"
+   ]
+  ],
+  "values": [
+   "18",
+   "on"
+  ]
+ },
+ "pt-distance": {
+  "wires": [
+   [
+    "pi.23",
+    "son.TRIG"
+   ],
+   [
+    "pi.24",
+    "son.ECHO"
+   ],
+   [
+    "pi.5V",
+    "son.VCC"
+   ],
+   [
+    "pi.GND",
+    "son.GND"
+   ]
+  ],
+  "values": [
+   "DistanceSensor",
+   "100"
+  ]
+ }
+}

@@ -9,6 +9,7 @@ Interactive 3D electronics projects in the browser: wire parts to a 3D board, ru
   - Voltage and pin-conflict checks, generated code (C++ or Python), a simulated run, a wiring list and a parts list.
   - Saves in localStorage, exports and imports JSON, and makes share links (a compressed circuit in the URL hash).
   - 12 starter templates, including traffic light, weather station, robot car, door lock and AI camera.
+- **Welcome page** (`/welcome/`): a public, scroll-driven landing page with the real 3D boards (ESP32, ESP32-S3, Pi 5), rendered on demand. It loads no Firebase code and is not behind the sign-in gate; its sign-in buttons go to the gated app. Built with the scroll-craft engine (`welcome/scrollcraft/`, MIT, unmodified). Test: `BASE=http://127.0.0.1:8099 node tests/welcome.mjs`.
 - **Gallery** (`/gallery/`): every lesson, project and template, filterable by track and difficulty.
 - A light/dark theme (light by default, remembered per browser), plus a track switcher on every page.
 
