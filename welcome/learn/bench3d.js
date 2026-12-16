@@ -6,17 +6,18 @@
 import * as THREE from 'three';
 import { createStage } from '/src/core/stage.js';
 import { buildBreadboard } from '/src/core/boards.js';
-import { preloadDetailedBoards, buildEsp32ForApp } from '/src/three/detailed-boards.js';
+import { preloadDetailedBoards, buildEsp32ForApp, buildPi5ForApp } from '/src/three/detailed-boards.js';
 import { makePart, PARTS } from '/src/core/parts.js';
 import { pinsOf, boardPin, isBoardRef, splitRef, refLabel } from '/src/sandbox/circuit.js';
 
-const BB = { x: 3.2, z: 0.6, w: 7.5, d: 5.5 };
-const BOARD_POS = new THREE.Vector3(-4.2, 0, 0.6);
+const BBS = { esp32: { x: 3.2, z: 0.6, w: 7.5, d: 5.5 }, pi5: { x: 5.6, z: 0.4, w: 7.5, d: 5.5 } };
+const POS = { esp32: new THREE.Vector3(-4.2, 0, 0.6), pi5: new THREE.Vector3(-6.5, 0, 0) };
+let BB = BBS.esp32;
 const ROLE_DOT = { gnd: 0x2f3547, v3: 0xf08a24 };
 const PICK_PX = 24; // a tap within 24 px of a dot picks it (48 px target on a phone)
 const PAL = { cream: { grid: '#e0d0b9', shadow: '#7a5532', target: 0xef5f12 }, green: { grid: '#2e6b53', shadow: '#000000', target: 0xe9c46a }, black: { grid: '#2a332e', shadow: '#000000', target: 0xe2b659 } };
 
-export async function createBench({ canvas, overlay, onChange }) {
+export async function createBench({ canvas, overlay, onChange, board: startBoard = 'esp32' }) {
   try { await preloadDetailedBoards(); } catch (e) { console.warn('detailed boards preload failed', e); }
   const tip = Object.assign(document.createElement('div'), { className: 'tip', ariaHidden: 'true' });
   tip.innerHTML = '<b></b><span></span>';
@@ -41,12 +42,13 @@ export async function createBench({ canvas, overlay, onChange }) {
   arrow.setAttribute('aria-hidden', 'true');
   overlay.append(arrow);
 
-  let circ = { v: 1, board: 'esp32', name: 'lesson', parts: [], wires: [] };
+  let circ = { v: 1, board: startBoard, name: 'lesson', parts: [], wires: [] };
+  const BRD = () => circ.board, PFX = () => (circ.board === 'pi5' ? 'pi.' : 'esp.');
   let board = null, insts = {}, dots = {}, pending = null, targets = [], theme = 'cream';
   const worldOf = (obj, v) => { obj.updateMatrixWorld(true); return obj.localToWorld(v.clone()); };
 
   function setTheme(t) {
-    theme = PAL[t] ? t : 'cream';
+    theme = PAL[t] ? t : 'cream'; // 'main' (the app's look) uses the cream stage colours
     stage.scene.traverse((o) => {
       const m = o.material;
       if (m?.uniforms?.color && m.uniforms.inner) m.uniforms.color.value.set(PAL[theme].grid);
@@ -56,31 +58,31 @@ export async function createBench({ canvas, overlay, onChange }) {
   }
 
   // lesson terminals <-> sandbox refs
-  const gnds = () => pinsOf('esp32').filter((p) => p.kind === 'gnd').map((p) => p.id);
+  const gnds = () => pinsOf(BRD()).filter((p) => p.kind === 'gnd').map((p) => p.id);
   function termOf(ref) {
     if (!isBoardRef(ref)) return ref;
-    const p = boardPin('esp32', ref);
-    if (!p) return 'esp.' + ref;
-    if (p.kind === 'gnd') return 'esp.GND';
-    if (p.kind === 'power') return 'esp.' + (p.volts > 4 ? '5V' : '3V3');
-    return 'esp.' + String(p.id).replace(/^GPIO/, '');
+    const p = boardPin(BRD(), ref);
+    if (!p) return PFX() + ref;
+    if (p.kind === 'gnd') return PFX() + 'GND';
+    if (p.kind === 'power') return PFX() + (p.volts > 4 ? '5V' : '3V3');
+    return PFX() + String(p.id).replace(/^GPIO/, '');
   }
   function refsOf(term) {
     const [o, p] = term.split('.');
-    if (o !== 'esp') return [term];
+    if (o !== 'esp' && o !== 'pi') return [term];
     if (p === 'GND') return gnds();
     if (/^\d+$/.test(p)) return ['GPIO' + p];
-    return pinsOf('esp32').filter((x) => termOf(x.id) === term).map((x) => x.id);
+    return pinsOf(BRD()).filter((x) => termOf(x.id) === term).map((x) => x.id);
   }
 
   function dotHex(ref) {
-    if (isBoardRef(ref)) { const p = boardPin('esp32', ref); return p?.kind === 'gnd' ? ROLE_DOT.gnd : p?.kind === 'power' ? ROLE_DOT.v3 : p?.kind === 'gpio' ? 0xd9b44a : 0x8a94a3; }
+    if (isBoardRef(ref)) { const p = boardPin(BRD(), ref); return p?.kind === 'gnd' ? ROLE_DOT.gnd : p?.kind === 'power' ? ROLE_DOT.v3 : p?.kind === 'gpio' ? 0xd9b44a : 0x8a94a3; }
     const [id, pin] = splitRef(ref);
     const d = PARTS[circ.parts.find((x) => x.id === id)?.type]?.pins.find((q) => q.n === pin);
     return d?.role === 'gnd' ? ROLE_DOT.gnd : 0x3d8fe0;
   }
   function endPoint(ref) {
-    if (isBoardRef(ref)) { const p = boardPin('esp32', ref); const local = p && (p.phys ? board.physPoint?.(p.phys) : board.pinPoint?.(ref)); return local ? worldOf(board.group, local) : null; }
+    if (isBoardRef(ref)) { const p = boardPin(BRD(), ref); const local = p && (p.phys ? board.physPoint?.(p.phys) : board.pinPoint?.(ref)); return local ? worldOf(board.group, local) : null; }
     const [id, pin] = splitRef(ref); const inst = insts[id];
     return inst?.pins[pin] ? worldOf(inst.group, inst.pins[pin]) : null;
   }
@@ -110,17 +112,18 @@ export async function createBench({ canvas, overlay, onChange }) {
   function build(frame = false) {
     const view = stage.getView();
     stage.clearTicks(); stage.clear(); insts = {}; dots = {};
-    board = buildEsp32ForApp(); board.group.position.copy(BOARD_POS); stage.content.add(board.group);
+    BB = BBS[BRD()]; board = BRD() === 'pi5' ? buildPi5ForApp() : buildEsp32ForApp(); board.group.position.copy(POS[BRD()]); stage.content.add(board.group);
     const bb = buildBreadboard(BB.w, BB.d); bb.group.position.set(BB.x, 0, BB.z); stage.content.add(bb.group);
     for (const part of circ.parts) {
       if (part.x == null) place(part);
       const inst = makePart(part.type, part.opts || {});
       inst.group.position.set(part.x, bb.top, part.z);
+      if (part.opts) inst.set?.({});
       inst.group.userData.pick = { part: part.id };
       stage.content.add(inst.group); insts[part.id] = inst;
       if (inst.tick) stage.addTick((t, dt) => inst.tick(t, dt));
     }
-    for (const p of pinsOf('esp32')) { const pt = endPoint(p.id); if (pt) addDot(p.id, pt, p.phys ? 0.085 : 0.16); }
+    for (const p of pinsOf(BRD())) { if (!['gpio', 'gnd', 'power'].includes(p.kind)) continue; const pt = endPoint(p.id); if (pt) addDot(p.id, pt, BRD() === 'pi5' ? 0.12 : p.phys ? 0.085 : 0.16); }
     for (const part of circ.parts) for (const d of PARTS[part.type].pins) { const ref = part.id + '.' + d.n; const pt = endPoint(ref); if (pt) addDot(ref, pt, 0.12); }
     buildWires(); board.resetPins?.(); setTheme(theme);
     stage.addTick((t) => { paintDots(t); placeArrow(); });
@@ -162,8 +165,8 @@ export async function createBench({ canvas, overlay, onChange }) {
   return {
     stage,
     tap, setTheme,
-    load(parts = []) { circ = { ...circ, parts: [], wires: [] }; pending = null; targets = []; build(true); },
-    addPart(p) { if (circ.parts.some((x) => x.id === p.id)) return; const part = { id: p.id, type: p.type, opts: p.type === 'led' ? { color: p.color } : p.type === 'resistor' ? { ohms: '220' } : {} }; circ.parts.push(part); build(); changed(); },
+    load(board) { circ = { ...circ, board: board || circ.board, parts: [], wires: [] }; pending = null; targets = []; build(true); },
+    addPart(p) { if (circ.parts.some((x) => x.id === p.id)) return; const part = { id: p.id, type: p.type, opts: p.type === 'led' ? { color: p.color } : p.type === 'resistor' ? { ohms: p.opts?.ohms || '220' } : {} }; circ.parts.push(part); build(); changed(); },
     placed: () => circ.parts.map((p) => p.id),
     wires: () => circ.wires.map(([a, b]) => [termOf(a), termOf(b)]),
     rawWires: () => circ.wires.slice(),
@@ -174,6 +177,8 @@ export async function createBench({ canvas, overlay, onChange }) {
     screenPoint(term) { const m = dots[refsOf(term)[0]]; if (!m) return null; const { x, y, r } = project(m.position); return { x: x + r.left, y: y + r.top }; },
     highlight(terms) { targets = terms || []; },
     setLed(id, on) { insts[id]?.set({ on: !!on }); },
+    setPin(id, patch) { insts[id]?.set(patch); },
+    board: () => circ.board,
     press(id, down) { insts[id]?.set({ pressed: !!down }); },
   };
 }

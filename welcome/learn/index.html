@@ -1,86 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="main">
 <head>
-  <meta charset="utf-8" />
-  <script src="/welcome/_trio/boot.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Learn by building · Circuit Sim</title>
-  <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#f8f1e6" />
-  <meta name="description" content="Wire the circuit and write the code yourself. Circuit Sim checks your work and gives hints." />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/welcome/_trio/themes.css" />
-  <link rel="stylesheet" href="/welcome/learn/learn.css" />
-  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
-  <script type="module" src="/welcome/learn/learn.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn hands-on · Circuit Sim</title>
+<meta name="description" content="Beginner ESP32 and Raspberry Pi 5 lessons: wire it on a real 3D board, fill in the code, get it checked.">
+<meta name="theme-color" content="#f8f1e6">
+<link rel="icon" href="/favicon.svg">
+<script src="/welcome/learn/boot.js"></script>
+<link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/welcome/learn/learn.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
-<a class="skip" href="#bench">Skip to the lesson</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="/welcome/">Circuit Sim <span>Learn</span></a>
-  <div class="themes" role="group" aria-label="Theme">
-    <button type="button" data-set-theme="cream" aria-pressed="true">Cream</button>
-    <button type="button" data-set-theme="green" aria-pressed="false">PCB green</button>
-    <button type="button" data-set-theme="black" aria-pressed="false">PCB black</button>
-  </div>
+  <a class="brand" href="/welcome/" aria-label="Circuit Sim home"><svg class="brand-logo" viewBox="0 0 88 70" aria-hidden="true"><g><path class="waves" d="M32 15h24a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H32a9 9 0 0 1-9-9V24a9 9 0 0 1 9-9zM6 27h7M6 43h7M75 27h7M75 43h7"/><circle class="dot" cx="44" cy="35" r="6.5"/></g></svg><span class="brand-text"><span class="h">Circuit <span>Sim</span></span><p>Learn · Wire · Code</p></span></a>
+  <div class="top__r"><div id="themeMenu"></div></div>
 </header>
-<main>
-  <section class="hud" aria-label="Your progress">
-    <div class="hud__level"><span class="badge" id="level">Level 1</span> <span id="xp">0 XP</span></div>
-    <div class="bar" role="progressbar" aria-label="Lessons solved" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="bar"><i></i></div>
-    <p class="hud__count" id="count">0 of 3 lessons solved</p>
-  </section>
-  <nav class="lessons" id="lessons" aria-label="Lessons"></nav>
-  <h1 id="title">Blink an LED</h1>
-  <p class="intro" id="intro"></p>
-  <div class="step" id="step" role="status" aria-live="polite">
-    <span class="step__n" id="stepN">Step 1</span>
-    <p class="step__goal" id="stepGoal"></p>
-  </div>
-  <div class="grid">
-    <section class="card bench" id="bench" aria-labelledby="benchH">
-      <h2 id="benchH">1. Build it</h2>
-      <p class="small" id="benchHelp">Place the parts, then tap one glowing pin dot and another to add a wire. Drag to turn the board.</p>
-      <div class="tray" id="tray" role="group" aria-label="Parts to place"></div>
-      <div class="stage3d" id="stage3d">
-        <canvas id="board3d" aria-label="3D ESP32 and breadboard. Tap pin dots to wire them. Drag to rotate."></canvas>
-        <div class="overlay" id="overlay">
-          <div class="viewbar" role="toolbar" aria-label="3D view">
-            <button type="button" data-view="left" aria-label="Turn left">⟲</button>
-            <button type="button" data-view="right" aria-label="Turn right">⟳</button>
-            <button type="button" data-view="in" aria-label="Zoom in">+</button>
-            <button type="button" data-view="out" aria-label="Zoom out">−</button>
-            <button type="button" data-view="reset" aria-label="Reset view">⌂</button>
-          </div>
-          <p class="pending" id="pending" role="status" aria-live="polite"></p>
-        </div>
-      </div>
-      <div class="stage" id="stage" hidden>
-        <svg class="wires" id="wiresSvg" aria-hidden="true"></svg>
-        <div class="zone"><h3>ESP32 pins</h3><div class="pins" id="boardPins"></div></div>
-        <div class="zone"><h3>Parts</h3><div class="parts" id="parts"></div></div>
-        <div class="zone"><h3>Breadboard</h3><div class="pins" id="bbPins"></div></div>
-      </div>
-      <h3>Your wires <span id="wireCount">(0)</span></h3>
-      <ul class="wirelist" id="wireList"></ul>
-    </section>
-    <section class="card code" aria-labelledby="codeH">
-      <h2 id="codeH">2. Code it</h2>
-      <p class="small" id="codeGoal"></p>
-      <label class="vh" for="editor">Sketch editor</label>
-      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="14"></textarea>
-      <div class="actions">
-        <button type="button" class="primary" id="check">Check my circuit</button>
-        <button type="button" class="ghost" id="hold" hidden>Hold button</button>
-        <button type="button" class="ghost" id="reset">Reset lesson</button>
-      </div>
-      <div class="result" id="result" role="status" aria-live="polite"></div>
-    </section>
-  </div>
+<main id="main">
+<h1>Learn <span data-board-name>ESP32</span>, hands-on</h1><p class="intro">20 beginner lessons. Wire the parts on the 3D board, fill in the blanks in the code, then press Check.</p><nav class="boards" aria-label="Board"><a class="btn btn-ghost" data-board-link="esp32" href="?board=esp32">ESP32 · Arduino C</a><a class="btn btn-ghost" data-board-link="pi5" href="?board=pi5">Pi 5 · Python</a><a class="btn btn-ghost" href="/welcome/workbench/">Intermediate? Open the sandbox</a></nav><section class="card hud" aria-label="Your progress"><span class="badge" id="xp">0 XP</span><p id="lvl">0 lessons</p><div class="bar" role="presentation"><i id="bar"></i></div><a class="btn btn-ghost" id="testLink" href="#">Final test</a><a class="btn btn-run" id="certLink" href="#" hidden>Your certificate</a></section><details class="list card" open><summary>All lessons</summary><div id="lessonGroups"></div></details><section id="lesson" aria-live="polite">
+<p class="small" id="lnum"></p><h2 id="ltitle"></h2><p class="intro" id="lintro"></p>
+<div class="step"><span class="step__n" id="stepN">Step</span><p class="step__goal" id="stepGoal"></p></div>
+<div class="grid">
+<div class="card"><h3 class="vh">Board</h3><p class="small" id="benchHelp">Place the parts, then tap a pin and another pin to add a wire. Drag to turn the board, pinch to zoom.</p><div class="tray" id="tray"></div>
+<div class="stage3d" id="stage3d"><canvas id="board3d" aria-label="3D board: tap pins to wire"></canvas><div class="overlay" id="overlay"></div><p class="pending" id="pending"></p></div>
+<ul class="wirelist" id="wireList" aria-label="Your wires"></ul></div>
+<div class="card"><h3>Code</h3><p class="small" id="codeGoal"></p><pre class="code" id="code"></pre>
+<div class="actions"><button type="button" class="btn-run" id="check">Check</button><button type="button" class="btn-ghost" id="codeHint">Code hint</button><button type="button" class="btn-ghost" id="showCode" aria-expanded="false" aria-controls="reveal">Show the code</button><button type="button" class="btn-ghost" id="reset">Reset</button></div>
+<div class="result" id="result" role="status"></div><div class="reveal" id="reveal" hidden></div></div>
+</div></section>
 </main>
 <footer class="foot">
-  <p>Circuit Sim · hands-on lessons</p>
-  <p class="foot__credit"><a href="https://x.com/DilumSanjaya" rel="noopener">Learn ESP32 by Dilum Sanjaya</a></p>
+  <p>Lessons inspired by <a href="https://x.com/DilumSanjaya" rel="noopener">Learn ESP32 by Dilum Sanjaya</a></p>
+  <p><a href="/welcome/learn/">Learn</a> · <a href="/welcome/workbench/">Sandbox</a></p>
 </footer>
+<script type="module" src="/welcome/learn/learn.js"></script>
 </body>
 </html>
