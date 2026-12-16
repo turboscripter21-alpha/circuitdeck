@@ -523,7 +523,16 @@ export function createStage({ canvas, tagsEl, leadersEl, tipEl, viewbar, rigEl }
 
   // ------------------------------------------------------------------ wires
   function addWire(a, b, color, opts = {}) {
-    const m = opts.ribbon ? makeRibbon(a, b, opts.width, color) : makeWire(a, b, color, opts);
+    let o = opts;
+    if (!opts.ribbon && opts.bow == null) {
+      // fan neighbouring jumpers apart sideways: slot 0, +1, -1, +2, -2 ... (units scale with wire length)
+      const k = wires.children.filter((c) => !c.userData.ribbon).length;
+      const slot = k === 0 ? 0 : (k % 2 ? (k + 1) / 2 : -k / 2);
+      const horiz = Math.hypot(b.x - a.x, b.z - a.z);
+      o = { ...opts, bow: slot * Math.min(0.9, 0.12 + horiz * 0.06) };
+    }
+    const m = opts.ribbon ? makeRibbon(a, b, opts.width, color) : makeWire(a, b, color, o);
+    if (opts.ribbon) m.userData.ribbon = true;
     if (opts.pick) m.userData.pick = opts.pick;
     if (opts.info) m.userData.info = opts.info;
     wires.add(m);

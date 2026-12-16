@@ -142,13 +142,29 @@ export function glowSprite(color, size = 1.2) {
 
 // A jumper wire between two world points (smooth arc).
 export function wire(a, b, color, opts = {}) {
-  const lift = opts.lift ?? Math.min(2.2, 0.6 + a.distanceTo(b) * 0.18);
+  // Neat jumper: leaves each pin straight up for a short, fixed length (the plug),
+  // then follows a low, gentle arc. The height grows only slowly with distance and
+  // is capped, so long wires no longer make huge high loops.
+  const horiz = Math.hypot(b.x - a.x, b.z - a.z);
+  const rise = opts.rise ?? 0.22;
+  const lift = opts.lift != null ? Math.min(opts.lift, 0.3 + horiz * 0.07) : Math.min(1.0, 0.3 + horiz * 0.055);
   const up = new THREE.Vector3(0, 1, 0);
-  const p1 = a.clone().addScaledVector(up, lift * 0.55);
-  const p2 = b.clone().addScaledVector(up, lift * 0.55);
+  const p1 = a.clone().addScaledVector(up, rise);
+  const p2 = b.clone().addScaledVector(up, rise);
+  const q1 = a.clone().lerp(b, 0.22).addScaledVector(up, Math.max(rise, lift * 0.8));
+  const q2 = a.clone().lerp(b, 0.78).addScaledVector(up, Math.max(rise, lift * 0.8));
   const mid = a.clone().lerp(b, 0.5).addScaledVector(up, lift);
-  const curve = new THREE.CatmullRomCurve3([a, p1, mid, p2, b], false, 'centripetal');
-  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, opts.radius ?? 0.045, 8, false), mat(color, { roughness: 0.5 }));
+  if (opts.bow) {
+    // sideways offset so neighbouring jumpers run beside each other instead of crossing
+    const side = new THREE.Vector3(-(b.z - a.z), 0, b.x - a.x);
+    if (side.lengthSq() > 1e-8) {
+      side.normalize().multiplyScalar(opts.bow);
+      for (const q of [q1, mid, q2]) q.add(side);
+      q1.addScaledVector(side, -0.3); q2.addScaledVector(side, -0.3);
+    }
+  }
+  const curve = new THREE.CatmullRomCurve3([a, p1, q1, mid, q2, p2, b], false, 'centripetal');
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, opts.radius ?? 0.045, 8, false), mat(color, { roughness: 0.5 }));
   m.castShadow = true;
   m.userData.isWire = true;
   return m;

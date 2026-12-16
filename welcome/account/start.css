@@ -93,3 +93,10 @@ body.ob { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; 
   .path__art .net .pulse { animation: none !important; }
   .path:hover, .path:active { transform: none; }
 }
+
+/* real 3D boards on the track cards (still render shown until the 3D is live, and without WebGL) */
+.path__art[data-board3d] { position: relative; }
+.path__art[data-board3d] .board__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6px; transition: opacity 260ms ease; }
+.path__art[data-board3d] .board__stage { position: absolute; inset: 0; display: block; }
+.path__art[data-board3d] .board__stage canvas { display: block; width: 100%; height: 100%; }
+.path__art[data-board3d].is-live .board__poster { opacity: 0; }

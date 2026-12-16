@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/welcome/scrollcraft/scrollcraft.css" />
   <link rel="stylesheet" href="/welcome/welcome.css" />
   <link rel="stylesheet" href="/welcome/account/start.css" />
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
 </head>
 <body class="ob">
 <a class="skip" href="#main">Skip to content</a>
@@ -104,11 +105,9 @@
     </div>
     <div class="paths paths--two">
       <button class="path" type="button" data-track="esp32">
-        <span class="path__art" aria-hidden="true">
-          <svg viewBox="0 0 240 140">
-            <g class="chip"><rect x="70" y="22" width="100" height="96" rx="6"/><path d="M62 38h8M62 54h8M62 70h8M62 86h8M62 102h8M170 38h8M170 54h8M170 70h8M170 86h8M170 102h8"/><rect x="92" y="38" width="56" height="34" rx="4" class="shield"/><path d="M100 84h40M100 94h40M100 104h40" class="rail"/></g>
-            <path class="jump j1" d="M178 70 C206 70 206 112 222 112"/>
-          </svg>
+        <span class="path__art" aria-hidden="true" data-board3d="s3" data-label="ESP32-S3 board in 3D">
+          <img class="board__poster" src="/welcome/boards/s3.webp" width="1200" height="900" alt="" decoding="async" />
+          <span class="board__stage" data-stage></span>
         </span>
         <span class="path__kicker">Wi-Fi microcontroller</span>
         <span class="path__title">ESP32</span>
@@ -116,10 +115,9 @@
         <span class="btn btn--go path__cta">Choose ESP32 <span aria-hidden="true">→</span></span>
       </button>
       <button class="path" type="button" data-track="pi5">
-        <span class="path__art" aria-hidden="true">
-          <svg viewBox="0 0 240 140">
-            <g class="bread pi"><rect x="44" y="24" width="152" height="94" rx="8"/><path d="M56 36h128" class="hdr"/><rect x="96" y="56" width="40" height="36" rx="3" class="shield"/><rect x="150" y="60" width="30" height="26" rx="3" class="shield"/><circle cx="62" cy="104" r="6" class="hole-lg"/><circle cx="178" cy="104" r="6" class="hole-lg"/></g>
-          </svg>
+        <span class="path__art" aria-hidden="true" data-board3d="pi5" data-label="Raspberry Pi 5 board in 3D">
+          <img class="board__poster" src="/welcome/boards/pi5.webp" width="1200" height="900" alt="" decoding="async" />
+          <span class="board__stage" data-stage></span>
         </span>
         <span class="path__kicker">Linux single-board computer</span>
         <span class="path__title">Raspberry Pi 5</span>
@@ -138,5 +136,6 @@
   <nav class="foot__nav" aria-label="Footer"><a href="/welcome/">Home</a><a href="/welcome/dashboard/">Dashboard</a><a href="/welcome/learn/">Learn</a><a href="/welcome/workbench/">Sandbox</a><a href="/pi-ml/">AI Lab</a></nav>
 </footer>
 <script type="module" src="/welcome/account/start.js"></script>
+<script type="module" src="/welcome/account/track-boards.js"></script>
 </body>
 </html>
