@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <script>try{if(localStorage.getItem('circuitdeck:theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script>try{var d=document.documentElement,t=localStorage.getItem('circuitdeck:theme');if(t==='dark'||t==='pcb-green'||t==='pcb-black')d.dataset.theme='dark';if(t==='pcb-green')d.dataset.pcb='green';else if(t==='pcb-black')d.dataset.pcb='black'}catch(e){}</script>
     <script src="/shared/auth-boot.js"></script>
     <title>Gallery · Circuit Sim</title>
     <meta name="description" content="Every Circuit Sim project in one place: 20 ESP32 lessons, 29 Raspberry Pi 5 projects, 6 TinyML projects and 12 sandbox starter circuits, filterable by track and difficulty." />

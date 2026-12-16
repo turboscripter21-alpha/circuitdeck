@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- CircuitDeck: the saved theme, applied before the first paint (no flash) -->
-    <script>try{if(localStorage.getItem('circuitdeck:theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script>try{var d=document.documentElement,t=localStorage.getItem('circuitdeck:theme');if(t==='dark'||t==='pcb-green'||t==='pcb-black')d.dataset.theme='dark';if(t==='pcb-green')d.dataset.pcb='green';else if(t==='pcb-black')d.dataset.pcb='black'}catch(e){}</script>
     <script src="/shared/auth-boot.js"></script>
     <script>
       // The layout, chosen before anything is drawn (fit() in src/main.js

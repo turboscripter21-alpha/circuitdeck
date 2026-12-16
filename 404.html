@@ -6,7 +6,7 @@
     <title>Page not found · Circuit Sim</title>
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#f8f1e6" />
-    <script>try{if(localStorage.getItem('circuitdeck:theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <script>try{var d=document.documentElement,t=localStorage.getItem('circuitdeck:theme');if(t==='dark'||t==='pcb-green'||t==='pcb-black')d.dataset.theme='dark';if(t==='pcb-green')d.dataset.pcb='green';else if(t==='pcb-black')d.dataset.pcb='black'}catch(e){}</script>
     <script src="/shared/auth-boot.js"></script>
     <link rel="stylesheet" href="/shared/auth.css" />
     <script type="module" src="/shared/auth.js"></script>

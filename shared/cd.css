@@ -122,3 +122,105 @@ html.compact .console-close{width:28px;height:28px;margin:-3px}
 .cd-btn{min-height:30px}
 .cd-in input[type=range]{height:30px;margin:0}html.compact .cd-in input[type=range]{height:26px}
 .sb-name input{min-height:30px}
+
+
+/* ---------- paintbrush theme menu + PCB Green / PCB Black themes ----------
+   The theme button keeps its place and style; its sun/moon icon is now a paintbrush
+   that opens this menu (Light, Dark, PCB Green, PCB Black). The PCB themes are built on
+   the dark theme (data-theme=dark plus data-pcb), so every dark-theme rule applies and
+   only the colours change. Palettes from the landing page's PCB green / PCB black. */
+.cd-theme-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;display:flex;flex-direction:column;min-width:170px;padding:5px;border:1.5px solid var(--line,#e5d8c5);background:var(--card,#fffbf6);border-radius:12px;box-shadow:var(--shadow)}
+.cd-theme-menu[hidden]{display:none}
+.cd-theme-menu button{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--navy,#0f2239);font:600 15px var(--cond,"Barlow Semi Condensed",system-ui,sans-serif);letter-spacing:.04em;text-align:left;white-space:nowrap;cursor:pointer}
+.cd-theme-menu button:hover,.cd-theme-menu button:focus-visible{background:var(--accent-soft,#fdecdd);outline:none}
+.cd-theme-menu button[aria-checked=true]:after{content:"\2713";margin-left:auto;padding-left:10px;color:var(--accent-deep,#dc5812)}
+.cd-sw{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1.5px var(--line-strong,#d6c6af)}
+.cd-sw-light{background:linear-gradient(135deg,#f8f1e6 50%,#ef5f12 50%)}
+.cd-sw-dark{background:linear-gradient(135deg,#121821 50%,#f8772e 50%)}
+.cd-sw-pcb-green{background:linear-gradient(135deg,#0f3d2e 50%,#d08c4a 50%)}
+.cd-sw-pcb-black{background:linear-gradient(135deg,#0a0d0c 50%,#d99352 50%)}
+
+html[data-pcb=green]{
+  --bg:#0f3d2e;--bg-deep:#0a2c21;--card:#124634;--card-soft:#124634f2;--panel:#124634b8;--code-bg:#0d3527;
+  --line:#f4f1ea24;--line-strong:#f4f1ea47;--line-soft:#f4f1ea1a;--navy:#f4f1ea;--navy-2:#e3e6e1;--ink:#d6ded9;
+  --muted:#c9d3cd;--faint:#a3b5ac;--accent:#d08c4a;--accent-deep:#f0b47a;--accent-soft:#1c5540;--green:#5ef0b0;
+  --track:#1d5c45;--kw:#9cc4ff;--fn:#f0b47a;--num:#a9cdf5;--str:#8fe0a0;--gutter:#8aa399;
+  --shadow:0 12px 28px -18px #000000d9;background:#0f3d2e;
+}
+html[data-pcb=green] body{background:#0f3d2e}
+html[data-pcb=green] .artboard{background:radial-gradient(120% 90% at 40% 45%,#16523db3,transparent 60%),var(--bg)}
+html[data-pcb=green] .brand-text p,html[data-pcb=green] .clock{color:#c9d3cd}
+html[data-pcb=green] .callout,html[data-pcb=green] .tip,html[data-pcb=green] .flyout,html[data-pcb=green] .inspector{background:#124634f5}
+html[data-pcb=green] .callout p,html[data-pcb=green] .tip span,html[data-pcb=green] .insp-desc,html[data-pcb=green] .fly-text small,html[data-pcb=green] .insp-note{color:#c9d3cd}
+html[data-pcb=green] .tabs button{color:#c9d3cd}
+html[data-pcb=green] .lede,html[data-pcb=green] .features li,html[data-pcb=green] .pin-table,html[data-pcb=green] .steps li{color:#d6ded9}
+html[data-pcb=green] .feature-icon,html[data-pcb=green] .steps li:before,html[data-pcb=green] .spec-grid div{background:#16523d}
+html[data-pcb=green] .lesson-title{color:#e3e6e1}
+html[data-pcb=green] .readout,html[data-pcb=green] .view-hint{background:#f4f1ea;color:#0f3d2e}
+html[data-pcb=green] .leaders .dot-anchor{fill:#124634}
+html[data-pcb=green] .side-label{color:#c9d3cd}
+html[data-pcb=green] .switch-track,html[data-pcb=green] .insp-switch .track{background:#2a6a52}
+html[data-pcb=green] .info-card.is-expanded,html[data-pcb=green] .code-card.is-expanded{background:#0d3527fa}
+html[data-pcb=green] .console{background:#0a2c21}
+html[data-pcb=green] .console-lines{color:#d6ded9}
+html[data-pcb=green] .lesson-done{background:#2a6a52}
+html[data-pcb=green] .seg button{color:#d6ded9}
+html[data-pcb=green] .seg button.is-on{color:#0f3d2e}
+html[data-pcb=green] .insp-row label,html[data-pcb=green] .insp-label{color:#d6ded9}
+html[data-pcb=green] .code .param{color:#f0b47a}
+html[data-pcb=green] .code .str{color:#8fe0a0}
+html[data-pcb=green] .scenery .dots circle{fill:#2a6a52}
+html[data-pcb=green].compact .stage,html[data-pcb=green] html.compact .stage{background:#124634cc}
+html[data-pcb=green].compact .sidebar{background:#0d3527f7}
+html[data-pcb=green] .stage{--stage-tint:#124634}
+html[data-pcb=green] .lvl-Beginner{color:#5ef0b0}html[data-pcb=green] .lvl-Intermediate{color:#f0c46a}html[data-pcb=green] .lvl-Advanced{color:#ff9a86}
+html[data-pcb=green] body .sb-status.is-ok{color:#5ef0b0}
+
+html[data-pcb=black]{
+  --bg:#0a0d0c;--bg-deep:#060807;--card:#121816;--card-soft:#121816f2;--panel:#121816b8;--code-bg:#0e1311;
+  --line:#f3f1ea1c;--line-strong:#f3f1ea3d;--line-soft:#f3f1ea14;--navy:#f3f1ea;--navy-2:#dfe1dc;--ink:#c3cbc6;
+  --muted:#a6b1ab;--faint:#8b9791;--accent:#d99352;--accent-deep:#e3a56a;--accent-soft:#2a2118;--green:#34d399;
+  --track:#1f2823;--kw:#9cc4ff;--fn:#e3a56a;--num:#a9cdf5;--str:#8fd8a0;--gutter:#6f7a74;
+  --shadow:0 12px 28px -18px #000000d9;background:#0a0d0c;
+}
+html[data-pcb=black] body{background:#0a0d0c}
+html[data-pcb=black] .artboard{background:radial-gradient(120% 90% at 40% 45%,#172019b3,transparent 60%),var(--bg)}
+html[data-pcb=black] .brand-text p,html[data-pcb=black] .clock{color:#a6b1ab}
+html[data-pcb=black] .callout,html[data-pcb=black] .tip,html[data-pcb=black] .flyout,html[data-pcb=black] .inspector{background:#121816f5}
+html[data-pcb=black] .callout p,html[data-pcb=black] .tip span,html[data-pcb=black] .insp-desc,html[data-pcb=black] .fly-text small,html[data-pcb=black] .insp-note{color:#b3bdb7}
+html[data-pcb=black] .tabs button{color:#a6b1ab}
+html[data-pcb=black] .lede,html[data-pcb=black] .features li,html[data-pcb=black] .pin-table,html[data-pcb=black] .steps li{color:#c3cbc6}
+html[data-pcb=black] .feature-icon,html[data-pcb=black] .steps li:before,html[data-pcb=black] .spec-grid div{background:#172019}
+html[data-pcb=black] .lesson-title{color:#dfe1dc}
+html[data-pcb=black] .readout,html[data-pcb=black] .view-hint{background:#f3f1ea;color:#0a0d0c}
+html[data-pcb=black] .leaders .dot-anchor{fill:#121816}
+html[data-pcb=black] .side-label{color:#a6b1ab}
+html[data-pcb=black] .switch-track,html[data-pcb=black] .insp-switch .track{background:#2c3832}
+html[data-pcb=black] .info-card.is-expanded,html[data-pcb=black] .code-card.is-expanded{background:#0e1311fa}
+html[data-pcb=black] .console{background:#080b0a}
+html[data-pcb=black] .console-lines{color:#cdd4d0}
+html[data-pcb=black] .lesson-done{background:#2c3832}
+html[data-pcb=black] .seg button{color:#c3cbc6}
+html[data-pcb=black] .seg button.is-on{color:#0a0d0c}
+html[data-pcb=black] .insp-row label,html[data-pcb=black] .insp-label{color:#c3cbc6}
+html[data-pcb=black] .code .param{color:#e3a56a}
+html[data-pcb=black] .code .str{color:#8fd8a0}
+html[data-pcb=black] .scenery .dots circle{fill:#26302b}
+html[data-pcb=black].compact .stage,html[data-pcb=black] html.compact .stage{background:#121816cc}
+html[data-pcb=black].compact .sidebar{background:#0e1311f7}
+html[data-pcb=black] .stage{--stage-tint:#121816}
+html[data-pcb=black] .lvl-Beginner{color:#34d399}html[data-pcb=black] .lvl-Intermediate{color:#e2b659}html[data-pcb=black] .lvl-Advanced{color:#ff9a86}
+html[data-pcb=black] body .sb-status.is-ok{color:#34d399}
+/* page stylesheets with their own dark colours (canvas editor, training panel, gallery grid) */
+html[data-pcb=green] .cv-editor textarea{caret-color:#f4f1ea}
+html[data-pcb=green] .cv-files select,html[data-pcb=green] .cv-serial input{background:#0d3527}
+html[data-pcb=green] .tr-panel,html[data-pcb=green].compact .tr-panel{background:#124634f5}
+html[data-pcb=green]{--grid:rgba(244,241,234,.12)}
+html[data-pcb=black] .cv-editor textarea{caret-color:#f3f1ea}
+html[data-pcb=black] .cv-files select,html[data-pcb=black] .cv-serial input{background:#0e1311}
+html[data-pcb=black] .tr-panel,html[data-pcb=black].compact .tr-panel{background:#121816f5}
+html[data-pcb=black]{--grid:rgba(243,241,234,.1)}
+.cd-chrome:has(.cd-theme-menu:not([hidden])){z-index:80}
+.brand:has(.cd-theme-menu:not([hidden])){z-index:10}
+/* PCB green: copper text uses the landing's lighter copper (--accent-text #f0b47a) so it stays AA on the green surfaces */
+html[data-pcb=green] :is(.brand-text h1 span,.brand-text p i,.loader-title span,.tabs button.is-active,.tabs button[aria-selected=true],.sb-plus,.cd-rec em,.cd-rec-main em,.cd-user-fallback,.cd-auth-card h1 span,.cd-ai-code .cd-ai-btn){color:var(--accent-deep)}

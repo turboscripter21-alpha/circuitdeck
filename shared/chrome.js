@@ -22,23 +22,42 @@
     if (p.startsWith('/tinyml')) return 'tinyml';
     return 'esp32';
   };
-  const getTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+  // PCB Green / PCB Black are dark-based: data-theme stays "dark" (so every dark rule and
+  // the 3D stage's dark look apply) and data-pcb picks the PCB colours on top.
+  const PCB = { 'pcb-green': 'green', 'pcb-black': 'black' };
+  const META_COLOR = { light: '#f8f1e6', dark: '#121821', 'pcb-green': '#0f3d2e', 'pcb-black': '#0a0d0c' };
+  const getTheme = () => (root.dataset.pcb === 'green' ? 'pcb-green' : root.dataset.pcb === 'black' ? 'pcb-black' : root.dataset.theme === 'dark' ? 'dark' : 'light');
   function setTheme(t) {
-    if (t === 'dark') root.dataset.theme = 'dark';
-    else delete root.dataset.theme;
+    if (!META_COLOR[t]) t = 'light';
+    if (t === 'light') delete root.dataset.theme;
+    else root.dataset.theme = 'dark';
+    if (PCB[t]) root.dataset.pcb = PCB[t];
+    else delete root.dataset.pcb;
     try { localStorage.setItem(KEY, t); } catch {}
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = t === 'dark' ? '#121821' : '#f8f1e6';
+    if (meta) meta.content = META_COLOR[t];
     syncButton();
     window.dispatchEvent(new CustomEvent('cd-theme', { detail: { theme: t } }));
   }
-  let btn;
+  let btn, menuT;
+  const THEMES = [
+    { id: 'light', label: 'Light' },
+    { id: 'dark', label: 'Dark' },
+    { id: 'pcb-green', label: 'PCB Green' },
+    { id: 'pcb-black', label: 'PCB Black' },
+  ];
+  function showMenuClose() { if (menuT) { menuT.hidden = true; btn.setAttribute('aria-expanded', 'false'); } }
+  // Settings > "Dark theme" switch on the Pi 5, sandbox and canvas pages: keep it in step
+  // with the theme picked from the paintbrush menu.
+  function syncDarkSwitches() {
+    const dark = root.dataset.theme === 'dark';
+    document.querySelectorAll('input[data-set="dark"]').forEach((c) => { c.checked = dark; });
+  }
   function syncButton() {
     if (!btn) return;
-    const dark = getTheme() === 'dark';
-    btn.setAttribute('aria-pressed', String(dark));
-    btn.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
-    btn.setAttribute('aria-label', btn.title);
+    const cur = getTheme();
+    if (menuT) menuT.querySelectorAll('[data-cd-theme-item]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.cdThemeItem === cur)));
+    syncDarkSwitches();
   }
   function build() {
     const host = document.querySelector('[data-cd-chrome]') || document.querySelector('.brand');
@@ -60,13 +79,38 @@
         <svg class="spk-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/></svg>
         <svg class="spk-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
       </button>` : ''}
-      <button type="button" class="cd-theme" data-cd-theme>
-        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
-        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.3 8.3 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/></svg>
-      </button>`;
+      <button type="button" class="cd-theme" data-cd-theme title="Change theme" aria-label="Change theme" aria-haspopup="menu" aria-expanded="false" aria-controls="cd-theme-menu">
+        <svg class="brush" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 9.2 12z"/><path d="M9.2 12c-2.2 0-3.7 1.6-3.7 3.6 0 1.6-1 2.9-2.5 3.4 1 1.4 2.8 2 4.6 2 3 0 5.2-2.3 5.2-5.2z"/></svg>
+      </button>
+      <div class="cd-theme-menu" id="cd-theme-menu" role="menu" aria-label="Themes" hidden>
+        ${THEMES.map((t) => `<button type="button" role="menuitemradio" data-cd-theme-item="${t.id}" aria-checked="false"><span class="cd-sw cd-sw-${t.id}" aria-hidden="true"></span>${t.label}</button>`).join('')}
+      </div>`;
     host.appendChild(wrap);
     btn = wrap.querySelector('[data-cd-theme]');
-    btn.addEventListener('click', () => setTheme(getTheme() === 'dark' ? 'light' : 'dark'));
+    menuT = wrap.querySelector('.cd-theme-menu');
+    const items = () => [...menuT.querySelectorAll('[data-cd-theme-item]')];
+    const showMenu = (on, focus) => {
+      menuT.hidden = !on;
+      btn.setAttribute('aria-expanded', String(on));
+      if (on && focus !== false) (menuT.querySelector('[aria-checked=true]') || items()[0]).focus();
+    };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); showMenu(menuT.hidden, e.detail === 0); });
+    btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); showMenu(true); } });
+    menuT.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cd-theme-item]');
+      if (!b) return;
+      setTheme(b.dataset.cdThemeItem);
+      showMenu(false);
+      btn.focus();
+    });
+    menuT.addEventListener('keydown', (e) => {
+      const list = items(), i = list.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); list[(i + list.length - 1) % list.length].focus(); }
+      if (e.key === 'Escape') { e.preventDefault(); showMenu(false); btn.focus(); }
+      if (e.key === 'Tab') showMenu(false);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menuT.hidden) { showMenu(false); btn.focus(); } });
     const menu = wrap.querySelector('.cd-menu');
     menu.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -75,6 +119,7 @@
     });
     document.addEventListener('click', (e) => {
       if (!wrap.contains(e.target)) { wrap.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); }
+      if (menuT && !menuT.hidden && !menuT.contains(e.target) && !btn.contains(e.target)) showMenuClose();
     });
     // keyboard shortcuts of the ESP32 track must not fire while typing/pressing here
     wrap.addEventListener('keydown', (e) => e.stopPropagation());
@@ -151,5 +196,5 @@
     const sc = document.createElement('script'); sc.src = '/shared/ai.js'; sc.defer = true; document.head.appendChild(sc);
   }
   // the theme may change in another tab
-  window.addEventListener('storage', (e) => { if (e.key === KEY) setTheme(e.newValue === 'dark' ? 'dark' : 'light'); });
+  window.addEventListener('storage', (e) => { if (e.key === KEY) setTheme(e.newValue); });
 })();
