@@ -28,7 +28,7 @@ PHRASES = {  # multi-word -> vocab word (applied before single words)
     "sweet pepper": "sweet_pepper", "lawn mower": "lawn_mower", "pickup truck": "pickup_truck",
     "aquarium fish": "aquarium_fish", "maple tree": "maple_tree", "oak tree": "oak_tree", "palm tree": "palm_tree",
     "pine tree": "pine_tree", "willow tree": "willow_tree", "middle aged": "middle_aged", "middle-aged": "middle_aged",
-    "south asian": "indian", "east asian": "asian", "old man": "old man", "old woman": "old woman",
+    "south asian": "south_asian", "east asian": "east_asian",
     "race car": "automobile", "sports car": "automobile", "street car": "streetcar",
 }
 PERSON_NOUNS = {
@@ -43,7 +43,7 @@ PERSON_NOUNS = {
 }
 ETH_WORDS = {"white": "white", "caucasian": "white", "european": "white", "black": "black", "african": "black",
              "asian": "asian", "chinese": "asian", "japanese": "asian", "korean": "asian", "vietnamese": "asian",
-             "indian": "indian", "desi": "indian", "pakistani": "indian", "bangladeshi": "indian",
+             "indian": "indian", "south_asian": "indian", "east_asian": "asian", "desi": "indian", "pakistani": "indian", "bangladeshi": "indian",
              "latino": "other", "latina": "other", "hispanic": "other", "arab": "other", "mixed": "other"}
 AGE_WORDS = {"teen": "young", "teenage": "young", "teenager": "young", "young": "young", "youth": "young",
              "student": "young", "adult": "adult", "middle_aged": "middle_aged", "mature": "middle_aged",
@@ -63,9 +63,8 @@ def parse_prompt(prompt: str) -> dict:
     text = " " + re.sub(r"[^a-z0-9\- ]+", " ", (prompt or "").lower()) + " "
     for ph, rep in PHRASES.items():
         text = text.replace(" " + ph + " ", " " + rep.replace(" ", "_") + " ")
-    toks = [SYNONYMS.get(t, t) for t in text.split()]
-    toks = [t.replace("old_man", "old man").replace("old_woman", "old woman") for t in toks]
-    toks = " ".join(toks).split()
+    pairs = [(t.replace("_", " "), SYNONYMS.get(t, t)) for t in text.split()]  # (as typed, vocabulary form)
+    toks = [t for _, t in pairs]
     is_person = any(t in PERSON_NOUNS for t in toks)
     words, understood, ignored = [], [], []
 
@@ -78,18 +77,17 @@ def parse_prompt(prompt: str) -> dict:
     # numbers -> age ('30 year old', 'aged 70', '40s')
     m = re.search(r"\b(\d{1,3})\s*-?\s*(?:years?|yrs?|y/?o)\b", text) or re.search(r"\baged?\s+(\d{1,3})\b", text) \
         or re.search(r"\b(\d)0s\b", text)
-    for t in toks:
+    for shown, t in pairs:
         if t in PERSON_NOUNS:
-            add(PERSON_NOUNS[t] + ["person"], t)
+            add(PERSON_NOUNS[t] + ["person"], shown)
         elif is_person and t in ETH_WORDS:
-            add([f"eth_{ETH_WORDS[t]}"], t)
+            add([f"eth_{ETH_WORDS[t]}"], shown)
         elif is_person and t in AGE_WORDS:
-            add([f"age_{AGE_WORDS[t]}"], t.replace("_", "-"))
+            add([f"age_{AGE_WORDS[t]}"], shown)
         elif t in COLORS and not (t == "orange" and not any(_singular(x) and x != "orange" for x in toks)):
-            add([f"color_{t}"], t)
+            add([f"color_{t}"], shown)
         elif _singular(t):
-            w = _singular(t)
-            add([w], t.replace("_", " "))
+            add([_singular(t)], shown)
         elif t in STOP or t.isdigit() or re.fullmatch(r"\d0s|years?|yrs?|y/?o|aged?", t):
             continue
         else:

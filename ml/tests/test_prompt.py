@@ -30,6 +30,7 @@ def test_reports_understood_and_ignored():
     assert r["understood"] == ["dogs"] and r["ignored"] == ["two", "beach"]
     assert parse_prompt("the mango")["words"] == []   # no partial-word matches
     r = parse_prompt("a red car")
+    assert r["understood"] == ["red", "car"]
     assert r["ids"] == [INDEX[w] for w in r["words"]]
 
 
