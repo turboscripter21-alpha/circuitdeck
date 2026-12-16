@@ -24,13 +24,18 @@ export async function createBench({ canvas, overlay, onChange }) {
   const leaders = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   overlay.append(tip, tags, leaders);
   const stage = createStage({ canvas, tagsEl: tags, leadersEl: leaders, tipEl: tip, viewbar: overlay.querySelector('.viewbar') });
-  stage.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); // DPR cap
+  // DPR cap 1.5, also when the stage's own quality governor resets the ratio
+  const setPR = stage.renderer.setPixelRatio.bind(stage.renderer);
+  stage.renderer.setPixelRatio = (r) => setPR(Math.min(r || 1, 1.5));
+  stage.renderer.setPixelRatio(devicePixelRatio || 1);
   stage.resize();
-  // pause when off-screen or the tab is hidden
-  let onScreen = true;
-  const sync = () => (onScreen && !document.hidden ? stage.start() : stage.stop());
-  new IntersectionObserver((es) => { onScreen = es[0].isIntersecting; sync(); }).observe(canvas);
-  document.addEventListener('visibilitychange', sync);
+  // pause when off-screen or the tab is hidden (newer stages pause by themselves and have no start())
+  if (stage.start) {
+    let onScreen = true;
+    const sync = () => (onScreen && !document.hidden ? stage.start() : stage.stop());
+    new IntersectionObserver((es) => { onScreen = es[0].isIntersecting; sync(); }).observe(canvas);
+    document.addEventListener('visibilitychange', sync);
+  }
 
   const arrow = Object.assign(document.createElement('div'), { className: 'arrow3d', hidden: true, textContent: '▼' });
   arrow.setAttribute('aria-hidden', 'true');
