@@ -109,8 +109,7 @@ export function certificatePdf({ name, board, date, score, id }) {
     text('F3', 15, who, cx - width('F3', who, 15) / 2, sigY - 19);
     text('F4', 11, role, cx - width('F4', role, 11) / 2, sigY - 33, '0.29 0.29 0.29');
   };
-  sig(222, 'Circuit Sim Learn', 'Course Team');
-  sig(W - 222, 'Maverick', 'Founder');
+  text('F3', 15, 'Circuit Sim Team', W / 2 - width('F3', 'Circuit Sim Team', 15) / 2, 70);
   const cx = W / 2, cy = 124;
   let teeth = '';
   for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; teeth += circle(cx + 33 * Math.cos(a), cy + 33 * Math.sin(a), 4.4) + ' '; }
