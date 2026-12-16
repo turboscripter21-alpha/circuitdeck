@@ -3,6 +3,16 @@
   "cleanUrls": false,
   "redirects": [
     {
+      "source": "/welcome/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/welcome",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {

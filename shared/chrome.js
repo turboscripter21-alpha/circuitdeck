@@ -6,7 +6,7 @@
   const KEY = 'circuitdeck:theme';
   const root = document.documentElement;
   const TRACKS = [
-    { id: 'esp32', href: '/', label: 'ESP32' },
+    { id: 'esp32', href: '/esp32/', label: 'ESP32' },
     { id: 'pi5', href: '/pi5/', label: 'Pi 5' },
     { id: 'tinyml', href: '/tinyml/', label: 'TinyML' },
     { id: 'sandbox', href: '/sandbox/', label: 'Sandbox' },

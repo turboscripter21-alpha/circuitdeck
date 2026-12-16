@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="cream" data-v="a">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Circuit Sim: learn ESP32 and Raspberry Pi 5 by wiring and coding real 3D boards</title>
+  <meta name="description" content="Learn the ESP32 and Raspberry Pi 5 in your browser. Write the code, do the wiring, run it on real 3D boards. Lessons, a breadboard playground, projects and Raspberry Pi AI." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#f8f1e6" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script>
+    /* Before first paint: ?theme= wins and is saved, then localStorage, then cream. ?v=a|b picks the variation. */
+    (function () {
+      var ok = { cream: 1, green: 1, black: 1 }, t = 'cream', k = 'cs-landing-theme', q = new URLSearchParams(location.search);
+      try {
+        var p = q.get('theme');
+        if (p && ok[p]) { t = p; localStorage.setItem(k, p); }
+        else { var s = localStorage.getItem(k); if (s && ok[s]) t = s; }
+      } catch (e) {}
+      var d = document.documentElement;
+      d.setAttribute('data-theme', t);
+      d.setAttribute('data-v', q.get('v') === 'b' ? 'b' : 'a');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.setAttribute('data-still', '');
+    })();
+  </script>
+  <link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/barlow-latin-500-normal-BPAOfeC8.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../boards/esp32-720.webp" as="image" fetchpriority="high" />
+  <link rel="stylesheet" href="pro.css" />
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- The demo: one fixed live desk with the real 3D ESP32 and Raspberry Pi 5. The camera travels as you scroll. -->
+<div class="stage" aria-hidden="true" data-stage>
+  <div class="stage__gl" data-gl></div>
+  <img class="poster" data-poster src="../boards/esp32-720.webp" width="720" height="540" alt="" decoding="async" fetchpriority="high" />
+  <div class="stills" data-stills hidden>
+    <img data-still-of="esp32" src="../boards/esp32-720.webp" width="720" height="540" alt="" loading="lazy" decoding="async" />
+    <img data-still-of="pi5" src="../boards/pi5-720.webp" width="720" height="540" alt="" loading="lazy" decoding="async" />
+  </div>
+  <div class="tags" data-tags>
+    <span class="tag" data-tag="led"><b>LED</b> GPIO 2</span>
+    <span class="tag" data-tag="dht22"><b>DHT22</b> GPIO 4</span>
+    <span class="tag" data-tag="oled"><b>OLED</b> I2C, GPIO 21 and 22</span>
+  </div>
+  <div class="finder" data-finder>
+    <i class="finder__c finder__c--tl"></i><i class="finder__c finder__c--tr"></i><i class="finder__c finder__c--bl"></i><i class="finder__c finder__c--br"></i>
+    <span class="finder__hud"><b>CAM0</b> Camera Module 3 <span>1280 &times; 720</span></span>
+    <svg class="finder__lock" data-lock><rect data-lock-rect x="0" y="0" width="0" height="0" pathLength="100" /></svg>
+    <span class="finder__read" data-read>QR: hello from the ESP32</span>
+  </div>
+  <!-- variation B: the hero window's copper frame -->
+  <div class="frame" data-frame aria-hidden="true"></div>
+</div>
+
+<header class="top">
+  <a class="mark" href="/welcome/pro/" aria-label="Circuit Sim, home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M25 17h14a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7V24a7 7 0 0 1 7-7zM7 26h5M7 38h5M52 26h5M52 38h5"/></g><circle cx="32" cy="32" r="4.6" fill="currentColor"/></svg>
+    <span>Circuit Sim</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#learn">Learn</a>
+    <a href="#playground">Playground</a>
+    <a href="#projects">Projects</a>
+    <a href="#ai">Pi AI</a>
+  </nav>
+  <div class="themes" role="group" aria-label="Colour theme">
+    <button type="button" class="sw sw--cream" data-theme-set="cream" aria-pressed="true"><i aria-hidden="true"></i><span>Cream</span></button>
+    <button type="button" class="sw sw--green" data-theme-set="green" aria-pressed="false"><i aria-hidden="true"></i><span>Green</span></button>
+    <button type="button" class="sw sw--black" data-theme-set="black" aria-pressed="false"><i aria-hidden="true"></i><span>Black</span></button>
+  </div>
+</header>
+
+<main id="main" class="track">
+
+  <section class="wp wp--hero" data-wp="hero" data-shot="hero" data-side="lead" aria-labelledby="hero-h">
+    <div class="card card--hero">
+      <p class="kicker">ESP32 and Raspberry Pi 5, in your browser</p>
+      <h1 id="hero-h" class="h1"><span class="ha">Learn electronics by wiring it and coding it yourself.</span><span class="hb">Your electronics lab, running on real 3D boards.</span></h1>
+      <p class="lede">Circuit Sim puts a real ESP32 and a Raspberry Pi 5 on a bench in your browser. Write the code, connect the wires, press Run, and watch the board answer. No hardware to buy and nothing to install.</p>
+      <div class="cta">
+        <a class="btn btn--main" href="#level" data-start>Get started</a>
+        <a class="btn btn--line" href="/welcome/signin/">Sign in with email</a>
+      </div>
+      <a class="btn btn--go" href="/welcome/signin/" data-signin><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Continue with Google</span></a>
+    </div>
+    <!-- variation B: slot for the framed live demo under the hero copy -->
+    <div class="slot" data-slot aria-hidden="true"></div>
+  </section>
+
+  <section class="wp" id="learn" data-wp="learn" data-shot="blink" data-side="trail" aria-labelledby="learn-h">
+    <div class="card">
+      <h2 id="learn-h" class="h2">Learn: write the code, do the wiring.</h2>
+      <p>Lessons hand you the goal, not the answer. You type the Arduino or Python yourself and connect the parts pin by pin. Then the board on screen runs exactly what you built, so a loose wire or a wrong pin shows up right away.</p>
+      <pre class="code" aria-label="Arduino code for the first lesson"><code><span class="k">pinMode</span>(<span class="n">2</span>, OUTPUT);
+<span class="k">digitalWrite</span>(<span class="n">2</span>, HIGH);</code></pre>
+      <p class="note">Lesson one: blink the LED on GPIO 2.</p>
+    </div>
+  </section>
+
+  <section class="wp" id="playground" data-wp="playground" data-shot="sensors" data-side="lead" aria-labelledby="play-h">
+    <div class="card">
+      <h2 id="play-h" class="h2">Playground: a breadboard of your own.</h2>
+      <p>Drop an LED, a sensor or a screen onto the breadboard, join pin to pin and try ideas that no lesson covers. Break things freely: unplug, rewire and run again.</p>
+      <ul class="chips" aria-label="Parts on the bench"><li>LED</li><li>DHT22</li><li>OLED</li><li>NeoPixel</li><li>Camera</li></ul>
+    </div>
+  </section>
+
+  <section class="wp" id="projects" data-wp="projects" data-shot="pi5" data-side="trail" aria-labelledby="proj-h">
+    <div class="card">
+      <h2 id="proj-h" class="h2">Projects: build something that works.</h2>
+      <p>Take a full project from wiring diagram to working code, in Arduino on the ESP32 or Python on the Raspberry Pi 5, at Beginner, Intermediate or Advanced level.</p>
+      <ul class="index">
+        <li>Traffic lights</li><li>Weather station</li><li>Ultrasonic radar</li><li>OLED status screen</li>
+        <li>NeoPixel ring</li><li>QR code reader</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wp wp--peak" id="ai" data-wp="ai" data-shot="lens" data-side="foot" data-hold="0.05,0.62" aria-labelledby="ai-h">
+    <div class="card card--peak">
+      <h2 id="ai-h" class="h2">Raspberry Pi AI: the camera sees, the Pi thinks.</h2>
+      <p>Here the Pi 5's Camera Module 3 looks at the ESP32's screen and reads the code on it. From there, the AI side of the Pi goes further.</p>
+      <ul class="ailist">
+        <li><b>TinyML</b><span>Train small models and run them on the board: gestures, a wake word, detecting a person.</span></li>
+        <li><b>Small language model chat</b><span>Chat with a compact language model running locally on the Pi.</span></li>
+        <li><b>Local image generation</b><span>Make images on the Pi itself, without sending anything away.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wp wp--close" id="level" data-wp="level" data-shot="close" data-side="centre" aria-labelledby="level-h">
+    <div class="card card--close card--level">
+      <h2 id="level-h" class="h2">Where are you starting from?</h2>
+      <p>Pick your level and we will open the Sandbox for you. You can change it later.</p>
+      <div class="levels3" role="group" aria-labelledby="level-h">
+        <button type="button" class="lvl" data-level="beginner" aria-pressed="false"><b>Beginner</b><span>New to boards and code. Start with LEDs and simple circuits.</span></button>
+        <button type="button" class="lvl" data-level="intermediate" aria-pressed="false"><b>Intermediate</b><span>You have wired a few parts and written some code. Move on to sensors and screens.</span></button>
+        <button type="button" class="lvl" data-level="advanced" aria-pressed="false"><b>Advanced</b><span>Comfortable with code and wiring. Go for cameras, networking and AI.</span></button>
+      </div>
+      <p class="saved" data-level-saved hidden></p>
+      <div class="cta cta--alt">
+        <a class="btn btn--go" href="/welcome/signin/" data-signin><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Continue with Google</span></a>
+        <a class="btn btn--line" href="/welcome/signin/">Sign in with email</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Signature: a level rail. It fills as you scroll the features and turns into your chosen level at the end. -->
+<nav class="rail" data-rail aria-label="Page sections">
+  <ol>
+    <li><a href="#learn" data-rail-to="learn"><i aria-hidden="true"></i><span>Learn</span></a></li>
+    <li><a href="#playground" data-rail-to="playground"><i aria-hidden="true"></i><span>Playground</span></a></li>
+    <li><a href="#projects" data-rail-to="projects"><i aria-hidden="true"></i><span>Projects</span></a></li>
+    <li><a href="#ai" data-rail-to="ai"><i aria-hidden="true"></i><span>Pi AI</span></a></li>
+    <li><a href="#level" data-rail-to="level"><i aria-hidden="true"></i><span data-rail-level>Your level</span></a></li>
+  </ol>
+</nav>
+
+<footer class="foot"><nav aria-label="More"><a href="/welcome/pro/?v=b">Landing version B</a> · <a href="/esp32/">ESP32 track</a> · <a href="/pi5/">Pi 5 track</a> · <a href="/welcome/learn/">Learn</a> · <a href="/welcome/dashboard/">Dashboard</a></nav></footer>
+
+<script src="pro.js" defer></script>
+</body>
+</html>
