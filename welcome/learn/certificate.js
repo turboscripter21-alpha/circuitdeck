@@ -18,7 +18,8 @@ if (b.certificate) show(b.certificate);
 else if (!eligible) box.innerHTML = '<h2>Not unlocked yet</h2><p>You need all ' + b.total + ' lessons (' + b.done + ' done) and ' + Math.round(pm * 100) + '% on the final test (best ' + Math.round((b.test.best || 0) * 100) + '%).</p><p><a class="btn btn-run" href="/welcome/learn/?board=' + BOARD + '">Back to the lessons</a></p>';
 else {
   let nm = ''; try { nm = localStorage.getItem('cs-learn-name') || ''; } catch {}
-  box.innerHTML = '<h2>Well done! You passed with ' + Math.round(b.test.best * 100) + '%</h2><form id="nf"><div class="field"><label for="nm">Your name as it should appear</label><input id="nm" maxlength="60" required autocomplete="name" value="' + esc(nm) + '"></div><button class="btn-run" type="submit">Create my certificate</button></form>';
-  $('#nf').onsubmit = (e) => { e.preventDefault(); const name = $('#nm').value.trim(); if (!name) return; try { localStorage.setItem('cs-learn-name', name); } catch {} const c = { name, date: today(), score: Math.round(b.test.best * 100) / 100 }; c.id = makeId({ ...c, board: BOARD }); setCertificate(BOARD, { id: c.id, name: c.name, date: c.date, score: c.score }); show(c); };
+  box.innerHTML = '<h2>Well done! You passed with ' + Math.round(b.test.best * 100) + '%</h2><form id="nf"><div class="field"><label for="nm">Your name as it should appear</label><input id="nm" maxlength="60" required aria-required="true" autocomplete="name" value="' + esc(nm) + '"></div><button class="btn-run" type="submit">Create my certificate</button></form>';
+  $('#nm').addEventListener('input', () => $('#nm').setCustomValidity(''));
+  $('#nf').onsubmit = (e) => { e.preventDefault(); const name = $('#nm').value.trim(); if (!name) { $('#nm').value = ''; $('#nm').setCustomValidity('Please type your name.'); $('#nm').reportValidity(); $('#nm').focus(); return; } try { localStorage.setItem('cs-learn-name', name); } catch {} const c = { name, date: today(), score: Math.round(b.test.best * 100) / 100 }; c.id = makeId({ ...c, board: BOARD }); setCertificate(BOARD, { id: c.id, name: c.name, date: c.date, score: c.score }); show(c); };
 }
 window.__cert = { ready: true };

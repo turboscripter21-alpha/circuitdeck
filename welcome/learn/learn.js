@@ -197,6 +197,12 @@ if (TEST && getBoard(BOARD).done < L.length && !qs.has('force')) {
   renderList();
 } else {
   const want = qs.get('lesson'); const i = want ? LIST.findIndex((l) => l.id === want) : -1;
-  open(i >= 0 ? i : TEST ? 0 : Math.min(firstOpen(), L.length - 1));
+  const latest = TEST ? 0 : Math.min(firstOpen(), L.length - 1);
+  if (!TEST && i >= 0 && i > latest && !qs.has('all')) {
+    open(latest);
+    const n = document.createElement('p'); n.className = 'hint'; n.id = 'lockNote'; n.setAttribute('role', 'status');
+    n.textContent = 'Lesson ' + LIST[i].n + ' (' + LIST[i].title + ') is still locked. Here is your latest unlocked lesson.';
+    $('#lesson').insertBefore(n, $('#lesson').firstChild);
+  } else open(i >= 0 ? i : latest);
 }
 window.__learn = { ready: true, bench, board: BOARD, mode: TEST ? 'test' : 'lessons', cur: () => cur, open, check, list: LIST };
