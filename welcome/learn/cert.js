@@ -21,8 +21,9 @@ export function verifyId(id) {
     return { ok: true, name, board, boardName: BOARD[board], date, score: +pct / 100 };
   } catch { return { ok: false }; }
 }
-// A one-page A4 landscape certificate PDF, drawn by hand with PDF vector ops (no libraries).
-// Fonts: built-in Times (serif, italic for the name) and Helvetica. Matches the on-page design in certview.js.
+// A one-page A4 landscape certificate PDF, drawn by hand with PDF vector ops (no libraries), matching the
+// certificate page (certview.js): navy frame, cream sheet, gold inner border and Art-Deco stepped corners,
+// arched serif title, serif name with gold underline, two signatures and a gold scalloped seal.
 const HW = { ' ': 278, '!': 278, '"': 355, '#': 556, '$': 556, '%': 889, '&': 667, "'": 191, '(': 333, ')': 333, '*': 389, '+': 584, ',': 278, '-': 333, '.': 278, '/': 278, ':': 278, ';': 278, '<': 584, '=': 584, '>': 584, '?': 556, '@': 1015, '[': 278, ']': 278, '^': 469, '_': 556, '{': 334, '|': 260, '}': 334, '~': 584,
   A: 667, B: 667, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 500, K: 667, L: 556, M: 833, N: 722, O: 778, P: 667, Q: 778, R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611,
   a: 444, b: 500, c: 444, d: 500, e: 444, f: 333, g: 500, h: 500, i: 278, j: 278, k: 500, l: 278, m: 778, n: 500, o: 500, p: 500, q: 500, r: 333, s: 389, t: 278, u: 500, v: 500, w: 722, x: 500, y: 500, z: 444 };
@@ -35,133 +36,92 @@ const TI = { ...TR, A: 611, B: 611, C: 667, D: 722, E: 611, F: 611, G: 722, H: 7
 const WIDTHS = { F1: HW, F2: HB, F3: TR, F4: TI };
 const width = (font, s, size, spacing = 0) => { const t = WIDTHS[font]; let w = 0; for (const ch of s) w += (ch >= '0' && ch <= '9' ? 500 : (t[ch] ?? 556)); return w * size / 1000 + spacing * Math.max(0, s.length - 1); };
 
+
 export function certificatePdf({ name, board, date, score, id }) {
   const clean = (s) => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e\u00b7]/g, '?');
   const esc = (s) => clean(s).replace(/([()\\])/g, '\\$1');
   const W = 842, H = 595;
-  const NAVY = '0.059 0.133 0.224', GOLD = '0.659 0.518 0.235', GOLD2 = '0.722 0.592 0.353', INK = '0.23 0.275 0.33', ORANGE = '0.851 0.345 0.102', GOLDT = '0.541 0.416 0.184';
+  const NAVY = '0.078 0.149 0.247', CREAM = '0.965 0.945 0.902', GOLD = '0.659 0.573 0.353', BLACK = '0.106 0.106 0.106', GREY = '0.227 0.227 0.227';
   const o = [];
-  const text = (font, size, s, x, y, col = NAVY, spacing = 0) => o.push('BT /' + font + ' ' + size + ' Tf ' + spacing + ' Tc ' + col + ' rg ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' Td (' + esc(s) + ') Tj ET');
-  const center = (font, size, s, y, col = NAVY, spacing = 0) => text(font, size, s, (W - width(font, clean(s), size, spacing)) / 2, y, col, spacing);
-  const rect = (x, y, w, h, lw, col) => o.push(col + ' RG ' + lw + ' w ' + x + ' ' + y + ' ' + w + ' ' + h + ' re S');
-  const path = (d, lw, col) => o.push(col + ' RG ' + lw + ' w ' + d + ' S');
+  const text = (font, size, s, x, y, col = BLACK, spacing = 0) => o.push('BT /' + font + ' ' + size + ' Tf ' + spacing + ' Tc ' + col + ' rg ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' Td (' + esc(s) + ') Tj ET');
+  const center = (font, size, s, y, col = BLACK, spacing = 0) => text(font, size, s, (W - width(font, clean(s), size, spacing)) / 2, y, col, spacing);
+  const line = (x1, y1, x2, y2, lw, col) => o.push(col + ' RG ' + lw + ' w ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' m ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' l S');
+  const poly = (pts, lw, col) => o.push(col + ' RG ' + lw + ' w ' + pts.map((p, i) => p[0].toFixed(2) + ' ' + p[1].toFixed(2) + (i ? ' l' : ' m')).join(' ') + ' S');
+  const rectS = (x, y, w, h, lw, col) => o.push(col + ' RG ' + lw + ' w ' + x + ' ' + y + ' ' + w + ' ' + h + ' re S');
   const circle = (cx, cy, r) => { const k = 0.5523 * r; const f = (n) => n.toFixed(2); return f(cx + r) + ' ' + f(cy) + ' m ' + f(cx + r) + ' ' + f(cy + k) + ' ' + f(cx + k) + ' ' + f(cy + r) + ' ' + f(cx) + ' ' + f(cy + r) + ' c ' + f(cx - k) + ' ' + f(cy + r) + ' ' + f(cx - r) + ' ' + f(cy + k) + ' ' + f(cx - r) + ' ' + f(cy) + ' c ' + f(cx - r) + ' ' + f(cy - k) + ' ' + f(cx - k) + ' ' + f(cy - r) + ' ' + f(cx) + ' ' + f(cy - r) + ' c ' + f(cx + k) + ' ' + f(cy - r) + ' ' + f(cx + r) + ' ' + f(cy - k) + ' ' + f(cx + r) + ' ' + f(cy) + ' c'; };
-  const wave = (horiz, fixed, from, to, amp, flip) => { let d = ''; for (let t = from; t <= to; t += 2) { const s = Math.sin((t - from) / 10.7) * amp * (flip ? -1 : 1); d += (t === from ? '' : ' ') + (horiz ? t.toFixed(1) + ' ' + (fixed + s).toFixed(1) : (fixed + s).toFixed(1) + ' ' + t.toFixed(1)) + (t === from ? ' m' : ' l'); } return d; };
-  const chip = (ox, oy, sc, stroke, sw, dot) => {
-    o.push('q ' + sc.toFixed(4) + ' 0 0 ' + (-sc).toFixed(4) + ' ' + ox.toFixed(2) + ' ' + oy.toFixed(2) + ' cm ' + stroke + ' RG ' + sw + ' w 1 J');
-    o.push('32 15 m 56 15 l 60.97 15 65 19.03 65 24 c 65 46 l 65 50.97 60.97 55 56 55 c 32 55 l 27.03 55 23 50.97 23 46 c 23 24 l 23 19.03 27.03 15 32 15 c S');
-    o.push('6 27 m 13 27 l 6 43 m 13 43 l 75 27 m 82 27 l 75 43 m 82 43 l S');
-    o.push(dot + ' rg ' + circle(44, 35, 6.5) + ' f Q');
-  };
 
-  o.push('0.984 0.965 0.918 rg 0 0 ' + W + ' ' + H + ' re f');
-  rect(9, 9, W - 18, H - 18, 4.5, NAVY);
-  rect(16, 16, W - 32, H - 32, 1.6, GOLD);
-  let ticks = '';
-  for (let x = 36; x <= W - 36; x += 8) ticks += x + ' 27 m ' + x + ' 22 l ' + x + ' ' + (H - 27) + ' m ' + x + ' ' + (H - 22) + ' l ';
-  for (let y = 36; y <= H - 36; y += 8) ticks += '27 ' + y + ' m 22 ' + y + ' l ' + (W - 27) + ' ' + y + ' m ' + (W - 22) + ' ' + y + ' l ';
-  path(ticks, 0.7, GOLD);
-  rect(34, 34, W - 68, H - 68, 1, NAVY);
-  rect(39, 39, W - 78, H - 78, 0.6, GOLD);
-  path(wave(true, 47, 44, W - 44, 3, false), 0.6, GOLD2);
-  path(wave(true, H - 47, 44, W - 44, 3, true), 0.6, GOLD2);
-  path(wave(false, 47, 44, H - 44, 3, false), 0.6, GOLD2);
-  path(wave(false, W - 47, 44, H - 44, 3, true), 0.6, GOLD2);
+  // navy frame + cream sheet
+  o.push(NAVY + ' rg 0 0 ' + W + ' ' + H + ' re f');
+  o.push(CREAM + ' rg 15 15 ' + (W - 30) + ' ' + (H - 30) + ' re f');
+  // gold inner border
+  const bx = 42, by = 37, bw = W - 84, bh = H - 74;
+  rectS(bx, by, bw, bh, 1.4, GOLD);
+  // Art-Deco stepped corners (top-left coordinates, mirrored)
   const corner = (cx, cy, sx, sy) => {
-    o.push('q ' + sx + ' 0 0 ' + sy + ' ' + cx + ' ' + cy + ' cm');
-    o.push(GOLD + ' RG 1 w 0 -38 m 0 -17 17 0 38 0 c S');
-    o.push(NAVY + ' RG 0.6 w 0 -30 m 0 -13 13 0 30 0 c S');
-    path(circle(18, -18, 4.2), 0.9, GOLD);
-    o.push(GOLD + ' RG 0.6 w 18 -27 m 18 -9 l 9 -18 m 27 -18 l S');
-    o.push(NAVY + ' RG 0.8 w 38 -5 m 52 -5 60 -9 68 -16 c 5 -38 m 5 -52 9 -60 16 -68 c S');
-    o.push('Q');
+    const P = (pts) => pts.map(([x, y]) => [cx + sx * x, cy + sy * y]);
+    poly(P([[0, 70], [0, 0], [101, 0]]), 1.9, GOLD);
+    poly(P([[7, 62], [7, 7], [93, 7]]), 1.3, GOLD);
+    poly(P([[14, 54], [14, 21], [21, 21], [21, 14], [87, 14]]), 1.3, GOLD);
+    rectS(Math.min(cx + sx * 14, cx + sx * 21), Math.min(cy + sy * 14, cy + sy * 21), 7, 7, 1.3, GOLD);
   };
-  corner(19, H - 19, 1, 1); corner(W - 19, H - 19, -1, 1); corner(19, 19, 1, -1); corner(W - 19, 19, -1, -1);
+  const ox = 30, oy = 26;
+  corner(ox, H - oy, 1, -1); corner(W - ox, H - oy, -1, -1); corner(ox, oy, 1, 1); corner(W - ox, oy, -1, 1);
 
-  const lw = 40, lh = lw * 70 / 88, lx = W / 2 - 72, ly = 526;
-  chip(lx, ly + lh, lw / 88, NAVY, 3.2, ORANGE);
-  const wmSize = 22, wA = width('F2', 'CIRCUIT ', wmSize, 1.2);
-  const wx = lx + lw + 8;
-  text('F2', wmSize, 'CIRCUIT ', wx, ly + 7, NAVY, 1.2);
-  text('F2', wmSize, 'SIM', wx + wA, ly + 7, ORANGE, 1.2);
-  center('F2', 10, 'LEARN  ·  WIRE  ·  CODE', 508, GOLDT, 3.2);
+  // subtle wordmark
+  const wm = 'CIRCUIT SIM  ·  LEARN';
+  center('F2', 8, wm, 520, '0.541 0.478 0.322', 2.6);
 
-  center('F3', 44, 'Certificate of Completion', 464);
-  o.push(GOLD + ' RG 0.8 w ' + (W / 2 - 170) + ' 450 m ' + (W / 2 - 10) + ' 450 l ' + (W / 2 + 10) + ' 450 m ' + (W / 2 + 170) + ' 450 l S');
-  o.push('q ' + GOLD + ' rg ' + (W / 2) + ' 454.5 m ' + (W / 2 + 4.5) + ' 450 l ' + (W / 2) + ' 445.5 l ' + (W / 2 - 4.5) + ' 450 l h f Q');
-  center('F4', 15, 'This is to certify that', 428, INK);
+  // arched title: characters placed along a shallow arc
+  const title = 'Certificate of Completion', ts = 46;
+  const chars = [...title];
+  const adv = chars.map((ch) => width('F3', ch, ts) + 0.4);
+  const total = adv.reduce((a, b) => a + b, 0) - 0.4;
+  const R = 1500, apex = 478;
+  let s = -total / 2;
+  chars.forEach((ch, i) => {
+    const cw = width('F3', ch, ts);
+    const mid = s + cw / 2;
+    const th = mid / R;
+    const px = W / 2 + R * Math.sin(th), py = apex - R + R * Math.cos(th) - ts * 0.0;
+    const rot = -th, cs = Math.cos(rot), sn = Math.sin(rot);
+    o.push('BT /F3 ' + ts + ' Tf ' + BLACK + ' rg ' + cs.toFixed(4) + ' ' + sn.toFixed(4) + ' ' + (-sn).toFixed(4) + ' ' + cs.toFixed(4) + ' ' + (px - (cw / 2) * cs).toFixed(2) + ' ' + (py - (cw / 2) * sn).toFixed(2) + ' Tm (' + esc(ch) + ') Tj ET');
+    s += adv[i];
+  });
 
+  center('F3', 13, 'is proudly presented to', 404, GREY);
   const nm = clean(name).trim() || 'Student';
-  let ns = 54; while (ns > 22 && width('F4', nm, ns) > 600) ns -= 2;
-  center('F4', ns, nm, 376, '0.071 0.149 0.247');
-  const nw = Math.min(640, Math.max(260, width('F4', nm, ns) + 60));
-  o.push(GOLD + ' RG 0.7 w ' + ((W - nw) / 2).toFixed(1) + ' 366 m ' + ((W + nw) / 2).toFixed(1) + ' 366 l S');
+  let ns = 46; while (ns > 20 && width('F3', nm, ns) > 560) ns -= 2;
+  center('F3', ns, nm, 352);
+  const nw = Math.min(600, Math.max(250, width('F3', nm, ns) + 70));
+  line((W - nw) / 2, 340, (W + nw) / 2, 340, 1, GOLD);
 
-  center('F1', 12.5, 'has completed all 20 hands-on lessons of the beginner course and passed the final test', 344, INK);
-  const bn = (BOARD[board] || board).toUpperCase(), bt = '  ·  BEGINNER TRACK';
-  const tw = width('F2', bn, 18, 2) + width('F2', bt, 18, 2);
-  text('F2', 18, bn, (W - tw) / 2, 318, NAVY, 2);
-  text('F2', 18, bt, (W - tw) / 2 + width('F2', bn, 18, 2), 318, '0.725 0.267 0.043', 2);
+  const bn = BOARD[board] || board;
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date));
+  const ds = m ? (+m[3]) + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : String(date);
+  center('F3', 12.5, 'For completing all 20 hands-on beginner ' + bn + ' lessons on Circuit Sim', 314, GREY);
+  center('F3', 12.5, 'and passing the final test with ' + Math.round(score * 100) + '%.  ·  ' + ds, 297, GREY);
 
-  text('F2', 8, 'SCORE', 78, 172, GOLDT, 2);
-  text('F2', 15, Math.round(score * 100) + '%', 78, 155, NAVY);
-  text('F2', 8, 'DATE', 150, 172, GOLDT, 2);
-  text('F2', 15, String(date), 150, 155, NAVY);
-  const N = 21, cell = 2.3, sx = 78, sy = 94;
-  o.push('1 1 1 rg ' + (sx - 2) + ' ' + (sy - 2) + ' ' + (N * cell + 4) + ' ' + (N * cell + 4) + ' re f');
-  rect(sx - 2, sy - 2, N * cell + 4, N * cell + 4, 0.6, '0.788 0.706 0.541');
-  let hsh = 2166136261; const idStr = String(id || '');
-  const next = () => { for (let i = 0; i < idStr.length; i++) { hsh ^= idStr.charCodeAt(i); hsh = Math.imul(hsh, 16777619) >>> 0; } hsh ^= hsh >>> 13; hsh = Math.imul(hsh, 0x5bd1e995) >>> 0; return hsh >>> 0; };
-  const finder = (x, y) => (x < 7 && y < 7) || (x >= N - 7 && y < 7) || (x < 7 && y >= N - 7);
-  let cells = NAVY + ' rg ';
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    let on;
-    if (finder(x, y)) { const fx = x >= N - 7 ? x - (N - 7) : x, fy = y >= N - 7 ? y - (N - 7) : y; on = Math.max(Math.abs(fx - 3), Math.abs(fy - 3)) !== 2; }
-    else on = ((next() & 3) !== 0 && ((next() >>> 5) & 1) === 1) || ((next() >>> 9) & 3) === 0;
-    if (on) cells += (sx + x * cell).toFixed(2) + ' ' + (sy + (N - 1 - y) * cell).toFixed(2) + ' ' + cell.toFixed(2) + ' ' + cell.toFixed(2) + ' re ';
-  }
-  o.push(cells + 'f');
-  text('F2', 7.5, 'VERIFICATION ID', sx + N * cell + 8, 134, GOLDT, 1.2);
-  const idLines = []; for (let i = 0; i < idStr.length; i += 24) idLines.push(idStr.slice(i, i + 24));
-  idLines.slice(0, 4).forEach((l, i) => text('F1', 6.5, l, sx + N * cell + 8, 124 - i * 8, INK));
-
-  const cx = W / 2, cy = 130, R = 50;
-  let teeth = '';
-  for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; teeth += circle(cx + 45 * Math.cos(a), cy + 45 * Math.sin(a), 3.4) + ' '; }
-  o.push('0.722 0.537 0.184 rg ' + teeth + 'f');
-  o.push('0.788 0.592 0.227 rg ' + circle(cx, cy, 44) + ' f');
-  o.push('0.886 0.722 0.353 rg ' + circle(cx, cy, 40) + ' f');
-  path(circle(cx, cy, 40), 0.8, '0.541 0.392 0.125');
-  o.push('0.965 0.890 0.678 rg ' + circle(cx, cy, 26) + ' f');
-  o.push('[1 1.6] 0 d'); path(circle(cx, cy, 26), 1.6, '0.541 0.392 0.125'); o.push('[] 0 d');
-  const arc = (str, r, top, size, spacing) => {
-    const chars = [...str];
-    const advs = chars.map((ch) => width('F2', ch, size) + spacing);
-    const total = advs.reduce((a, b) => a + b, 0) - spacing;
-    let a = top ? Math.PI / 2 + (total / r) / 2 : -Math.PI / 2 - (total / r) / 2;
-    chars.forEach((ch, i) => {
-      const cw = width('F2', ch, size);
-      const mid = top ? a - (cw / r) / 2 : a + (cw / r) / 2;
-      const px = cx + r * Math.cos(mid), py = cy + r * Math.sin(mid);
-      const rot = top ? mid - Math.PI / 2 : mid + Math.PI / 2;
-      const cs = Math.cos(rot), sn = Math.sin(rot);
-      o.push('BT /F2 ' + size + ' Tf 0.29 0.204 0.063 rg ' + cs.toFixed(4) + ' ' + sn.toFixed(4) + ' ' + (-sn).toFixed(4) + ' ' + cs.toFixed(4) + ' ' + (px - (cw / 2) * cs).toFixed(2) + ' ' + (py - (cw / 2) * sn).toFixed(2) + ' Tm (' + esc(ch) + ') Tj ET');
-      a = top ? a - advs[i] / r : a + advs[i] / r;
-    });
+  // bottom row: signatures + seal
+  const sigY = 128, half = 78;
+  const sig = (cx, who, role) => {
+    line(cx - half, sigY, cx + half, sigY, 0.9, GOLD);
+    text('F3', 15, who, cx - width('F3', who, 15) / 2, sigY - 19);
+    text('F4', 11, role, cx - width('F4', role, 11) / 2, sigY - 33, '0.29 0.29 0.29');
   };
-  arc('CIRCUIT SIM  ·  LEARN', 32.5, true, 7, 1.1);
-  arc('BEGINNER  ·  CERTIFIED', 32.5, false, 7, 1.1);
-  chip(cx - 15, cy + 16, 30 / 88, '0.239 0.173 0.047', 3.4, '0.722 0.267 0.059');
-  text('F2', 6.5, bn, cx - width('F2', bn, 6.5) / 2, cy - 21, '0.239 0.173 0.047');
+  sig(222, 'Circuit Sim Learn', 'Course Team');
+  sig(W - 222, 'Maverick', 'Founder');
+  const cx = W / 2, cy = 124;
+  let teeth = '';
+  for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; teeth += circle(cx + 33 * Math.cos(a), cy + 33 * Math.sin(a), 4.4) + ' '; }
+  o.push('0.702 0.616 0.388 rg ' + teeth + 'f');
+  o.push('0.722 0.635 0.404 rg ' + circle(cx, cy, 33) + ' f');
+  o.push('0.784 0.698 0.463 rg ' + circle(cx, cy, 27) + ' f');
+  o.push('0.902 0.839 0.651 RG 0.8 w ' + circle(cx, cy, 26) + ' S');
 
-  const sigX2 = W - 78, sigX1 = sigX2 - 170, sg = 'Circuit Sim Learn';
-  text('F4', 24, sg, (sigX1 + sigX2) / 2 - width('F4', sg, 24) / 2, 150, '0.11 0.227 0.388');
-  o.push(NAVY + ' RG 0.8 w ' + sigX1 + ' 144 m ' + sigX2 + ' 144 l S');
-  const l1 = 'CIRCUIT SIM LEARN', l2 = 'Issuing authority';
-  text('F2', 9, l1, (sigX1 + sigX2) / 2 - width('F2', l1, 9, 1.4) / 2, 131, NAVY, 1.4);
-  text('F1', 8, l2, (sigX1 + sigX2) / 2 - width('F1', l2, 8) / 2, 120, INK);
-
-  center('F1', 7, 'Verify this certificate at /welcome/verify/ with the ID above (demo-grade: checksum only, no server record).', 60, '0.38 0.4 0.42');
+  const idLine = 'Verification ID ' + String(id || '');
+  center('F1', 6.5, idLine.length > 150 ? idLine.slice(0, 150) : idLine, 62, '0.478 0.447 0.373');
+  center('F1', 6, 'Verify at /welcome/verify/ (demo-grade: checksum only, no server record).', 52, '0.478 0.447 0.373');
 
   const ops = o.join('\n');
   const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
