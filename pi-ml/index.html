@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Pi Model Lab · Circuit Sim</title>
+<meta name="description" content="Train a small model from a CSV, load it on your Raspberry Pi 5, and generate images with our own diffusion model running on the Pi." />
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<script src="/pi-ml/config.js"></script>
+<style>
+  :root { --bg:#f8f1e6; --card:#fffaf2; --ink:#2b2118; --muted:#7a6a5a; --line:#e6d8c4; --accent:#d9622b; --ok:#2f8f4e; --bad:#c0392b; --wait:#c99a2e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 "Barlow Semi Condensed", system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
+  header a { color:var(--ink); text-decoration:none; font-weight:700; }
+  header h1 { font-size:20px; margin:0; }
+  .pill { font-size:12px; padding:3px 9px; border-radius:99px; border:1px solid var(--line); color:var(--muted); }
+  .pill.on { color:var(--ok); border-color:var(--ok); } .pill.off { color:var(--bad); border-color:var(--bad); }
+  main { display:grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap:16px; padding:16px 22px 40px; max-width:1500px; margin:0 auto; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  h2 { font-size:17px; margin:0 0 10px; } h2 small { color:var(--muted); font-weight:500; }
+  button { font:inherit; font-weight:600; background:var(--accent); color:#fff; border:0; border-radius:9px; padding:7px 14px; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input, select { font:inherit; padding:6px 9px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  input[type=text] { width:100%; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0; }
+  .muted { color:var(--muted); font-size:13px; }
+  .code { font:600 30px/1 ui-monospace, monospace; letter-spacing:6px; }
+  pre { background:#2b2118; color:#f8f1e6; padding:9px 11px; border-radius:8px; overflow:auto; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; } td, th { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); }
+  .stages { display:flex; gap:4px; margin:10px 0; }
+  .stage { flex:1; text-align:center; font-size:12px; padding:6px 2px; border-radius:7px; background:#efe5d6; color:var(--muted); }
+  .stage.done { background:#d7eedd; color:var(--ok); } .stage.active { background:#f6e7c1; color:#8a6512; font-weight:700; }
+  .stage.failed { background:#f6d5d1; color:var(--bad); font-weight:700; }
+  .chip { display:inline-block; padding:2px 9px; margin:2px; border-radius:99px; background:#e8f1e3; color:#2f6a3a; font-size:12.5px; }
+  .chip.ign { background:#f1e6e1; color:#8b5a4a; text-decoration:line-through; }
+  .err { color:var(--bad); font-size:13.5px; white-space:pre-wrap; }
+  #genOut img { width:256px; height:256px; image-rendering:pixelated; border-radius:10px; border:1px solid var(--line); background:#eee; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; background:var(--bad); } .dot.on { background:var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <a href="/pi5/">&larr; Pi 5 track</a>
+  <h1>Pi Model Lab</h1>
+  <span id="srv" class="pill">server: checking…</span>
+</header>
+<main>
+  <section id="secPair">
+    <h2>1. Connect your Raspberry Pi <small>(outbound only, no open ports)</small></h2>
+    <div class="row"><button id="btnCode">Get a pairing code</button><span id="codeBox"></span></div>
+    <div id="pairCmd" class="muted"></div>
+    <h2 style="margin-top:14px">Devices</h2>
+    <div id="devices" class="muted">No Pi paired yet.</div>
+  </section>
+
+  <section id="secTrain">
+    <h2>2. Train a model from a CSV <small>(header + at least 20 rows)</small></h2>
+    <div class="row"><input type="file" id="csv" accept=".csv,text/csv" /></div>
+    <div id="cols"></div>
+    <div class="row" id="trainRow" hidden>
+      <label>Target column <select id="target"></select></label>
+      <input id="mname" placeholder="model name" style="width:150px" />
+      <button id="btnTrain">Train</button>
+    </div>
+    <div id="trainOut"></div>
+  </section>
+
+  <section id="secModels">
+    <h2>3. Versions and loading <small>(sha256-checked, previous model kept on failure)</small></h2>
+    <div class="row"><label>Pi <select id="devSel"></select></label></div>
+    <div id="models" class="muted">No models yet.</div>
+    <div class="stages" id="stages"></div>
+    <div id="stageDetail" class="muted"></div>
+    <div id="predictBox"></div>
+  </section>
+
+  <section id="secGen">
+    <h2>4. Generate an image on the Pi <small>(our own diffusion model)</small></h2>
+    <div class="row"><input type="text" id="prompt" maxlength="300" placeholder="e.g. Generate an Asian man · a red car · a dog · a tree" /></div>
+    <div id="chips" class="muted">Type a prompt to see which words the model understands.</div>
+    <div class="row">
+      <label>Steps <input type="number" id="steps" value="20" min="5" max="100" style="width:70px" /></label>
+      <label>Guidance <input type="number" id="guid" value="3" min="1" max="6" step="0.5" style="width:70px" /></label>
+      <label>Seed <input type="number" id="seed" placeholder="random" style="width:100px" /></label>
+      <button id="btnGen">Generate</button>
+    </div>
+    <div id="genOut"></div>
+  </section>
+</main>
+<script src="/pi-ml/app.js"></script>
+</body>
+</html>

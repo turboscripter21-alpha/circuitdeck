@@ -1,0 +1,15 @@
+[Unit]
+Description=CircuitSim image generator (local only, 127.0.0.1:8765)
+After=network.target
+
+[Service]
+User=%i
+WorkingDirectory=/home/%i/circuitdeck
+Environment=CIRCUITSIM_GEN_MODEL=/home/%i/circuitsim-models/circuitsim-gen.onnx
+Environment=CIRCUITSIM_GEN_THREADS=4
+ExecStart=/home/%i/circuitsim-venv/bin/uvicorn ml.pi.gen_server:app --host 127.0.0.1 --port 8765
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

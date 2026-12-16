@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="main">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn hands-on · Circuit Sim</title>
+<meta name="description" content="Beginner ESP32 and Raspberry Pi 5 lessons: wire it on a real 3D board, fill in the code, get it checked.">
+<meta name="theme-color" content="#f8f1e6">
+<link rel="icon" href="/favicon.svg">
+<script src="/welcome/learn/boot.js"></script>
+<link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/welcome/learn/learn.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/welcome/" aria-label="Circuit Sim home"><svg class="brand-logo" viewBox="0 0 88 70" aria-hidden="true"><g><path class="waves" d="M32 15h24a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H32a9 9 0 0 1-9-9V24a9 9 0 0 1 9-9zM6 27h7M6 43h7M75 27h7M75 43h7"/><circle class="dot" cx="44" cy="35" r="6.5"/></g></svg><span class="brand-text"><span class="h">Circuit <span>Sim</span></span><p>Learn · Wire · Code</p></span></a>
+  <div class="top__r"><div id="themeMenu"></div></div>
+</header>
+<main id="main">
+<h1>Learn <span data-board-name>ESP32</span>, hands-on</h1><p class="intro">20 beginner lessons. Wire the parts on the 3D board, fill in the blanks in the code, then press Check.</p><nav class="boards" aria-label="Board"><a class="btn btn-ghost" data-board-link="esp32" href="?board=esp32">ESP32 · Arduino C</a><a class="btn btn-ghost" data-board-link="pi5" href="?board=pi5">Pi 5 · Python</a><a class="btn btn-ghost" href="/welcome/workbench/">Intermediate? Open the sandbox</a></nav><section class="card hud" aria-label="Your progress"><span class="badge" id="xp">0 XP</span><p id="lvl">0 lessons</p><div class="bar" role="presentation"><i id="bar"></i></div><a class="btn btn-ghost" id="testLink" href="#">Final test</a><a class="btn btn-run" id="certLink" href="#" hidden>Your certificate</a></section><details class="list card" open><summary>All lessons</summary><div id="lessonGroups"></div></details><section id="lesson" aria-live="polite">
+<p class="small" id="lnum"></p><h2 id="ltitle"></h2><p class="intro" id="lintro"></p>
+<div class="step"><span class="step__n" id="stepN">Step</span><p class="step__goal" id="stepGoal"></p></div>
+<div class="grid">
+<div class="card"><h3 class="vh">Board</h3><p class="small" id="benchHelp">Place the parts, then tap a pin and another pin to add a wire. Drag to turn the board, pinch to zoom.</p><div class="tray" id="tray"></div>
+<div class="stage3d" id="stage3d"><canvas id="board3d" aria-label="3D board: tap pins to wire"></canvas><div class="overlay" id="overlay"></div><p class="pending" id="pending"></p></div>
+<ul class="wirelist" id="wireList" aria-label="Your wires"></ul></div>
+<div class="card"><h3>Code</h3><p class="small" id="codeGoal"></p><pre class="code" id="code"></pre>
+<div class="actions"><button type="button" class="btn-run" id="check">Check</button><button type="button" class="btn-ghost" id="codeHint">Code hint</button><button type="button" class="btn-ghost" id="showCode" aria-expanded="false" aria-controls="reveal">Show the code</button><button type="button" class="btn-ghost" id="reset">Reset</button></div>
+<div class="result" id="result" role="status"></div><div class="reveal" id="reveal" hidden></div></div>
+</div></section>
+</main>
+<footer class="foot">
+  <p><a href="/welcome/learn/">Learn</a> · <a href="/welcome/learn/test/?board=esp32&amp;force" data-foot="exam">Final exam</a> · <a href="/welcome/learn/certificate/?board=esp32&amp;demo" data-foot="cert">Certificate</a> · <a href="/welcome/dashboard/">Dashboard</a> · <a href="/welcome/workbench/">Sandbox</a></p>
+</footer>
+<script type="module" src="/shared/guard.js?g=learn"></script>
+<script type="module" src="/welcome/learn/learn.js"></script>
+<script src="/welcome/learn/footer-nav.js" defer></script>
+</body>
+</html>

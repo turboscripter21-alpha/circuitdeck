@@ -9,6 +9,7 @@ Interactive 3D electronics projects in the browser: wire parts to a 3D board, ru
   - Voltage and pin-conflict checks, generated code (C++ or Python), a simulated run, a wiring list and a parts list.
   - Saves in localStorage, exports and imports JSON, and makes share links (a compressed circuit in the URL hash).
   - 12 starter templates, including traffic light, weather station, robot car, door lock and AI camera.
+- **Welcome page** (`/welcome/`): a public, scroll-driven landing page with the real 3D boards (ESP32, ESP32-S3, Pi 5), rendered on demand. It loads no Firebase code and is not behind the sign-in gate; its sign-in buttons go to the gated app. Built with the scroll-craft engine (`welcome/scrollcraft/`, MIT, unmodified). Test: `BASE=http://127.0.0.1:8099 node tests/welcome.mjs`.
 - **Gallery** (`/gallery/`): every lesson, project and template, filterable by track and difficulty.
 - A light/dark theme (light by default, remembered per browser), plus a track switcher on every page.
 
@@ -71,3 +72,66 @@ The rules and end-to-end tests need `npm i --no-save @firebase/rules-unit-testin
 
 ## Deploy
 This is a static site: Vercel needs no framework preset and no build command, with the repo root as the output directory.
+
+
+## Pi Model Lab (`/pi-ml/`): train-and-load to a Raspberry Pi 5, and our own image generator
+Everything in `ml/` is written for Circuit Sim (no third-party ML apps or pretrained models).
+
+    ml/server/   FastAPI ML server: CSV checks, training, model versions, pairing, WebSocket hub (hosted on Render)
+    ml/pi/       Pi helper (outbound WebSocket), versioned model store, LiteRT runner, local image-generator API
+    ml/gen/      keyword-conditioned DDPM: vocabulary, prompt parser, U-Net, training, ONNX export, DDIM sampler
+    ml/colab/    train_circuitsim_ddpm.ipynb (free Colab GPU)
+    ml/tests/    pytest suite (server + simulated Pi + DDPM smoke run)
+    pi-ml/       the web page (static, on Vercel); the server URL is in pi-ml/config.js
+
+### How it works
+* **Train:** upload a CSV (header row, 20+ rows, numeric or text columns, pick the target). The server trains a
+  small dense network (Dense-ReLU, Dense-ReLU, Dense, plus softmax for classes), checks the .tflite against the trained
+  model with LiteRT, and stores it as v1, v2, … with `meta.json` (input order, scaling, labels, accuracy, sha256).
+  On the free 512 MB server it uses our own NumPy trainer plus our own TFLite writer (`ml/server/tflite_writer.py`),
+  because TensorFlow needs about 600 MB just to import. With TensorFlow installed, the same code trains with Keras instead.
+* **Load:** "Load on Pi" sends `load_model` over the Pi's own outbound WebSocket. The Pi downloads it through a signed URL
+  that lasts 120 s, works once and only for that device. It then checks the sha256, stages the version, loads it with
+  ai-edge-litert and runs a test prediction. Only then does it switch `current` (an atomic symlink replace). If any step
+  fails, it keeps the previous model. The page shows the stages live: queued → downloading → verifying → loading →
+  running, or failed.
+* **Pairing:** the page shows a 6-digit code (valid 10 min, single use; claims are rate-limited). The Pi swaps it for a
+  device token, saved in `~/.circuitsim/device.json` (mode 600). The server stores only token hashes. The Pi opens no ports.
+* **Images:** a DDPM with our own U-Net, conditioned on a fixed vocabulary of 142 words (CIFAR-10 + CIFAR-100 classes,
+  group words such as tree/flower/vehicle/animal/person, 11 colours, and UTKFace age/gender/ethnicity). The condition is
+  the sum of the learned embeddings of the prompt's words. The parser shows which words it understood and which it
+  ignored ("a red car" → automobile, vehicle, colour red). It runs on the Pi with onnxruntime and DDIM (20 steps,
+  classifier-free guidance), behind a FastAPI on 127.0.0.1. Requests reach it through the same outbound socket.
+
+### Server (Render, free web service)
+    pip install -r ml/server/requirements.txt
+    uvicorn ml.server.app:app --host 0.0.0.0 --port $PORT
+Env: `ML_SIGNING_SECRET` (random, set in Render), `ML_DATA_DIR`, optional `ML_PUBLIC_URL`, `ML_ALLOWED_ORIGIN_REGEX`.
+The free instance sleeps after 15 min without traffic and its disk is not persistent. A restart or redeploy clears
+models and paired devices, so after that, train again and pair again.
+
+### Raspberry Pi 5 setup (Raspberry Pi OS 64-bit, Bookworm)
+    sudo apt update && sudo apt install -y git python3-venv
+    git clone --depth 1 https://github.com/turboscripter21-alpha/circuitdeck.git ~/circuitdeck
+    python3 -m venv ~/circuitsim-venv && source ~/circuitsim-venv/bin/activate
+    pip install -r ~/circuitdeck/ml/pi/requirements.txt
+    # image model from the Colab notebook: copy BOTH files (the .json holds the sha256 and vocabulary)
+    mkdir -p ~/circuitsim-models   # then e.g. scp circuitsim-gen.onnx circuitsim-gen.json pi@<pi>:~/circuitsim-models/
+    # pair: on the Pi Model Lab page press "Get a pairing code", then
+    cd ~/circuitdeck && python -m ml.pi.helper pair --server https://circuitsim-ml.onrender.com --code 123456
+    # run both as services (start on boot, restart on crash)
+    sudo cp ml/pi/systemd/circuitsim-*@.service /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now circuitsim-gen@$USER circuitsim-helper@$USER
+    journalctl -u circuitsim-helper@$USER -f     # logs
+Models live in `~/.circuitsim/models/versions/vN`, with `current` pointing at the loaded one (the newest 3 are kept).
+
+### Train the image model (free Colab GPU)
+Open `ml/colab/train_circuitsim_ddpm.ipynb` in Colab (File → Open notebook → GitHub), pick a T4 GPU, and run all cells.
+It downloads CIFAR-10/100 and UTKFace, trains for about 1 h at 32 px (resumable, checkpoints in Drive), exports
+`circuitsim-gen.onnx` + `.json`, and shows samples. UTKFace is licensed for non-commercial research only.
+
+### Tests
+    pip install -r ml/server/requirements.txt -r ml/pi/requirements.txt pytest httpx torch onnx
+    python -m pytest ml/tests -q
+

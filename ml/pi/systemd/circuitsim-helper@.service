@@ -1,0 +1,14 @@
+[Unit]
+Description=CircuitSim Pi helper (outbound WebSocket to the CircuitSim ML server)
+After=network-online.target circuitsim-gen@%i.service
+Wants=network-online.target
+
+[Service]
+User=%i
+WorkingDirectory=/home/%i/circuitdeck
+ExecStart=/home/%i/circuitsim-venv/bin/python -m ml.pi.helper run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" class="cs-guard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>My Dashboard · Circuit Sim</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script>try{var t=localStorage.getItem('cs-landing-theme');document.documentElement.dataset.theme=/^(cream|green|black)$/.test(t)?t:'cream'}catch(e){}</script>
+  <link rel="stylesheet" href="/welcome/account/account.css" />
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/welcome/">Circuit Sim</a>
+  <div class="user"><span id="who" class="mute"></span><span class="pill" id="sync" title="Account sync">…</span><button class="btn" id="signout" type="button">Sign out</button></div>
+</header>
+<main class="wrap stack" id="main">
+  <div class="notice" id="locked" hidden>The sandbox unlocks when you earn a certificate (80% or more on the final test), or when you switch to Intermediate.</div>
+  <section class="card">
+    <h1>My Dashboard</h1>
+    <div class="row"><span class="pill" id="level-pill"></span><span class="pill" id="track-pill"></span></div>
+    <div class="row" style="margin-top:14px">
+      <a class="btn btn--go" id="primary" href="#"></a>
+      <button class="btn" id="switch-level" type="button"></button>
+      <button class="btn" id="switch-track" type="button"></button>
+      <a class="btn" href="/pi-ml/">Pi AI Lab</a>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="card" id="lessons-card">
+      <h2>Lessons</h2>
+      <div class="big" id="lessons-num"></div>
+      <div class="bar" aria-hidden="true"><i id="lessons-bar"></i></div>
+      <a id="lessons-link" href="#">Continue lessons</a>
+    </section>
+    <section class="card" id="test-card">
+      <h2>Final test</h2>
+      <div class="big" id="test-num"></div>
+      <p class="mute" id="test-note"></p>
+      <div id="weak"></div>
+    </section>
+    <section class="card" id="cert-card">
+      <h2>Certificate</h2>
+      <div id="cert"></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="/welcome/account/dashboard.js"></script>
+</body>
+</html>

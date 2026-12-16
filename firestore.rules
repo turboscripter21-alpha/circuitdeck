@@ -33,6 +33,16 @@ rules_version = '2';
 //   - updatedAt: timestamp == request.time
 //   `kind`, `slot` and the document id never change after creation.
 //
+// Document: users/{uid}/account/main           (sign-in onboarding + Learn record)
+//   - v:         int, must be 1                                  (required)
+//   - level:     'beginner' | 'intermediate'                     (optional)
+//   - track:     'esp32' | 'pi5'                                 (optional)
+//   - profileAt: int ms since epoch (last level/track change)    (optional)
+//   - learn:     string <= 40000 chars, JSON of localStorage 'cs-learn-progress'
+//   - learnAt:   int ms since epoch                              (optional)
+//   - unlocked:  bool, Intermediate sandbox unlocked by a certificate (optional)
+//   - updatedAt: timestamp == request.time                       (required)
+//
 // Everything else is denied.
 // ===============================================================
 
@@ -92,6 +102,19 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
+    function isValidAccount(data) {
+      return hasOnlyAllowedFields(data, ['v', 'level', 'track', 'profileAt', 'learn', 'learnAt', 'unlocked', 'updatedAt']) &&
+        data.keys().hasAll(['v', 'updatedAt']) &&
+        data.v == 1 &&
+        (!('level' in data) || data.level in ['beginner', 'intermediate']) &&
+        (!('track' in data) || data.track in ['esp32', 'pi5']) &&
+        (!('profileAt' in data) || isMs(data.profileAt)) &&
+        (!('learn' in data) || (data.learn is string && data.learn.size() <= 40000)) &&
+        (!('learnAt' in data) || isMs(data.learnAt)) &&
+        (!('unlocked' in data) || data.unlocked is bool) &&
+        data.updatedAt == request.time;
+    }
+
     function isValidCircuitId(cid) {
       return cid.matches('^(sandbox|canvas)-(current|[0-9a-f]{20})$');
     }
@@ -120,6 +143,12 @@ service cloud.firestore {
       allow create: if isOwner(uid) && isValidUserDoc(request.resource.data);
       allow update: if isOwner(uid) && isValidUserDoc(request.resource.data);
       allow delete: if false;
+
+      match /account/{doc} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && doc == 'main' && isValidAccount(request.resource.data);
+        allow delete: if false;
+      }
 
       match /circuits/{cid} {
         allow read: if isOwner(uid);

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Circuit Sim: the browser electronics bench, as a datasheet</title>
+  <meta name="description" content="Circuit Sim is a 3D electronics bench in your browser. Wire an ESP32, an ESP32-S3 or a Raspberry Pi 5, run the code and watch it work." />
+  <meta name="theme-color" content="#f7f6f1" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="canonical" href="https://circuitsim-app.vercel.app/welcome/impeccable/" />
+  <link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../boards/esp32.webp" as="image" />
+  <link rel="stylesheet" href="../lib/fonts.css" />
+  <link rel="stylesheet" href="impeccable.css" />
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+<header class="run">
+  <a class="run__mark" href="/"><img src="/favicon.svg" width="20" height="20" alt="" />Circuit Sim</a>
+  <nav aria-label="Sections"><a href="#pins">Pins</a><a href="#apps">Applications</a><a href="#boards">Boards</a><a class="run__cta" href="/" data-signin>Sign in with Google</a></nav>
+</header>
+
+<main id="main">
+  <section class="title" aria-labelledby="t-h">
+    <div class="title__copy">
+      <h1 id="t-h">Circuit Sim</h1>
+      <p class="title__sub">A 3D electronics bench that runs in your browser.</p>
+      <h2 class="h-rule">Features</h2>
+      <ul class="feat">
+        <li>ESP32 DevKit V1 track: 20 lessons in Arduino C++</li>
+        <li>Raspberry Pi 5 track: 29 Python projects, each with a parts list</li>
+        <li>TinyML on the ESP32-S3: 6 projects</li>
+        <li>Sandbox: 33 part types, 12 starter circuits, pin checks</li>
+        <li>Canvas: a free bench, wired pin to pin, your own code</li>
+        <li>Nothing to install. Progress kept with Google sign-in</li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn--go" href="/" data-signin>Sign in with Google</a>
+        <a class="btn btn--line" href="/">Start the ESP32 track</a>
+      </div>
+    </div>
+    <figure class="fig fig--hero" data-live-board="esp32" data-drag data-fill="0.8">
+      <div class="fig__stage" data-stage>
+        <img class="poster" src="../boards/esp32.webp" width="1200" height="900" alt="The detailed ESP32 DevKit V1 board in 3D, as it appears in Circuit Sim" fetchpriority="high" />
+      </div>
+      <figcaption><b>Figure 1.</b> ESP32 DevKit V1, the board the lessons use. Drag to turn it.</figcaption>
+    </figure>
+  </section>
+
+  <section id="pins" class="sec" aria-labelledby="p-h">
+    <h2 id="p-h" class="h-rule">Pin description</h2>
+    <p class="sec__lede">The 30 header pins of the ESP32 DevKit V1 as the simulator names them. Point at a row (or tab to it) and Figure 2 marks the pin.</p>
+    <div class="pins-grid">
+    <figure class="fig fig--pins" data-live-board="esp32" data-drag data-fill="0.8">
+      <div class="fig__stage" data-stage>
+        <img class="poster" src="../boards/esp32.webp" width="1200" height="900" alt="The ESP32 DevKit V1 in 3D, with the selected pin marked" loading="lazy" decoding="async" />
+        <div class="marks" aria-hidden="true"><span class="mark"><i></i><em></em></span></div>
+      </div>
+      <figcaption><b>Figure 2.</b> Pin locations, ESP32 DevKit V1.</figcaption>
+    </figure>
+    <div class="pins-wrap">
+<table class="pins"><caption>Left header</caption><thead><tr><th scope="col">Pin</th><th scope="col">Label</th><th scope="col">Name in code</th><th scope="col">Type</th></tr></thead><tbody>
+<tr data-pin="1" tabindex="0"><td>1</td><td><b>EN</b></td><td>&mdash;</td><td>Control</td></tr>
+<tr data-pin="2" tabindex="0"><td>2</td><td><b>VP</b></td><td>GPIO36</td><td>I/O</td></tr>
+<tr data-pin="3" tabindex="0"><td>3</td><td><b>VN</b></td><td>GPIO39</td><td>I/O</td></tr>
+<tr data-pin="4" tabindex="0"><td>4</td><td><b>D34</b></td><td>GPIO34</td><td>I/O</td></tr>
+<tr data-pin="5" tabindex="0"><td>5</td><td><b>D35</b></td><td>GPIO35</td><td>I/O</td></tr>
+<tr data-pin="6" tabindex="0"><td>6</td><td><b>D32</b></td><td>GPIO32</td><td>I/O</td></tr>
+<tr data-pin="7" tabindex="0"><td>7</td><td><b>D33</b></td><td>GPIO33</td><td>I/O</td></tr>
+<tr data-pin="8" tabindex="0"><td>8</td><td><b>D25</b></td><td>GPIO25</td><td>I/O</td></tr>
+<tr data-pin="9" tabindex="0"><td>9</td><td><b>D26</b></td><td>GPIO26</td><td>I/O</td></tr>
+<tr data-pin="10" tabindex="0"><td>10</td><td><b>D27</b></td><td>GPIO27</td><td>I/O</td></tr>
+<tr data-pin="11" tabindex="0"><td>11</td><td><b>D14</b></td><td>GPIO14</td><td>I/O</td></tr>
+<tr data-pin="12" tabindex="0"><td>12</td><td><b>D12</b></td><td>GPIO12</td><td>I/O</td></tr>
+<tr data-pin="13" tabindex="0"><td>13</td><td><b>D13</b></td><td>GPIO13</td><td>I/O</td></tr>
+<tr data-pin="14" tabindex="0"><td>14</td><td><b>GND</b></td><td>&mdash;</td><td>Power</td></tr>
+<tr data-pin="15" tabindex="0"><td>15</td><td><b>VIN</b></td><td>&mdash;</td><td>Power</td></tr>
+</tbody></table>
+<table class="pins"><caption>Right header</caption><thead><tr><th scope="col">Pin</th><th scope="col">Label</th><th scope="col">Name in code</th><th scope="col">Type</th></tr></thead><tbody>
+<tr data-pin="16" tabindex="0"><td>16</td><td><b>D23</b></td><td>GPIO23</td><td>I/O</td></tr>
+<tr data-pin="17" tabindex="0"><td>17</td><td><b>D22</b></td><td>GPIO22</td><td>I/O</td></tr>
+<tr data-pin="18" tabindex="0"><td>18</td><td><b>TX0</b></td><td>GPIO1</td><td>I/O</td></tr>
+<tr data-pin="19" tabindex="0"><td>19</td><td><b>RX0</b></td><td>GPIO3</td><td>I/O</td></tr>
+<tr data-pin="20" tabindex="0"><td>20</td><td><b>D21</b></td><td>GPIO21</td><td>I/O</td></tr>
+<tr data-pin="21" tabindex="0"><td>21</td><td><b>D19</b></td><td>GPIO19</td><td>I/O</td></tr>
+<tr data-pin="22" tabindex="0"><td>22</td><td><b>D18</b></td><td>GPIO18</td><td>I/O</td></tr>
+<tr data-pin="23" tabindex="0"><td>23</td><td><b>D5</b></td><td>GPIO5</td><td>I/O</td></tr>
+<tr data-pin="24" tabindex="0"><td>24</td><td><b>TX2</b></td><td>GPIO17</td><td>I/O</td></tr>
+<tr data-pin="25" tabindex="0"><td>25</td><td><b>RX2</b></td><td>GPIO16</td><td>I/O</td></tr>
+<tr data-pin="26" tabindex="0"><td>26</td><td><b>D4</b></td><td>GPIO4</td><td>I/O</td></tr>
+<tr data-pin="27" tabindex="0"><td>27</td><td><b>D2</b></td><td>GPIO2</td><td>I/O</td></tr>
+<tr data-pin="28" tabindex="0"><td>28</td><td><b>D15</b></td><td>GPIO15</td><td>I/O</td></tr>
+<tr data-pin="29" tabindex="0"><td>29</td><td><b>GND</b></td><td>&mdash;</td><td>Power</td></tr>
+<tr data-pin="30" tabindex="0"><td>30</td><td><b>3V3</b></td><td>&mdash;</td><td>Power</td></tr>
+</tbody></table>    </div>
+  </section>
+
+  <section id="apps" class="sec" aria-labelledby="a-h">
+    <h2 id="a-h" class="h-rule">Applications</h2>
+    <div class="apps">
+      <figure class="app"><a href="/gallery/"><img src="../shots/gallery-640.webp" srcset="../shots/gallery-640.webp 640w, ../shots/gallery-1200.webp 1200w" sizes="(max-width: 760px) 92vw, 46vw" width="640" height="400" alt="The Circuit Sim gallery" loading="lazy" decoding="async" /></a>
+        <figcaption><b>Figure 3.</b> Gallery. 67 lessons, projects and starters, filtered by track and level. <a href="/gallery/">Open</a></figcaption></figure>
+      <figure class="app"><a href="/sandbox/"><img src="../shots/sandbox-640.webp" srcset="../shots/sandbox-640.webp 640w, ../shots/sandbox-1200.webp 1200w" sizes="(max-width: 760px) 92vw, 46vw" width="640" height="400" alt="The Circuit Sim sandbox" loading="lazy" decoding="async" /></a>
+        <figcaption><b>Figure 4.</b> Sandbox. Starter circuits, pin checks and generated code. <a href="/sandbox/">Open</a></figcaption></figure>
+      <figure class="app"><a href="/canvas/"><img src="../shots/canvas-640.webp" srcset="../shots/canvas-640.webp 640w, ../shots/canvas-1200.webp 1200w" sizes="(max-width: 760px) 92vw, 46vw" width="640" height="400" alt="The Circuit Sim canvas" loading="lazy" decoding="async" /></a>
+        <figcaption><b>Figure 5.</b> Canvas. Any parts on a free bench, wired pin to pin. <a href="/canvas/">Open</a></figcaption></figure>
+      <figure class="app"><a href="/tinyml/"><img src="../shots/tinyml-640.webp" srcset="../shots/tinyml-640.webp 640w, ../shots/tinyml-1200.webp 1200w" sizes="(max-width: 760px) 92vw, 46vw" width="640" height="400" alt="The Circuit Sim TinyML projects" loading="lazy" decoding="async" /></a>
+        <figcaption><b>Figure 6.</b> TinyML. Gestures, a wake word, a person detector. <a href="/tinyml/">Open</a></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="boards" class="sec" aria-labelledby="b-h">
+    <h2 id="b-h" class="h-rule">Other boards</h2>
+    <div class="boards">
+      <figure class="fig" data-live-board="s3" data-fill="0.78">
+        <div class="fig__stage" data-stage><img class="poster" src="../boards/s3.webp" width="1200" height="900" alt="The detailed ESP32-S3-DevKitC-1 with its camera connector, in 3D" loading="lazy" decoding="async" /></div>
+        <figcaption><b>Figure 7.</b> ESP32-S3-DevKitC-1 with the camera connector the TinyML projects use.</figcaption>
+      </figure>
+      <figure class="fig" data-live-board="pi5" data-fill="0.78">
+        <div class="fig__stage" data-stage><img class="poster" src="../boards/pi5.webp" width="1200" height="900" alt="The detailed Raspberry Pi 5 board in 3D" loading="lazy" decoding="async" /></div>
+        <figcaption><b>Figure 8.</b> Raspberry Pi 5: BCM2712, 40-pin GPIO at 3.3 V, RP1 I/O chip.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec order" aria-labelledby="o-h">
+    <h2 id="o-h" class="h-rule">Ordering information</h2>
+    <table class="spec">
+      <tbody>
+        <tr><th scope="row">Price</th><td>Free</td></tr>
+        <tr><th scope="row">Runs on</th><td>A current desktop or phone browser with WebGL</td></tr>
+        <tr><th scope="row">Account</th><td>Google sign-in. Progress and saved circuits are kept per account</td></tr>
+        <tr><th scope="row">Tracks</th><td><a href="/">ESP32</a> · <a href="/pi5/">Pi 5</a> · <a href="/tinyml/">TinyML</a></td></tr>
+      </tbody>
+    </table>
+    <div class="actions"><a class="btn btn--go" href="/" data-signin>Sign in with Google</a><a class="btn btn--line" href="/gallery/">See everything first</a></div>
+  </section>
+</main>
+
+<footer class="foot">
+</footer>
+</div>
+<script type="module" src="impeccable.js"></script>
+</body>
+</html>

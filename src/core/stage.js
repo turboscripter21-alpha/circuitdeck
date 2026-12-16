@@ -590,6 +590,7 @@ export function createStage({ canvas, tagsEl, leadersEl, tipEl, viewbar, rigEl }
     addTick(f) { ticks.add(f); return () => ticks.delete(f); },
     clearTicks() { ticks.clear(); },
     stop() { running = false; },
+    start() { if (running) return; running = true; last = performance.now(); loop(); }, // Learn page: resume after an off-screen pause
     snapshot(w = 480, h = 300) {
       // render a still at a fixed size (for thumbnails)
       const pr = renderer.getPixelRatio();

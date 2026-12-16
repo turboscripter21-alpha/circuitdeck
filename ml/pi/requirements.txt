@@ -1,0 +1,9 @@
+# Raspberry Pi 5 (64-bit Raspberry Pi OS, Python 3.11+)
+websockets>=13
+numpy
+ai-edge-litert
+# image generator (Part B)
+onnxruntime
+fastapi
+uvicorn
+pillow
