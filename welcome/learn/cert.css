@@ -31,6 +31,7 @@
 }
 .certname.long { font-size: 4.8cqw; }
 .certname.xlong { font-size: 3.6cqw; white-space: normal; }
+.certtrack { margin: 1.4cqw 0 0; font: 700 1.6cqw/1 "Barlow Semi Condensed", Arial, sans-serif; letter-spacing: .35cqw; text-transform: uppercase; color: #8a6d2c; }
 .certdesc { margin: 1.6cqw 0 0; max-width: 58cqw; font: 400 1.55cqw/1.5 "Instrument Serif", Georgia, serif; color: #3a3a3a; }
 .certfoot { margin-top: auto; width: 84%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 3cqw; }
 .certsign { display: grid; justify-items: center; gap: .35cqw; }

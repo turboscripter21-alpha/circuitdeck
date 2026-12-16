@@ -81,6 +81,7 @@ export function certificateHtml(c, board, boardName, total) {
     '<p class="certpresent">is proudly presented to</p>' +
     '<div class="nm certname' + cls + '">' + esc(name) + '</div>' +
     '<p class="certdesc">For completing all ' + total + ' hands-on beginner ' + esc(boardName) + ' lessons on Circuit Sim<br>and passing the final test with ' + pct + '%. · ' + esc(longDate(c.date)) + '</p>' +
+    '<p class="certtrack">' + esc(boardName) + ' · Beginner Track</p>' +
     '<div class="certfoot">' +
       '<div></div>' +
       '<div class="certsealwrap">' + seal() + '<span class="who">Circuit Sim Team</span></div>' +

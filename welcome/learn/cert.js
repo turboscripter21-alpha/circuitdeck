@@ -101,6 +101,7 @@ export function certificatePdf({ name, board, date, score, id }) {
   const ds = m ? (+m[3]) + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : String(date);
   center('F3', 12.5, 'For completing all 20 hands-on beginner ' + bn + ' lessons on Circuit Sim', 314, GREY);
   center('F3', 12.5, 'and passing the final test with ' + Math.round(score * 100) + '%.  ·  ' + ds, 297, GREY);
+  center('F2', 11, (bn + ' \u00b7 BEGINNER TRACK').toUpperCase(), 268, '0.541 0.427 0.173', 2.2);
 
   // bottom row: signatures + seal
   const sigY = 128, half = 78;
