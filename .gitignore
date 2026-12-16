@@ -11,3 +11,5 @@ __pycache__/
 *.pyc
 ml-data/
 .pytest_cache/
+.vercel
+.env*

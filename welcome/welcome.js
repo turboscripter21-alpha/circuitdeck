@@ -311,7 +311,7 @@ document.querySelectorAll('.tracks .item').forEach((el, i) => el.style.setProper
       all.onsuccess = () => {
         const signedIn = (all.result || []).some((k) => String(k).startsWith('firebase:authUser:'));
         db.close();
-        if (signedIn) document.querySelectorAll('[data-signin]').forEach((a) => { a.textContent = 'Open Circuit Sim'; });
+        if (signedIn) document.querySelectorAll('[data-signin]').forEach((a) => { a.textContent = 'Open my dashboard'; a.href = '/welcome/dashboard/'; });
       };
     };
   } catch { /* the default label is fine */ }
