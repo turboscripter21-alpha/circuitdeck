@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuit Sim: wire it on a desk, or wire it here</title>
+<meta name="description" content="Learn ESP32 and Raspberry Pi 5 on live 3D boards in your browser. 20 beginner lessons per board, a final test and a certificate.">
+<meta name="theme-color" content="#f8f1e6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/welcome/_trio/boot.js"></script>
+<link rel="preload" href="/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/barlow-latin-400-normal-qiz4-Cze.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/welcome/_trio/themes.css">
+<link rel="stylesheet" href="/welcome/split/scrollcraft.css">
+<link rel="stylesheet" href="/welcome/split/split.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<pattern id="holes" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.6" fill="currentColor" opacity=".45"/></pattern>
+<symbol id="s-led" viewBox="0 0 40 90"><path d="M8 34a12 12 0 0 1 24 0v14H8z" class="led-dome"/><path d="M5 48h30v5H5z" class="ink-fill"/><path d="M14 53v30M26 53v22" class="ink-line"/></symbol>
+<symbol id="s-res" viewBox="0 0 120 30"><path d="M0 15h28M92 15h28" class="ink-line"/><rect x="28" y="5" width="64" height="20" rx="9" class="res-body"/><path d="M42 5v20M52 5v20M62 5v20M78 5v20" class="res-band"/></symbol>
+<symbol id="s-bb" viewBox="0 0 300 120"><rect x="1" y="1" width="298" height="118" rx="8" class="bb"/><path d="M12 14h276M12 106h276" class="bb-rail"/><rect x="12" y="24" width="276" height="30" fill="url(#holes)"/><rect x="12" y="66" width="276" height="30" fill="url(#holes)"/><path d="M12 60h276" class="bb-gap"/></symbol>
+<symbol id="s-usb" viewBox="0 0 160 70"><path d="M4 50c30 0 30-40 60-40s34 46 62 40c14-3 18-14 18-22" class="ink-line"/><rect x="136" y="4" width="18" height="26" rx="3" class="ink-fill"/></symbol>
+</defs></svg>
+<div class="desk-ground" aria-hidden="true"></div>
+
+<nav class="divider" aria-label="The desk against the browser, round by round">
+  <span class="divider__lab divider__lab--desk">The desk<svg class="divider__burnt" viewBox="0 0 40 90" aria-hidden="true"><use href="#s-led"/></svg></span>
+  <span class="divider__lab divider__lab--web">The browser</span>
+  <span class="divider__line" aria-hidden="true"><span class="divider__fill"></span></span>
+  <ol class="divider__rounds">
+    <li><a href="#code" data-round="code"><span class="divider__dot" aria-hidden="true"></span><span class="divider__name">Code</span></a></li>
+    <li><a href="#led" data-round="led"><span class="divider__dot" aria-hidden="true"></span><span class="divider__name">LED</span></a></li>
+    <li><a href="#pi5" data-round="pi5"><span class="divider__dot" aria-hidden="true"></span><span class="divider__name">Pi 5</span></a></li>
+    <li><a href="#start" data-round="start"><span class="divider__dot" aria-hidden="true"></span><span class="divider__name">Start</span></a></li>
+  </ol>
+</nav>
+<div class="paint" id="paint"></div>
+
+<main id="main">
+
+<!-- 1 RECOGNITION: flow. The split is established at 50/50 with both headlines readable. -->
+<section class="act hero" id="top" data-sc-act="flow" data-split="50 50">
+  <h1 class="vh">Circuit Sim. Learn ESP32 and Raspberry Pi 5: wire it on a desk, or wire it here.</h1>
+  <div class="half half--desk">
+    <div class="hero__grid" data-sc-parallax="0.08" aria-hidden="true"></div>
+    <p class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Circuit Sim</p>
+    <p class="hl hl--desk" aria-hidden="true">Wire it on a desk.</p>
+    <p class="sub">Order the parts, find the cable, wait for the board. Then hope the LED survives.</p>
+    <div class="bench" aria-hidden="true">
+      <svg class="bench__bb" viewBox="0 0 300 120"><use href="#s-bb"/></svg>
+      <svg class="bench__led" viewBox="0 0 40 90"><use href="#s-led"/></svg>
+      <svg class="bench__res" viewBox="0 0 120 30"><use href="#s-res"/></svg>
+      <svg class="bench__usb" viewBox="0 0 160 70"><use href="#s-usb"/></svg>
+    </div>
+  </div>
+  <div class="half half--web">
+    <p class="hl hl--web" aria-hidden="true">Or wire it here.</p>
+    <div class="stage3d stage3d--hero" data-stage="hero">
+      <img class="still" src="/welcome/_trio/img/esp32-960.webp" width="960" height="600" alt="The ESP32 board in 3D">
+    </div>
+    <p class="sub">A live 3D ESP32, already powered, in your browser. Made for beginners.</p>
+    <div class="ctas">
+      <a class="btn btn--go" href="/welcome/signin/" data-signin><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.5h3.24c1.9-1.75 2.98-4.33 2.98-7.33Z"/><path fill="currentColor" d="M12 22c2.7 0 4.98-.9 6.63-2.43l-3.24-2.5c-.9.6-2.05.95-3.39.95-2.6 0-4.81-1.76-5.6-4.12H3.06v2.58A10 10 0 0 0 12 22Z" opacity=".8"/><path fill="currentColor" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.52H3.06a10 10 0 0 0 0 8.96L6.4 13.9Z" opacity=".6"/><path fill="currentColor" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.94 5.52L6.4 10.1C7.19 7.74 9.4 5.98 12 5.98Z" opacity=".9"/></svg>Continue with Google</a>
+      <a class="btn btn--ghost" href="/welcome/signin/">Sign in with email</a>
+    </div>
+  </div>
+  <svg class="hero__wire" viewBox="0 0 800 120" preserveAspectRatio="none" data-sc-parallax="-0.16" aria-hidden="true"><path d="M0 112c90-4 130-70 280-74s230 40 370 6 110-34 150-36"/></svg>
+</section>
+
+<!-- 2 FOCUS: flow + reveal. A quiet act before the peak. -->
+<section class="act code" id="code" data-sc-act="flow" data-split="50 47">
+  <div class="half half--desk" data-sc-in data-sc-stagger="60">
+    <h2 class="h2">First, the code.</h2>
+    <p class="body">On a real bench the code waits for the setup:</p>
+    <ol class="steps">
+      <li>Install the Arduino IDE.</li>
+      <li>Add the ESP32 board package.</li>
+      <li>Find a USB cable that carries data, not just charge.</li>
+      <li>Pick the right port. Then upload.</li>
+    </ol>
+  </div>
+  <div class="half half--web">
+    <p class="lead">Here the editor is already open. Fill the two blanks.</p>
+    <figure class="sketch" data-sc-reveal="up" data-sc-reveal-at="0.12 0.42">
+      <figcaption>blink.ino <span>ESP32, Arduino C</span></figcaption>
+<pre><code><span class="k">void</span> setup() {
+  pinMode(2, <span class="blank"><span class="blank__fill" data-sc-reveal="right" data-sc-reveal-at="0.38 0.52">OUTPUT</span></span>);
+}
+<span class="k">void</span> loop() {
+  digitalWrite(2, <span class="blank"><span class="blank__fill" data-sc-reveal="right" data-sc-reveal-at="0.48 0.62">HIGH</span></span>);
+}</code></pre>
+      <div class="hints">
+        <button type="button" class="chip" data-hint="0" aria-expanded="false" aria-controls="hint">Hint 1</button>
+        <button type="button" class="chip" data-hint="1" aria-expanded="false" aria-controls="hint">Hint 2</button>
+        <button type="button" class="chip" data-hint="2" aria-expanded="false" aria-controls="hint">Show the code</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </figure>
+  </div>
+</section>
+
+<!-- 3 PEAK: pin, the largest span. The parts cross the divider; the desk LED burns, the browser LED lights. -->
+<section class="act led" id="led" data-sc-act="pin" data-sc-span="4.6" data-split="47 40">
+  <div data-sc-stage class="led__stage">
+    <div class="led__desk">
+      <div class="led__copy">
+        <h2 class="h2" data-sc-cue="0 0.36 0">Light one LED.</h2>
+        <p class="body" data-sc-cue="0.38 0.72">Skip the resistor on a real bench and the LED can burn out. Then you order another.</p>
+        <p class="body body--strong" data-sc-cue="0.68 1">That one is gone.</p>
+      </div>
+      <div class="led__bench" aria-hidden="true">
+        <svg class="led__bb" viewBox="0 0 300 120"><use href="#s-bb"/></svg>
+        <span class="ghost ghost--led"></span><span class="ghost ghost--res"></span>
+        <svg class="led__dead" viewBox="0 0 40 90"><use href="#s-led"/></svg>
+        <span class="led__smoke"></span>
+      </div>
+    </div>
+    <div class="led__cross" aria-hidden="true">
+      <svg class="cross cross--led" viewBox="0 0 40 90"><use href="#s-led"/></svg>
+      <svg class="cross cross--res" viewBox="0 0 120 30"><use href="#s-res"/></svg>
+    </div>
+    <div class="led__web">
+      <div class="stage3d stage3d--led" data-stage="led">
+        <img class="still" src="/welcome/_trio/img/esp32-960.webp" width="960" height="600" alt="The ESP32 board in 3D">
+      </div>
+      <div class="led__copy led__copy--web">
+        <p class="lead" data-sc-cue="0 0.36 0">Same LED, same resistor. Now in 3D, on the board.</p>
+        <p class="lead" data-sc-cue="0.40 0.76">Skip it here and nothing burns. Put the resistor back and run it again.</p>
+        <p class="lit" data-sc-cue="0.74 1"><span class="lit__big">Lit.</span> <span class="lit__small">GPIO 2 is HIGH.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 CONFIDENCE: flow + count. Only real figures. -->
+<section class="act pi" id="pi5" data-sc-act="flow" data-split="40 38">
+  <div class="half half--desk" data-sc-in data-sc-stagger="60">
+    <h2 class="h2">Then the second board.</h2>
+    <p class="body">A Raspberry Pi 5 brings its own list: a USB-C power supply, a microSD card, and an operating system to flash before your first line of Python.</p>
+  </div>
+  <div class="half half--web">
+    <div class="stage3d stage3d--pi" data-stage="pi">
+      <img class="still" src="/welcome/_trio/img/pi5-960.webp" width="960" height="600" alt="The Raspberry Pi 5 board in 3D" loading="lazy">
+    </div>
+    <dl class="path" data-sc-in data-sc-stagger="60">
+      <div><dt>ESP32, in Arduino C</dt><dd><b data-sc-count="0 20">20</b> lessons</dd></div>
+      <div><dt>Raspberry Pi 5, in Python</dt><dd><b data-sc-count="0 20">20</b> lessons</dd></div>
+      <div><dt>Final test</dt><dd><b data-sc-count="0 5">5</b> projects</dd></div>
+      <div><dt>Certificate</dt><dd><b data-sc-count="0 80">80</b>% or more</dd></div>
+    </dl>
+    <p class="body small">You wire each circuit yourself and fill in the code, with hints when you need them. <a href="/welcome/learn/">See the lessons</a></p>
+  </div>
+</section>
+
+<!-- 5 RESOLVE: pin. The divider travels to the left edge and the browser column takes the page. -->
+<section class="act start" id="start" data-sc-act="pin" data-sc-span="1.5" data-split="38 0">
+  <div data-sc-stage class="start__stage">
+    <div class="stage3d stage3d--close" data-stage="close">
+      <img class="still" src="/welcome/_trio/img/both-960.webp" width="960" height="600" alt="The ESP32 and Raspberry Pi 5 boards in 3D" loading="lazy">
+    </div>
+    <p class="start__desk" aria-hidden="true">The desk can wait.</p>
+    <div class="start__copy">
+      <h2 class="h2 h2--close" data-sc-cue="0 1 0 0">Start on the board that is already on.</h2>
+      <p class="body" data-sc-cue="0 1 0 0">Free, in your browser. Sign in with Google to keep your progress.</p>
+      <div class="ctas" data-sc-cue="0 1 0 0">
+        <a class="btn btn--go" href="/welcome/signin/" data-signin><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.5h3.24c1.9-1.75 2.98-4.33 2.98-7.33Z"/><path fill="currentColor" d="M12 22c2.7 0 4.98-.9 6.63-2.43l-3.24-2.5c-.9.6-2.05.95-3.39.95-2.6 0-4.81-1.76-5.6-4.12H3.06v2.58A10 10 0 0 0 12 22Z" opacity=".8"/><path fill="currentColor" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.52H3.06a10 10 0 0 0 0 8.96L6.4 13.9Z" opacity=".6"/><path fill="currentColor" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.94 5.52L6.4 10.1C7.19 7.74 9.4 5.98 12 5.98Z" opacity=".9"/></svg>Continue with Google</a>
+        <a class="btn btn--ghost" href="/welcome/signin/">Sign in with email</a>
+      </div>
+      <a class="textlink" href="/welcome/learn/">Or look through the 20 + 20 lessons first</a>
+    </div>
+    <footer class="foot">
+      <span>Circuit Sim</span>
+      <span>ESP32 and Raspberry Pi 5</span>
+    </footer>
+  </div>
+</section>
+
+</main>
+<script src="/welcome/split/scrollcraft.js"></script>
+<script type="module" src="/welcome/split/split.js"></script>
+<script>
+  /* Signed-in visitors: the sign-in buttons become "Open my dashboard". */
+  (async () => {
+    try {
+      if (!indexedDB.databases) return;
+      const dbs = await indexedDB.databases();
+      if (!dbs.some((d) => d.name === 'firebaseLocalStorageDb')) return;
+      const req = indexedDB.open('firebaseLocalStorageDb');
+      req.onsuccess = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('firebaseLocalStorage')) { db.close(); return; }
+        const all = db.transaction('firebaseLocalStorage', 'readonly').objectStore('firebaseLocalStorage').getAllKeys();
+        all.onsuccess = () => {
+          const signedIn = (all.result || []).some((k) => String(k).startsWith('firebase:authUser:'));
+          db.close();
+          if (signedIn) document.querySelectorAll('[data-signin]').forEach((a) => {
+            a.lastChild.nodeType === 3 ? (a.lastChild.nodeValue = 'Open my dashboard') : a.append('Open my dashboard');
+            a.href = '/welcome/dashboard/';
+          });
+        };
+      };
+    } catch (e) { /* the default label is fine */ }
+  })();
+</script>
+</body>
+</html>
