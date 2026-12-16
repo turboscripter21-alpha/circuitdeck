@@ -7,3 +7,7 @@ node_modules/
 _raw/
 _compare/
 _tools/
+__pycache__/
+*.pyc
+ml-data/
+.pytest_cache/
