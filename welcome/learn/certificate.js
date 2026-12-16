@@ -2,6 +2,7 @@ import { mountThemeMenu } from './theme.js';
 import { getBoard, getProgress, setCertificate } from './progress.js';
 import { makeId, certificatePdf, BOARD_NAMES } from './cert.js';
 import { certificateEligible } from './checker.js';
+import { certificateHtml } from './certview.js';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 mountThemeMenu($('#themeMenu'));
@@ -12,8 +13,14 @@ const box = $('#certBox'), b = getBoard(BOARD), pm = getProgress().passMark || 0
 const eligible = b.done >= b.total && b.test.best >= pm - 1e-9;
 const today = () => new Date().toISOString().slice(0, 10);
 function show(c) {
-  box.innerHTML = '<div class="cert"><p class="small">Circuit Sim · Beginner certificate</p><p class="muted">This certifies that</p><p class="nm">' + esc(c.name) + '</p><p>completed all ' + b.total + ' beginner ' + esc(BOARD_NAMES[BOARD]) + ' lessons and passed the final test with <strong>' + Math.round(c.score * 100) + '%</strong>.</p><p class="small">' + c.date + ' · ID <code id="cid">' + esc(c.id) + '</code></p></div>' +
-    '<div class="actions"><button type="button" class="btn-run" id="pdf">Download PDF</button><a class="btn btn-ghost" href="/welcome/verify/?id=' + encodeURIComponent(c.id) + '">Verify this ID</a><a class="btn btn-ghost" href="/welcome/workbench/">Intermediate unlocked: open the sandbox →</a></div><p class="small">Demo-grade ID: checked with a checksum in your browser, not by a server.</p>';
+  const demoOnly = DEMO && !b.certificate;
+  box.innerHTML = (demoOnly ? '<p class="small"><strong>Demo preview</strong>: nothing is saved and nothing is unlocked.</p>' : '') +
+    certificateHtml(c, BOARD, BOARD_NAMES[BOARD], b.total) +
+    '<p class="certrotate">Tip: turn your phone sideways to see the certificate larger.</p>' +
+    '<div class="actions"><button type="button" class="btn-run" id="pdf">Download PDF</button><a class="btn btn-ghost" href="/welcome/verify/?id=' + encodeURIComponent(c.id) + '">Verify this ID</a>' +
+    (demoOnly ? '<a class="btn btn-ghost" href="/welcome/workbench/">Open the sandbox →</a>' : '<a class="btn btn-ghost" href="/welcome/workbench/">Intermediate unlocked: open the sandbox →</a>') +
+    '</div><p class="small">Demo-grade ID: checked with a checksum in your browser, not by a server.</p>';
+  box.classList.add('certview');
   $('#pdf').onclick = () => { const blob = new Blob([certificatePdf({ ...c, board: BOARD })], { type: 'application/pdf' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'circuit-sim-' + BOARD + '-certificate.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 }
 if (b.certificate) show(b.certificate);

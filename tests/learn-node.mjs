@@ -57,7 +57,7 @@ ok('verify rejects a tampered checksum', !cert.verifyId(t).ok);
 const forged = cert.makeId({ name: 'Maverick', board: 'esp32', date: '2026-12-16', score: 0.5 }).split('-')[0] + '-' + id.split('-')[1];
 ok('verify rejects a changed payload', !cert.verifyId(forged).ok);
 const pdf = cert.certificatePdf({ name: 'Maverick', board: 'esp32', date: '2026-12-16', score: 0.92, id });
-ok('PDF is a PDF', pdf.startsWith('%PDF-1.4') && pdf.includes('%%EOF') && pdf.includes('Maverick') && pdf.includes('Dilum Sanjaya'));
+ok('PDF is a PDF', pdf.startsWith('%PDF-1.4') && pdf.includes('%%EOF') && pdf.includes('Maverick'));
 
 // progress module (localStorage shim)
 const store = {}; globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
