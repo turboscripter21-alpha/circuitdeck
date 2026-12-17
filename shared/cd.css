@@ -224,3 +224,32 @@ html[data-pcb=black]{--grid:rgba(243,241,234,.1)}
 .brand:has(.cd-theme-menu:not([hidden])){z-index:10}
 /* PCB green: copper text uses the landing's lighter copper (--accent-text #f0b47a) so it stays AA on the green surfaces */
 html[data-pcb=green] :is(.brand-text h1 span,.brand-text p i,.loader-title span,.tabs button.is-active,.tabs button[aria-selected=true],.sb-plus,.cd-rec em,.cd-rec-main em,.cd-user-fallback,.cd-auth-card h1 span,.cd-ai-code .cd-ai-btn){color:var(--accent-deep)}
+
+/* ---------- layout fixes: header overlap + clipped titles ----------
+   Compact layout, 601px and up: the brand shares its row with the status card, so its
+   column can be narrower than the logo + name + tool buttons. The name shrank to nothing
+   and the buttons were drawn on top of it. Keep the name at full width and let the
+   buttons drop to their own line (right-aligned) only when they do not fit beside it.
+   On phones the track links are already in the menu; do the same on wider compact
+   layouts, where the links would not fit on that line either. */
+html.compact .brand{flex-wrap:wrap;row-gap:8px}
+html.compact .brand-text{flex:none;min-width:max-content}
+html.compact .cd-chrome{margin-left:auto}
+/* 601-980px compact: the status card moves under the brand (as it already does on phones),
+   so the brand gets the full width and the name stays beside the logo. */
+@media (max-width:980px) and (min-height:601px){
+  html.compact .artboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "status" "stage" "lessons" "info" "code" "schematic" "foot"}
+  html.compact .status{width:100%}
+}
+@media (min-width:721px){
+  html.compact .cd-menu{display:inline-grid}
+  html.compact .cd-tracks{display:none;position:absolute;right:0;top:calc(100% + 8px);flex-direction:column;min-width:170px;z-index:50}
+  html.compact .cd-chrome.is-open .cd-tracks{display:flex}
+  html.compact .cd-tracks a{padding:10px 12px;font-size:15px}
+}
+/* the page itself never scrolls sideways, so headings and tabs cannot be shifted off the left edge */
+html,body{overflow-x:clip}
+html.compact{overflow-x:clip;overflow-y:auto}
+/* project cards: keep the title clear of the check circle in the top-right corner */
+.lesson .lesson-title{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-right:16px}
+html.compact .lesson .lesson-title{padding-right:18px}
