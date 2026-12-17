@@ -89,20 +89,42 @@
     btn = wrap.querySelector('[data-cd-theme]');
     menuT = wrap.querySelector('.cd-theme-menu');
     const items = () => [...menuT.querySelectorAll('[data-cd-theme-item]')];
+    // The menu lives on <body> with position:fixed, so no header stacking, scaling or
+    // overlapping panel can sit on top of it and swallow the tap on a theme.
+    document.body.appendChild(menuT);
+    menuT.addEventListener('keydown', (e) => e.stopPropagation());
+    const place = () => {
+      const r = btn.getBoundingClientRect();
+      const w = menuT.offsetWidth || 170;
+      menuT.style.position = 'fixed';
+      menuT.style.zIndex = '2147483000';
+      menuT.style.top = Math.round(r.bottom + 8) + 'px';
+      menuT.style.left = Math.round(Math.max(8, Math.min(r.right - w, innerWidth - w - 8))) + 'px';
+      menuT.style.right = 'auto';
+    };
+    addEventListener('resize', () => { if (!menuT.hidden) place(); });
+    addEventListener('scroll', () => { if (!menuT.hidden) place(); }, true);
     const showMenu = (on, focus) => {
       menuT.hidden = !on;
+      if (on) place();
       btn.setAttribute('aria-expanded', String(on));
       if (on && focus !== false) (menuT.querySelector('[aria-checked=true]') || items()[0]).focus();
     };
     btn.addEventListener('click', (e) => { e.stopPropagation(); showMenu(menuT.hidden, e.detail === 0); });
     btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); showMenu(true); } });
-    menuT.addEventListener('click', (e) => {
+    // Pick on touch release too: some phones never deliver the click to the menu.
+    let pickedAt = 0;
+    const pick = (e) => {
       const b = e.target.closest('[data-cd-theme-item]');
       if (!b) return;
+      if (e.type === 'click' && Date.now() - pickedAt < 600) return;
+      if (e.type !== 'click') pickedAt = Date.now();
       setTheme(b.dataset.cdThemeItem);
       showMenu(false);
-      btn.focus();
-    });
+      if (e.type === 'click' && e.detail === 0) btn.focus();
+    };
+    menuT.addEventListener('click', pick);
+    menuT.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') pick(e); });
     menuT.addEventListener('keydown', (e) => {
       const list = items(), i = list.indexOf(document.activeElement);
       if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
